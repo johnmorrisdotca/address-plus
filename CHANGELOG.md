@@ -4,15 +4,12 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 
 ## Unreleased
 
-### Fixed
-
-- Recognize Hamamatsu's three current wards and their municipality codes. The six retired ward names still parse with their historical codes. / 浜松市の現行3区とその市区町村コードに対応。廃止された6区の名称も旧コードで読み取れます。
-- Read Girobank as the recipient of its historical `GIR 0AA` postcode when it appears before the post town. / 旧郵便番号`GIR 0AA`を含む住所で、郵便上の町名の前にあるGirobankを宛先名として読み取ります。
-
 ## 1.11.1 - 2026-12-06
 
 ### Fixed
 
+- Recognize Hamamatsu's three current wards and their municipality codes: Chuo (`22138`), Hamana (`22139`) and Tenryu, whose code changes from `22137` to `22140`. The six retired ward names still parse with their historical codes. `JP_MUNICIPALITIES` has 1,896 rows, from 1,894. / 浜松市の現行3区とその市区町村コードに対応。中央区は`22138`、浜名区は`22139`、天竜区は`22137`から`22140`に変わります。廃止された6区の名称も旧コードで読み取れます。`JP_MUNICIPALITIES`は1,894行から1,896行になります。
+- Read Girobank as the recipient of its historical `GIR 0AA` postcode when it appears before the post town. / 旧郵便番号`GIR 0AA`を含む住所で、郵便上の町名の前にあるGirobankを宛先名として読み取ります。
 - Updated the README, English and Japanese guides, and generated API reference for the published country modules and address field. Corrected parser examples and the documented limits of the bundled Hamamatsu data.
 - Updated the demo's English and Japanese guidance and expanded the bulk sample to all fourteen countries. The Clean panel now uses the original input for country-specific postal formatting and names each postal service.
 - Corrected the ZIP and Canadian postal-code examples and described the synchronous batch behavior, nullable results and reserved options.
