@@ -432,48 +432,39 @@ The parser extracts ZIP/postal codes from addresses and provides validation info
 #### US ZIP Codes
 
 ```js
-import { parseLocation } from "@johnmorrisdotca/address-plus";
+import assert from "node:assert/strict";
+import { parseLocation, validatePostalCode } from "@johnmorrisdotca/address-plus";
 
 // Standard 5-digit ZIP
-parseLocation("123 Main St, New York NY 12345");
-// { zip: '12345', zipValid: true, ... }
+assert.equal(parseLocation("123 Main St, New York NY 12345")?.zip, "12345");
 
-// ZIP+4 with hyphen (standard format)
-parseLocation("123 Main St, New York NY 12345-6789");
-// { zip: '12345', plus4: '6789', zipValid: true, ... }
+// ZIP+4 with or without a hyphen
+for (const code of ["12345-6789", "123456789"]) {
+  const address = parseLocation(`123 Main St, New York NY ${code}`);
+  assert.equal(address?.zip, "12345");
+  assert.equal(address?.plus4, "6789");
+  assert.equal(address?.zipValid, true);
+}
 
-// ZIP+4 without hyphen (extracted and normalized)
-parseLocation("123 Main St, New York NY 123456789");
-// { zip: '12345', plus4: '6789', zipValid: true, ... }
-
-// Invalid ZIP length (still extracted but marked invalid)
-parseLocation("123 Main St, New York NY 123");
-// { zip: '123', zipValid: false, ... }
-
-parseLocation("123 Main St, New York NY 1234567");
-// { zip: '1234567', zipValid: false, ... }
+// Validate the entire string when you have a separate postal-code field
+assert.equal(validatePostalCode("123").isValid, false);
+assert.equal(validatePostalCode("1234567").isValid, false);
 ```
 
 #### Canadian Postal Codes
 
 ```js
-import { parseLocation } from "@johnmorrisdotca/address-plus";
+import assert from "node:assert/strict";
+import { parseLocation, validatePostalCode } from "@johnmorrisdotca/address-plus";
 
-// Standard format with space (A1A 1A1)
-parseLocation("123 Main St, Toronto ON M5V 1A1");
-// { zip: 'M5V 1A1', zipValid: true, country: 'CA', ... }
-
-// No spaces (extracted and normalized)
-parseLocation("123 Main St, Toronto ON M5V1A1");
-// { zip: 'M5V 1A1', zipValid: true, country: 'CA', ... }
-
-// With hyphen (extracted but marked invalid format)
-parseLocation("123 Main St, Toronto ON M5V-1A1");
-// { zip: 'M5V-1A1', zipValid: false, country: 'CA', ... }
-
-// Wrong pattern (extracted but marked invalid)
-parseLocation("123 Main St, Toronto ON ABC123");
-// { zip: 'ABC123', zipValid: false, country: 'CA', ... }
+// All three input forms normalize to a space
+for (const code of ["M5V 1A1", "M5V1A1", "M5V-1A1"]) {
+  const address = parseLocation(`123 Main St, Toronto ON ${code}`);
+  assert.equal(address?.country, "CA");
+  assert.equal(address?.zip, "M5V 1A1");
+  assert.equal(address?.zipValid, true);
+}
+assert.equal(validatePostalCode("ABC123").isValid, false);
 ```
 
 #### Validation Fields
@@ -482,7 +473,7 @@ The parser provides these validation-related fields:
 
 | Field      | Description                                | Example                         |
 | ---------- | ------------------------------------------ | ------------------------------- |
-| `zip`      | Extracted ZIP/postal code (any format)     | `"12345"`, `"M5V 1A1"`, `"123"` |
+| `zip`      | ZIP or postal code extracted by the parser | `"12345"`, `"M5V 1A1"`          |
 | `plus4`    | ZIP+4 extension (US only)                  | `"6789"`                        |
 | `zipValid` | Whether ZIP/postal follows standard format | `true`, `false`                 |
 | `country`  | Detected country based on format           | `"US"`, `"CA"`                  |
@@ -494,16 +485,12 @@ The parser provides these validation-related fields:
 - 5 digits: `12345`
 - ZIP+4: `12345-6789` or `123456789`
 
-**Valid Canadian postal formats:**
+**Canadian postal-code input forms:**
 
 - Standard: `A1A 1A1` (letter-digit-letter space digit-letter-digit)
-- No spaces: `A1A1A1` (automatically normalized to `A1A 1A1`)
+- No separator or a hyphen: `A1A1A1` or `A1A-1A1` (normalized to `A1A 1A1`)
 
-**Invalid formats are still extracted** but `zipValid: false` to allow for:
-
-- Data cleaning and validation workflows
-- Parsing addresses with typos or non-standard formatting
-- Flexible input handling while maintaining validation awareness
+`zipValid` describes the code the parser extracted. When the postal code is a separate input, pass the full value to `validatePostalCode` to check its shape.
 
 #### Which Region A Code Belongs To
 

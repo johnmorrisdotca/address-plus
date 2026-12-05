@@ -17,6 +17,8 @@ console.log(getStatesForAustralianPostcode("2618"));
 
 A code may be syntactically valid, present in stored data, associated with more than one region, or unknown to the table. Use plural lookups where the native data represents cross-border delivery. Do not replace an ambiguous or absent result with a guessed region. Postal-prefix tables are a lookup aid rather than a list of every delivery point.
 
+For a separate US ZIP or Canadian postal-code field, `validatePostalCode` checks the shape of the full input and returns its normalized form when valid. `zipValid` on a parsed address describes the code extracted from the address.
+
 ## Inspect a country postcode
 
 ```ts

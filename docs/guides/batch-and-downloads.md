@@ -15,7 +15,7 @@ console.log(batch.results.length,batch.results[1],batch.errors[0].index,batch.st
 console.log(parseLocations(inputs).length);
 ```
 
-Batch results keep input order and null for a failed parse, with indexed errors and performance statistics. `stopOnError` changes how much input is processed; preserve the index rather than aligning filtered success rows with the original list. Timing values are measurements of this run and will vary.
+Batch calls run synchronously. Results keep input order and use `null` for a failed parse. When `stopOnError` is enabled, the results end at the first failed row, while `stats.total` still counts all supplied inputs. Use the original index when matching errors or filtered results to the input. Timing values vary between runs.
 
 ## Use the demo’s downloads
 

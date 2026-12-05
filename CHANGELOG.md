@@ -8,6 +8,7 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 
 - Updated the README, English and Japanese guides, and generated API reference for the published country modules and address field. Corrected parser examples and the documented limits of the bundled Hamamatsu data.
 - Updated the demo's English and Japanese guidance and expanded the bulk sample to all fourteen countries. The Clean panel now uses the original input for country-specific postal formatting and names each postal service.
+- Corrected the ZIP and Canadian postal-code examples and described the synchronous batch behavior, nullable results and reserved options.
 
 ## 1.11.0 - 2026-12-06
 

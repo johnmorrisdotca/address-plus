@@ -5,7 +5,7 @@ Process multiple addresses efficiently with built-in batch functions:
 ## Simple Batch Functions
 
 ```js
-import { parseLocations, parseAddresses, parseIntersections } from "@johnmorrisdotca/address-plus";
+import { parseLocations, parseIntersections } from "@johnmorrisdotca/address-plus";
 
 // Process multiple addresses (returns array of results)
 const addresses = [
@@ -29,7 +29,7 @@ const intersectionResults = parseIntersections(intersections);
 ## Advanced Batch Functions (with Statistics)
 
 ```js
-import { parseLocationsBatch, parseAddressesBatch } from "@johnmorrisdotca/address-plus";
+import { parseLocationsBatch } from "@johnmorrisdotca/address-plus";
 
 const addresses = [
   "123 Main St, New York, NY 10001",
@@ -71,28 +71,32 @@ console.log(result.errors);
 ```js
 import { parseLocationsBatch } from "@johnmorrisdotca/address-plus";
 
-const addresses = ["123 Main St, Seattle, WA 98101", "100 Queen St W, Toronto, ON M5H 2N2"];
+const addresses = ["100 Queen St W, Toronto, ON M5H 2N2", "", "123 Main St, Toronto, ON M5V 1A1"];
 
 // Stop processing on first error
 const stopped = parseLocationsBatch(addresses, {
   stopOnError: true,
 });
+console.log(stopped.results.length, stopped.errors[0].index, stopped.stats.total);
+// 2 1 3
 
 // Pass parsing options to underlying parsers
 const strict = parseLocationsBatch(addresses, {
-  strict: true, // Enable strict ZIP validation
+  strict: true, // Keep malformed postal codes out of parsed fields
   country: "CA", // Force Canadian parsing
 });
 ```
+
+With `stopOnError`, the returned array ends with the first failed row. `stats.total` counts all supplied inputs, while `successful` and `failed` count the attempts. Timing averages and rates use `total`. Batch calls run synchronously and always return statistics. The `parallel`, `chunkSize` and `includeStats` options are reserved and have no effect.
 
 ## Available Batch Functions
 
 | Function                                           | Input Type | Output Type                            | Description              |
 | -------------------------------------------------- | ---------- | -------------------------------------- | ------------------------ |
-| `parseLocations(addresses)`                        | `string[]` | `ParsedAddress[]`                      | Simple array processing  |
-| `parseAddresses(addresses)`                        | `string[]` | `ParsedAddress[]`                      | Alias for parseLocations |
-| `parseInformalAddresses(addresses)`                | `string[]` | `ParsedAddress[]`                      | Process informal formats |
-| `parseIntersections(addresses)`                    | `string[]` | `ParsedIntersection[]`                 | Process intersections    |
+| `parseLocations(addresses, options?)`              | `string[]` | `(ParsedAddress \| null)[]`            | Use `parseLocation`      |
+| `parseAddresses(addresses, options?)`              | `string[]` | `(ParsedAddress \| null)[]`            | Use `parseAddress`       |
+| `parseInformalAddresses(addresses, options?)`      | `string[]` | `(ParsedAddress \| null)[]`            | Use `parseInformalAddress` |
+| `parseIntersections(addresses, options?)`          | `string[]` | `(ParsedIntersection \| null)[]`       | Use `parseIntersection`  |
 | `parseLocationsBatch(addresses, options?)`         | `string[]` | `BatchParseResult<ParsedAddress>`      | With statistics          |
 | `parseAddressesBatch(addresses, options?)`         | `string[]` | `BatchParseResult<ParsedAddress>`      | With statistics          |
 | `parseInformalAddressesBatch(addresses, options?)` | `string[]` | `BatchParseResult<ParsedAddress>`      | With statistics          |
@@ -114,7 +118,7 @@ interface BatchParseError {
 }
 
 interface BatchParseStats {
-  total: number; // Total addresses processed
+  total: number; // Number of addresses supplied
   successful: number; // Successfully parsed addresses
   failed: number; // Failed addresses
   duration: number; // Total processing time (ms)

@@ -5,7 +5,7 @@ import type { ParsedAddress } from "./parsed-address";
 import type { ParsedIntersection } from "./parsed-intersection";
 
 /**
- * Options for the batch parsers: the parse options, plus whether to stop at the first error and whether to include the
+ * The parse options plus an option to stop after the first failure. Batch calls are synchronous and always return
  * statistics.
  *
  * @example
@@ -19,9 +19,9 @@ import type { ParsedIntersection } from "./parsed-intersection";
  */
 interface BatchParseOptions extends ParseOptions {
   stopOnError?: boolean; // Whether to stop processing on first error (default: false)
-  parallel?: boolean; // Process addresses in parallel where possible (default: false)
-  chunkSize?: number; // Size of chunks for parallel processing (default: 100)
-  includeStats?: boolean; // Include performance statistics in result (default: true)
+  parallel?: boolean; // Reserved, currently ignored
+  chunkSize?: number; // Reserved, currently ignored
+  includeStats?: boolean; // Reserved, currently ignored
 }
 
 /**
@@ -55,7 +55,7 @@ interface BatchParseError {
  * ```
  */
 interface BatchParseStats {
-  total: number; // Total number of addresses processed
+  total: number; // Total number of inputs, including those skipped after an error
   successful: number; // Number of successfully parsed addresses
   failed: number; // Number of failed parsing attempts
   duration: number; // Total processing time in milliseconds

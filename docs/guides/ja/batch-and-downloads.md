@@ -15,7 +15,7 @@ console.log(batch.results.length,batch.results[1],batch.errors[0].index,batch.st
 console.log(parseLocations(inputs).length);
 ```
 
-一覧の結果は入力の順番と、解析できない場合のnullを保ち、番号付きのエラーと実行の統計を返します。`stopOnError`は処理する範囲を変えるため、成功した行だけを元の一覧と同じ番号にせず、番号を保ちます。時間は今回の測定で、実行ごとに変わります。
+一括処理は同期的に実行します。結果は入力順で、解析できなかった行には`null`が入ります。`stopOnError`を有効にすると、結果は最初に失敗した行までとなり、`stats.total`には入力全体の件数が入ります。エラーや絞り込んだ結果を入力に対応づけるには、元のインデックスを使います。処理時間は実行ごとに変わります。
 
 ## デモの保存を使う
 
