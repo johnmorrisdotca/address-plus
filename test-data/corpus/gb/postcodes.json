@@ -105,9 +105,7 @@
           "zip": "GIR 0AA",
           "country": "GB"
         },
-        "source": "Original case written for this corpus; Royal Mail's addressing rules (the Postcode Address File's parts and the postcode format), described in our own words; nothing copied",
-        "todo": true,
-        "todoNote": "building: absent (want \"Girobank\"); street: \"Girobank\" (want absent)"
+        "source": "Royal Mail's UK addressing sheet (UPU) for the postcode shape; Inland Revenue Girobank pay-in slip, https://www.legislation.gov.uk/uksi/2003/2837/pdfs/uksi_20032837_en.pdf#page=22, for the recipient and town"
       }
     ],
     "writing": [

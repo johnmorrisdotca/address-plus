@@ -97,6 +97,8 @@ The pipeline should be run periodically to keep sub-region data current:
 
 `pnpm data:jp` regenerates the Japanese prefecture, municipality and postal-prefix tables (`src/constants/jp/*.data.ts`) with `scripts/jp/update-jp-data.ts`. Those files are generated and never edited by hand.
 
+The generator supplements Geolonia with Hamamatsu's current ward names and codes. / 生成処理はGeoloniaのデータに浜松市の現行区名とコードを補います。[Ward reorganisation / 区再編](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html) · [Municipality codes / 地方公共団体コード](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html)
+
 ## Package and release scripts
 
 - **check-package.mjs** (`pnpm test:package`) - After `pnpm build`, packs the package, installs the tarball in a temporary project and proves that `require`, `import` and the types work for both entry points, and that the `/jp` bundle carries no US street-type tables

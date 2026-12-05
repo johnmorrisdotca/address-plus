@@ -587,7 +587,7 @@ The parser reads what people actually type:
 
 Two numbers straight after a town are read as ban and go: `寿町2-31` is 2番31号, and `大字下里12-3` is 12番地3. They could be a chome and a ban (`丸の内1-2` for 1丁目2番), but almost never are: of the 907 addresses in Geolonia's test set that end in a bare pair after the town, 899 are ban and go, since a person in a town of chome writes all three numbers. A chome written as such (`1丁目2-3`) is kept. Three numbers are chome, ban and go, unless the town is named with 大字 or 字 or the first number is 100 or more, and then ban, go and a room. `block` is the same either way, so read `block` when the parts must be certain.
 
-The Japanese corpus (`test-data/corpus/japan/`, 1,118 cases from Geolonia's tests and original shapes) is described in [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md#the-japanese-corpus), with the 13 cases still wrong and why.
+The Japanese corpus (`test-data/corpus/japan/`, 1,118 cases from Geolonia's tests and original shapes) is described in [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md#the-japanese-corpus), with the 12 cases still wrong and why.
 
 The shared fields are filled too, so the rest of the library treats the address like any other:
 
@@ -690,7 +690,9 @@ The tables in `src/constants/jp/` are generated, and `pnpm data:jp` regenerates 
 - the prefecture each postal code delivers to, from Japan Post's postal code file (KEN_ALL.CSV) through [jp-postal](https://www.npmjs.com/package/jp-postal) (MIT);
 - kanji numerals are read with [hikidashi](https://www.npmjs.com/package/@johnmorrisdotca/hikidashi) (MIT), bundled into the build.
 
-The bundled Geolonia table predates [Hamamatsu's ward reorganisation on 1 January 2024](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html). `中央区` and `浜名区` are missing, and `天竜区` keeps its [former municipality code](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html) in the table. The parser in 1.11.0 reads `浜松市中央区元城町103-2` as 浜松市 (22130) with the town `中央区元城町`.
+Hamamatsu City supplies the current ward names and codes from its 1 January 2024 reorganisation. Chuo Ward (中央区) is `22138`, Hamana Ward (浜名区) is `22139`, and Tenryu Ward (天竜区) is `22140`. The six retired ward names still parse with their historical codes. [Ward reorganisation](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html) · [Municipality codes](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html)
+
+浜松市の2024年1月1日の区再編後の区名とコードに対応しています。中央区は`22138`、浜名区は`22139`、天竜区は`22140`です。廃止された6区の名称も、旧コードで読み取れます。[区再編](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html)・[地方公共団体コード](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html)
 
 ### Australian, French, German and British Addresses
 

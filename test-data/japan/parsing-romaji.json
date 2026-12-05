@@ -3,6 +3,18 @@
   "name": "Parsing Japanese Addresses In Romaji",
   "description": "Japanese addresses written in English order and romaji, read by parseLocation, and US and Canadian addresses that only mention a Japanese place name, which must stay US and Canadian. Each expected object is matched as a subset of the result; a null value means the field is absent.",
   "tests": {
+    "hamamatsuWards": [
+      {
+        "name": "read the current Hamana ward in romaji",
+        "input": "Hamana-ku, Hamamatsu-shi, Shizuoka-ken, Japan",
+        "expected": {
+          "country": "JP",
+          "municipality": "浜松市浜名区",
+          "municipalityCode": "22139",
+          "municipalityRomaji": "Hamamatsu-shi Hamana-ku"
+        }
+      }
+    ],
     "romaji": [
       {
         "name": "read block, town, ward, prefecture, postal code and country",

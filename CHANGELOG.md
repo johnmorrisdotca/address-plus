@@ -4,6 +4,11 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 
 ## Unreleased
 
+### Fixed
+
+- Recognize Hamamatsu's three current wards and their municipality codes. The six retired ward names still parse with their historical codes. / 浜松市の現行3区とその市区町村コードに対応。廃止された6区の名称も旧コードで読み取れます。
+- Read Girobank as the recipient of its historical `GIR 0AA` postcode when it appears before the post town. / 旧郵便番号`GIR 0AA`を含む住所で、郵便上の町名の前にあるGirobankを宛先名として読み取ります。
+
 ## 1.11.1 - 2026-12-06
 
 ### Fixed

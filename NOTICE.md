@@ -84,6 +84,12 @@ licence. Ordnance Survey's statement for Code-Point Open:
 
 Changed: only the postcode districts and the nation each lies in are kept; the postcodes, the points and the other columns are not.
 
+## Japan: Hamamatsu's ward names and codes
+
+The municipality table supplements Geolonia with the three current ward names, readings and five-digit codes from Hamamatsu City's 2024 ward reorganisation. These entries are manually transcribed administrative facts. [Ward reorganisation](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html) · [Municipality codes](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html)
+
+市区町村テーブルはGeoloniaのデータに、浜松市の2024年の区再編後の3区の名称、読み、5桁のコードを補っています。浜松市が公表した行政情報を手入力しています。[区再編](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html)・[地方公共団体コード](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html)
+
 ## France: the postcodes, the departments and their regions
 
 Both are under the Licence Ouverte / Open Licence 2.0 (Etalab, https://www.etalab.gouv.fr/licence-ouverte-open-licence/; its text, read

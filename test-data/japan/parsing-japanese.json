@@ -3,6 +3,31 @@
   "name": "Parsing Japanese Addresses In Japanese",
   "description": "Japanese addresses written in Japanese script, read by parseLocation into the Japan fields and the shared ones. Each expected object is matched as a subset of the result.",
   "tests": {
+    "hamamatsuWards": [
+      {
+        "name": "read the current Chuo ward code",
+        "input": "静岡県浜松市中央区",
+        "expected": {
+          "municipality": "浜松市中央区",
+          "municipalityCode": "22138",
+          "municipalityRomaji": "Hamamatsu-shi Chuo-ku"
+        }
+      },
+      {
+        "name": "read the current Tenryu ward code",
+        "input": "静岡県浜松市天竜区",
+        "expected": {
+          "municipality": "浜松市天竜区",
+          "municipalityCode": "22140",
+          "municipalityRomaji": "Hamamatsu-shi Tenryu-ku"
+        }
+      },
+      {
+        "name": "read a retired ward by its former name and code",
+        "input": "静岡県浜松市北区",
+        "expected": { "municipality": "浜松市北区", "municipalityCode": "22135" }
+      }
+    ],
     "marunouchi": [
       {
         "name": "read the full address with 〒, markers, building and floor",

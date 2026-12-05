@@ -144,9 +144,7 @@
           "ban": "103",
           "go": "2"
         },
-        "source": "Original case written for this corpus; Japan Post's guidance on writing an address (郵便番号・住所の書き方), described in our own words; nothing copied",
-        "todo": true,
-        "todoNote": "municipality: \"浜松市\" (want \"浜松市中央区\"); town: \"中央区元城町\" (want \"元城町\")"
+        "source": "Hamamatsu City's ward reorganisation guide, https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html"
       },
       {
         "name": "名古屋市中区",

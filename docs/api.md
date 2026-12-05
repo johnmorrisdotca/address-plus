@@ -1,6 +1,6 @@
 # API reference
 
-Every export of every entry point of @johnmorrisdotca/address-plus 1.11.0, with its signature, its TSDoc (what it does, each parameter, what it returns) and one example with the answer it gives. Made from the source by `pnpm docs:make`, and `pnpm docs:legacy-check` holds every example's answer to the built package; the demo API anchor index at https://johnmorrisdotca.github.io/address-plus/api.html links to the individual documentation pages. Editors show the same TSDoc on hover, from the published type definitions.
+Every export of every entry point of @johnmorrisdotca/address-plus 1.11.1, with its signature, its TSDoc (what it does, each parameter, what it returns) and one example with the answer it gives. Made from the source by `pnpm docs:make`, and `pnpm docs:legacy-check` holds every example's answer to the built package; the demo API anchor index at https://johnmorrisdotca.github.io/address-plus/api.html links to the individual documentation pages. Editors show the same TSDoc on hover, from the published type definitions.
 
 ## @johnmorrisdotca/address-plus
 
@@ -2265,7 +2265,7 @@ const
 JP_MUNICIPALITIES: readonly JapaneseMunicipality[]
 ```
 
-Every municipality (市区町村) by JIS X 0402 code, with its prefecture, official name, reading and romaji; a designated city's wards are listed, and the city itself is in `JP_DESIGNATED_CITIES`. Generated from Geolonia 住所データ (MIT).
+Municipalities (市区町村) by JIS X 0402 code, with prefecture, name, reading and romaji. A designated city's wards are listed here and the city itself is in `JP_DESIGNATED_CITIES`. The table combines Geolonia 住所データ (MIT) and Hamamatsu City's 2024 ward information.
 
 ```js
 import { JP_MUNICIPALITIES } from "@johnmorrisdotca/address-plus/jp";
@@ -4348,7 +4348,7 @@ const
 JP_MUNICIPALITIES: readonly JapaneseMunicipality[]
 ```
 
-Every municipality (市区町村) by JIS X 0402 code, with its prefecture, official name, reading and romaji; a designated city's wards are listed, and the city itself is in `JP_DESIGNATED_CITIES`. Generated from Geolonia 住所データ (MIT).
+Municipalities (市区町村) by JIS X 0402 code, with prefecture, name, reading and romaji. A designated city's wards are listed here and the city itself is in `JP_DESIGNATED_CITIES`. The table combines Geolonia 住所データ (MIT) and Hamamatsu City's 2024 ward information.
 
 ```js
 import { JP_MUNICIPALITIES } from "@johnmorrisdotca/address-plus/jp";

@@ -1,9 +1,10 @@
 import { refreshTableExamples, tableExampleLines } from "../table-docs.ts";
 import { packMunicipalities } from "./pack.ts";
-// Builds the Japanese tables in src/constants/jp/ from two open datasets:
+// Builds the Japanese tables in src/constants/jp/ from these sources:
 //
 //   - Geolonia's 住所データ (MIT), https://github.com/geolonia/japanese-addresses: every prefecture
 //     and municipality with its JIS code, katakana reading and romaji.
+//   - Hamamatsu City's ward names and municipal codes from the 2024 reorganisation.
 //   - Japan Post's postal code file, through the jp-postal package (MIT), which repackages
 //     KEN_ALL.CSV: every postal code with the prefecture it delivers to.
 //
@@ -37,6 +38,32 @@ interface Municipality {
   kana: string;
   romaji: string;
 }
+
+const HAMAMATSU_CODES_URL = "https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html";
+const HAMAMATSU_WARDS_URL = "https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html";
+const HAMAMATSU_WARDS: readonly Municipality[] = [
+  {
+    code: "22138",
+    prefecture: "22",
+    name: "浜松市中央区",
+    kana: "ハママツシチュウオウク",
+    romaji: "Hamamatsu-shi Chuo-ku",
+  },
+  {
+    code: "22139",
+    prefecture: "22",
+    name: "浜松市浜名区",
+    kana: "ハママツシハマナク",
+    romaji: "Hamamatsu-shi Hamana-ku",
+  },
+  {
+    code: "22140",
+    prefecture: "22",
+    name: "浜松市天竜区",
+    kana: "ハママツシテンリュウク",
+    romaji: "Hamamatsu-shi Tenryu-ku",
+  },
+];
 
 // Geolonia writes romaji in capitals with the designator as its own word: "SAPPORO SHI CHUO KU".
 // Addresses in English hyphenate the designator to its name: "Sapporo-shi Chuo-ku".
@@ -111,6 +138,10 @@ const readGeolonia = (path: string): { prefectures: Prefecture[]; municipalities
       });
     }
   }
+  // Keep retired ward names readable in old addresses. Tenryu kept its name and uses its current code.
+  municipalities.delete("22137");
+  for (const ward of HAMAMATSU_WARDS) municipalities.set(ward.code, ward);
+
   return {
     prefectures: [...prefectures.values()].sort((a, b) => a.code.localeCompare(b.code)),
     municipalities: [...municipalities.values()].sort((a, b) => a.code.localeCompare(b.code)),
@@ -197,7 +228,7 @@ const municipalitiesFile = (municipalities: Municipality[], headerText: string):
   `// One municipality to a line as code|name|kana|romaji; the prefecture is the first two digits of the code.\n` +
   `const MUNICIPALITIES_PACKED = \`${packMunicipalities(municipalities)}\`;\n\n` +
   tsdoc(
-    "Every municipality (市区町村) by JIS X 0402 code, with its prefecture, official name, reading and romaji; a designated city's wards are listed, and the city itself is in `JP_DESIGNATED_CITIES`. Generated from Geolonia 住所データ (MIT).",
+    "Municipalities (市区町村) by JIS X 0402 code, with prefecture, name, reading and romaji. A designated city's wards are listed here and the city itself is in `JP_DESIGNATED_CITIES`. The table combines Geolonia 住所データ (MIT) and Hamamatsu City's 2024 ward information.",
     'JP_MUNICIPALITIES.find((one) => one.code === "13101")?.name',
     '"千代田区"',
   ) +
@@ -230,7 +261,10 @@ const main = async (): Promise<void> => {
     join(OUT_DIR, "municipalities.data.ts"),
     municipalitiesFile(
       municipalities,
-      header(`The ${municipalities.length} municipalities (市区町村), by JIS X 0402 code.`, geoloniaSource),
+      header(
+        `The ${municipalities.length} municipality rows (市区町村), by JIS X 0402 code.`,
+        `${geoloniaSource}\n// Hamamatsu City, 2024 ward names and codes: ${HAMAMATSU_WARDS_URL}\n// ${HAMAMATSU_CODES_URL}`,
+      ),
     ),
   );
   writeFileSync(

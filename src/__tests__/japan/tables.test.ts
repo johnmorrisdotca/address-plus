@@ -20,7 +20,7 @@ import {
 // exception belongs to the neighbouring prefecture, which is the point of the exception list.
 const SAMPLE_SUFFIXES = ["0000", "5000", "9999"];
 const EXPECTED_PREFECTURES = 47;
-const EXPECTED_MUNICIPALITIES = 1894;
+const EXPECTED_MUNICIPALITIES = 1896;
 const EXPECTED_EXCEPTIONS = 236;
 
 // A block appended to each municipality, so the parser has a whole address to read.

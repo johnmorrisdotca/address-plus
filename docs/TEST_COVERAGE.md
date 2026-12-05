@@ -15,9 +15,9 @@ a country module is chosen for an address is in [COUNTRIES.md](COUNTRIES.md).
 | --- | ---: | ---: | ---: | ---: |
 | United States (`test-data/corpus/us/`, 14 files) | 1,092 | 1,091 | 1 | 149 |
 | Canada (`test-data/corpus/canada/`, 10 files) | 513 | 513 | 0 | 150 |
-| Japan (`test-data/corpus/japan/`, 11 files) | 1,118 | 1,105 | 13 | 153 |
+| Japan (`test-data/corpus/japan/`, 11 files) | 1,118 | 1,106 | 12 | 153 |
 | Australia (`test-data/corpus/au/`, 6 files) | 266 | 266 | 0 | 5 |
-| United Kingdom (`test-data/corpus/gb/`, 7 files) | 190 | 182 | 8 | 9 |
+| United Kingdom (`test-data/corpus/gb/`, 7 files) | 190 | 183 | 7 | 9 |
 | France (`test-data/corpus/fr/`, 7 files) | 196 | 196 | 0 | 11 |
 | Germany (`test-data/corpus/de/`, 7 files) | 151 | 151 | 0 | 2 |
 | Netherlands (`test-data/corpus/nl/`, 1 file) | 22 | 22 | 0 | 0 |
@@ -27,7 +27,7 @@ a country module is chosen for an address is in [COUNTRIES.md](COUNTRIES.md).
 | India (`test-data/corpus/in/`, 1 file) | 22 | 22 | 0 | 0 |
 | South Korea (`test-data/corpus/kr/`, 1 file) | 25 | 25 | 0 | 0 |
 | Brazil (`test-data/corpus/br/`, 1 file) | 22 | 22 | 0 | 0 |
-| Total | 3,689 | 3,667 | 22 | 479 |
+| Total | 3,689 | 3,669 | 20 | 479 |
 
 Before the corpus, `test-data/` held about 440 address inputs written by hand (the 600 test cases count
 the function tests in TypeScript too). They exercised 34 distinct street types, 13 unit designators and
@@ -667,7 +667,8 @@ case may also name `municipalityCode` (set to `null` when the municipality must 
 | --- | --- | --- |
 | Geolonia normalize-japanese-addresses, `test/addresses/addresses.csv` (github.com/geolonia/normalize-japanese-addresses, commit 4e694d6, checked 2026-10-09) | MIT, Copyright 2020 Geolonia Inc.; the notice is kept beside the files in `test-data/corpus/japan/LICENSE-geolonia.txt` | `geolonia-addresses.json`: 837 of its 7,191 real addresses, converted to this library's fields. Every tenth row in file order (704), every row Geolonia annotated with a note (48, their notes rendered in English in each description), and every row whose town is written otherwise than its official form or whose block carries a room (85). Ten rows are left out, each named with its reason in the conversion: what follows the town is not an address (`以下未定`, two buildings each with its own lot) or the town is not written at all. The inputs are Geolonia's; each case's source names its line. |
 | Geolonia normalize-japanese-addresses, `test/main/main.test.ts` (same commit) | MIT | `geolonia-normalize.json`: the 38 inputs of their own shape tests (levels, 豊洲 written seven ways, lettered numbers, 藤橋町亥, old kanji, 小字), with this library's reading of each. |
-| Geolonia 住所データ (github.com/geolonia/japanese-addresses), already the source of the tables (`pnpm data:jp`) | MIT | The official names of prefectures and municipalities every expected value uses. |
+| Geolonia 住所データ (github.com/geolonia/japanese-addresses), already the source of the tables (`pnpm data:jp`) | MIT | The official names of prefectures and municipalities. |
+| Hamamatsu City, [ward reorganisation](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html) and [municipality codes](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html) | Administrative facts | The three current wards and their codes. |
 | Japan Post's guidance on writing an address (郵便番号・住所の書き方), the residence indication system (住居表示, Act on Residence Indication, 1962), and Kyoto City's explanation of its street-name addresses | Rules described in our own words; nothing copied | The shapes of the 243 original cases in the other nine files. Every input there is constructed: real towns, mostly city and ward offices, with made-up buildings (`サンプルビル`). |
 
 The whole of Geolonia's file was also run through the converter once, outside the suite, as a check on the sample:
@@ -705,7 +706,7 @@ corpus was written.
 | `rural-and-districts` | districts | 郡 written or not, 府中町 against 府中市, a space after 郡 | 8 | 0 (2) |
 | `kyoto-directions` | directions | 上る, 上ル, 上がる, 下る, 下ル, 東入, 西入, 東入ル, 西入る, 下立売通, town first | 15 | 0 (14) |
 | `hokkaido-grid` | jo | 札幌's 条 and 丁目, 旭川's 条通, 帯広, romaji `1-jo` | 11 | 0 (0) |
-| `designated-cities` | wards | All twenty designated cities with a ward | 20 | 1 (8) |
+| `designated-cities` | wards | All twenty designated cities with a ward | 20 | 0 (8) |
 | `designated-cities` | withoutPrefecture | Five of them without the prefecture | 5 | 0 (1) |
 | `designated-cities` | cityAlone | A city alone, a ward with only its prefecture, a space before the ward | 6 | 0 (3) |
 | `tokyo-wards` | wards | All 23 wards | 23 | 0 (1) |
@@ -739,11 +740,11 @@ Each todo case was counted once, under its first cause in this list; a case can 
 | 13. A prefecture written short or misspelt (`千葉市川市`, `東京部`, `東京` alone) | 3 | 2 fixed, 1 left | With no prefecture in full, the reading that takes in more wins: 千葉 and 市川市 over 千葉市; a short prefecture alone is the prefecture. `東京部` (部 for 都) is left |
 | 14. Romaji shapes | 6 | Fixed | Lines are parts; a prefecture, district, city or ward designator ends a part (`Tokyo-to Chiyoda-ku Marunouchi 1-2-3`); 〒 before romaji leaves it romaji; `Chiyoda City` makes an address Japanese; `Urawa-shi` is not taken for the ward 浦和区; a misspelt prefecture after the municipality is not a building. A JIS code in a street number (`Fl 34`) no longer makes a US address look Japanese |
 | 15. A ward written with only its prefecture (`大阪府北区`) | 1 | Fixed | The ward of the city named like the prefecture, before any 北区 elsewhere |
-| 16. Hamamatsu's 2024 wards | 1 | Left | See below |
+| 16. Hamamatsu's 2024 wards | 1 | Fixed | The table includes the three current wards and their codes. |
 
 ### What is still wrong
 
-Thirteen cases stay todo, for three reasons.
+Twelve cases stay todo.
 
 - **The town's own chome (10).** `東京都文京区小石川1` and `新潟県長岡市東坂之上町3` end in a lone number that
   Geolonia reads as the chome, because its table says those towns have chome; `岩手県花巻市12丁目704` is a town
@@ -751,7 +752,6 @@ Thirteen cases stay todo, for three reasons.
   with no chome. Telling these apart needs a table of every town that has chome. Geolonia's data has one (22,062
   towns), but it is about 230 KB of text, as large again as the municipality table, so it is not bundled; an
   opt-in table would be a separate entry point, a decision for a later version.
-- **Hamamatsu's 2024 wards (1).** [Hamamatsu City reorganised its wards on 1 January 2024](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html). The bundled Geolonia table still lists the old seven wards. `中央区` and `浜名区` are missing, and `天竜区` is listed under its [former municipality code](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html).
 - **Two inputs with nothing to go on (2).** `串本町串本千二百三十四` writes a land lot in kanji with no marker, and
   `東京部千代田区` misspells the prefecture's designator. Reading either would mean guessing at text that is just as
   often part of a name.
@@ -857,7 +857,7 @@ several ways and name two streets; and a suburb, with no comma, after a street w
 
 The corpus under `test-data/corpus/gb/` was written after 1.4.0 with the British module (`/gb`), the same way as the
 Australian one: the parser first, from Royal Mail's rules, then the corpus from the same rules, then a fixing pass.
-Nine cases came out wrong; one was fixed, and eight are left, each for a reason below.
+Nine cases came out wrong. Two were fixed, and seven are left.
 
 ### How a British case is judged
 
@@ -889,6 +889,7 @@ British (the detection suite).
 | --- | --- | --- |
 | Royal Mail's addressing rules: the Postcode Address File's parts and the postcode format | Rules described in our own words; nothing copied | Every shape. Every input is constructed: real towns and postcode districts, invented numbers, streets and inward codes. |
 | The UPU's addressing sheet for the United Kingdom, from Royal Mail | Shapes only | `paf-shapes.json`: one original address for each combination of parts Royal Mail's examples show. |
+| Inland Revenue's [Girobank pay-in slip](https://www.legislation.gov.uk/uksi/2003/2837/pdfs/uksi_20032837_en.pdf#page=22) | Historical addressing fact | Girobank was the recipient named with `GIR 0AA`. |
 | libpostal `test/test_parser.c`, `test_gb_parses` and `test_im_parses` | MIT code; the inputs are third-party addresses | `libpostal-shapes.json`: all 29 British fixtures and the Manx one, each written again as an original address of the same shape (the same parts, order and punctuation, other names, numbers and inward codes), as parse-address's were. Each case's source names the fixture's line. |
 | Ordnance Survey Code-Point Open | OGL v3 (contains Royal Mail data) | The nations the `nations` group expects, as the module reads them. |
 
@@ -899,7 +900,7 @@ the type `St` and the city `London SW1A 2AA`, with no postcode or country, as it
 
 | File | Group | What it covers | Cases | Todo now (before the fix) |
 | --- | --- | --- | ---: | ---: |
-| `postcodes` | formats | The six formats and GIR 0AA | 7 | 1 (1) |
+| `postcodes` | formats | The six formats and GIR 0AA | 7 | 0 (1) |
 | `postcodes` | writing | No space, lower case, two spaces, on its own line, before the town, after the street, no commas | 8 | 0 (0) |
 | `postcodes` | notPostcodes | A first letter Q, C in the inward code, an area not in use | 3 | 0 (0) |
 | `postcodes` | forces | BFPO with and without a space | 2 | 0 (0) |
@@ -926,22 +927,19 @@ the type `St` and the city `London SW1A 2AA`, with no postcode or country, as it
 | --- | ---: | --- | --- |
 | 1. A dependent locality read as a thoroughfare (`Leigh Hill`, `Lower Stanton`) | 3 | Left | See below |
 | 2. A name run into the street with no comma (`Sovereign Retail Park Lottbridge Drove`, a whole address with no comma) | 3 | Left | See below |
-| 3. A lone organisation's name before the town read as a street (`Girobank, Bootle`) | 1 | Left | See below |
+| 3. A lone organisation's name before the town read as a street (`Girobank, Bootle`) | 1 | Fixed | `GIR 0AA` identifies its historical recipient. |
 | 4. A numbered building's name before a street with no descriptor (`8 Market Place Shopping Centre, Bondgate`) | 1 | Left | See below |
 | 5. A building number with a minus sign (`-2 Abbey Road`, as libpostal writes one) | 1 | Fixed | The minus sign is kept with the number |
 
 ### What is still wrong
 
-Eight cases stay todo, for one reason underneath: without Royal Mail's Postcode Address File, which is licensed and
-not used, a name's part is known only from its words and its place.
+Seven cases stay todo. In these cases the written words and their position leave the address parts ambiguous. Royal Mail licenses its Postcode Address File separately.
 
 - **A locality that looks like a thoroughfare (3).** `The Grange, Leigh Hill, REIGATE` names a dependent locality that
   ends in `Hill`, a thoroughfare descriptor, and `3 Lower Stanton, Chew Magna` numbers a double dependent locality as a
   street would be numbered. Royal Mail's own examples have both shapes; only its file tells them from a street.
 - **A name run into the street (3).** With no comma, where a building's name ends and the street begins
   (`Sovereign Retail Park Lottbridge Drove`), or a locality and the post town (`Hoxton London`), is a guess.
-- **A lone name before the town (1).** `Castle Head, Hinckley` is a street and `Girobank, Bootle` an organisation; the
-  parser reads a lone name with no descriptor as a street, which libpostal's fixtures have more of.
 - **A numbered building before a street with no descriptor (1).** `8 Market Place Shopping Centre, Bondgate`: the
   parser takes the numbered part for the street, since `Bondgate` has no descriptor to mark it as one.
 

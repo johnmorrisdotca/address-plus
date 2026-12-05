@@ -36,6 +36,7 @@ const CROWN_DEPENDENCIES: Readonly<Record<string, "GY" | "IM" | "JE">> = {
 };
 const BFPO = /\bBFPO\s*(\d{1,4})\b/i;
 const GIR = /\bGIR\s*0AA\b/i;
+const GIROBANK_NAME = /^girobank(?:\s+plc)?$/i;
 
 // "Flat 2", "Apartment 5B", "Unit 26", "Studio J", "Suite 3", "Flat 2/1" (Glasgow's floor and door): group 1 the
 // type, group 2 the number, group 3 the rest.
@@ -149,6 +150,12 @@ function readDelivery(parts: string[], result: ParsedAddress): void {
   const plain = (text: string): boolean => !NUMBERED.test(text) && !isStreetLike(text) && !NAME_THEN_NUMBER.test(text);
   // With no thoroughfare at all ("Leda Engineering Ltd, Appleford"), the first part is a building and the rest are
   // localities; a single plain part is a street with no descriptor ("Stockwell Head").
+  // GIR 0AA identifies Girobank in the Inland Revenue's payment instructions.
+  // https://www.legislation.gov.uk/uksi/2003/2837/pdfs/uksi_20032837_en.pdf#page=22
+  if (result.zip === "GIR 0AA" && kept.length === 1 && GIROBANK_NAME.test(kept[0])) {
+    append(result, "building", kept[0]);
+    return;
+  }
   // A forces address or a PO Box has no street: its other lines name who it goes to ("HQ Company, BFPO 105").
   if ((result.bfpo || result.secUnitType === "PO Box") && (kept.length === 1 || kept.every(plain))) {
     kept.forEach((text) => append(result, "building", text));
