@@ -132,7 +132,7 @@ const nationName = (code) => {
   return nation ? `${code} · ${ja() ? nation.nameJa : nation.name}` : code;
 };
 
-/** An address read the way every panel reads one: with the four country modules, and a country if one is picked. */
+/** Read an address with the optional country modules and the selected country hint. */
 const read = (text, country = "auto") =>
   parseLocation(text, country === "auto" ? { countries: COUNTRIES } : { country, countries: COUNTRIES });
 /** The post office format of an address read by a country module, or null for the core's countries. */

@@ -9,11 +9,12 @@ function clean() {
   const standardizeCase = $("clean-case").querySelector('[aria-pressed="true"]')?.dataset.case ?? "title";
   const out = $("clean-answer");
   const result = cleanAddressDetailed(text, { standardizeCase });
-  // Typed, then cleaned, then as the post office writes it: the three side by side.
-  const parsed = read(result.cleanedAddress);
+  // The root cleaner can drop details that a country module needs to recognise and format the address.
+  const originalFormat = moduleFormat(read(text));
+  const parsed = originalFormat === null ? read(result.cleanedAddress) : null;
   let postalLine = say("clean_no_postal");
   let postalCall = "";
-  const byModule = moduleFormat(parsed);
+  const byModule = originalFormat ?? moduleFormat(parsed);
   if (byModule) {
     postalLine = byModule.format.lines.join(" / ");
     postalCall = byModule.call;

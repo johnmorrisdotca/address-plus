@@ -4,7 +4,7 @@
 
 **Try it:** [the demo](https://johnmorrisdotca.github.io/address-plus/), in your browser with nothing to install · [Documentation](https://johnmorrisdotca.github.io/address-plus/docs/) · [Getting started](https://johnmorrisdotca.github.io/address-plus/docs/guides/getting-started.html) · [API reference](https://johnmorrisdotca.github.io/address-plus/api.html)
 
-The demo parses, validates, formats, compares and cleans addresses in your browser. Paste a list from any of the fourteen supported countries and save the results as CSV, JSON, text, Markdown or SQL. You can also inspect the parts of a Japanese address or run all 3,689 corpus cases, including the known gaps. Addresses stay in the browser. A copied tool link includes the text in that tool's inputs.
+The demo parses, validates, formats, compares and cleans addresses in your browser. Paste a list from any of the fourteen supported countries and save the results as CSV, JSON, text, Markdown or SQL. You can also inspect the parts of a Japanese address or run all 3,689 corpus cases, including the known gaps. Tool inputs can appear in the page URL and copied tool links.
 
 <p align="center"><img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-2f5d4a"> <a href="https://johnmorrisdotca.github.io/address-plus/docs/api/main/index.html"><img alt="101.8 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-101.8%20kB-2f5d4a"></a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/address-plus#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a></p>
 

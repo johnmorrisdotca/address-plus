@@ -12,8 +12,7 @@ import { southKorea } from "./lib/kr.js";
 import { netherlands } from "./lib/nl.js";
 import { newZealand } from "./lib/nz.js";
 
-// Australia, France, Germany, Italy, the Netherlands, New Zealand, Spain and the United Kingdom are read by their own modules,
-// handed to the parser and the validator.
+// The root reads the US, Canada and Japan. The demo passes the optional modules to the parser and validator.
 const COUNTRIES = [
   australia,
   brazil,

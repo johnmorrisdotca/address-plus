@@ -81,7 +81,7 @@ const panel = ({
           ${row(help, fields)}${options}
           ${exampleRow(name, exampleHelp)}
           <div class="answer" id="${name}-answer" data-testid="${name}-answer" aria-live="polite"></div>
-          <pre class="call" id="${name}-call" data-testid="${name}-call" aria-label="the call"></pre>
+          <pre class="call" id="${name}-call" data-testid="${name}-call" data-say-label="call"></pre>
           ${shareTools(name)}
           <details class="fam-fold" data-testid="${name}-fold">
             <summary data-say="json"></summary>
@@ -96,8 +96,8 @@ const panels = [
     code: "parseLocation",
     fields: field("parse-input", "input", "1600 Pennsylvania Ave NW, Washington, DC 20500"),
     help: [
-      "Type an address from the US, Canada, Japan, Australia, France, Germany or the UK. Each part of it is shown in its own field.",
-      "米国、カナダ、日本、オーストラリア、フランス、ドイツ、イギリスの住所を入力します。住所の各部分が、それぞれの項目に分かれて表示されます。",
+      "Type an address from any of the countries in the picker to see its fields.",
+      "国の選択肢にあるいずれかの国の住所を入力すると、項目ごとに表示します。",
     ],
     options: `
           ${row(
@@ -124,8 +124,8 @@ const panels = [
             ]),
           )}`,
     exampleHelp: [
-      "Fill the box with an example: a street address, a landmark, a PO box, an intersection, Canada in English and French, Japan in Japanese script, in romaji and in full-width digits, Australia with a unit and a level, France with a bis and a residence, Germany with a street and its number, and the UK with a flat and with a postcode alone.",
-      "例を入力欄に入れます：番地のある住所、建物名つき、私書箱、交差点、英語とフランス語のカナダの住所、日本語・ローマ字・全角数字の日本の住所、部屋番号や階のあるオーストラリアの住所、枝番や建物名のあるフランスの住所、通り名の後に番地が来るドイツの住所、フラットつきのイギリスの住所と、郵便番号だけのイギリスの住所。",
+      "Try street addresses from fourteen countries, a PO box or an intersection.",
+      "14か国の住所、私書箱、交差点の例を試せます。",
     ],
   }),
   panel({
@@ -139,8 +139,8 @@ const panels = [
     options: `
           ${row(
             [
-              "Strict postal codes: a postal code that belongs to another region, or is in the wrong shape, makes the address invalid instead of raising a warning.",
-              "郵便番号の厳密な検査：別の地域の郵便番号や形式の正しくない郵便番号があると、警告にとどまらず、住所が無効と判定されます。",
+              "Use strict postal checks to treat certain postal-code warnings as errors, depending on the country.",
+              "厳密な検査を有効にすると、国に応じて郵便番号の一部の警告をエラーとして扱います。",
             ],
             `<span class="fam-label" data-say="options"></span><button type="button" class="fam-button" id="validate-strict" data-testid="validate-strict" aria-pressed="false" data-say="validate_strict"></button>`,
           )}`,
@@ -241,8 +241,8 @@ const panels = [
 ];
 
 const bulkHelp = [
-  "Paste a list of addresses, one to a line, from the US, Canada, Japan, Australia, France, Germany or the UK, mixed as they come. Each line is parsed, checked and written the post office's way.",
-  "住所の一覧を、1行に1件ずつ貼り付けます。米国、カナダ、日本、オーストラリア、フランス、ドイツ、イギリスの住所が混ざっていてもかまいません。1行ずつ解析し、検証して、郵便の書式で書き直します。",
+  "Paste one address per line. Each address is parsed, checked and formatted.",
+  "住所を1行に1件ずつ貼り付けます。各行を解析・検証し、郵便書式で表示します。",
 ];
 const bulkActionsHelp = [
   "Fill the box with a mixed list to try, or empty it.",
@@ -253,7 +253,7 @@ const bulkDownloadHelp = [
   "表を保存します。表計算ソフト用の CSV、全項目入りの JSON、整えた住所を1行に1件ずつ並べた TXT、メモ用のMarkdown、データベース用のSQLから選べます。MySQLにSQLを読み込む場合は、先にANSI_QUOTESとNO_BACKSLASH_ESCAPESを有効にしてください。",
 ];
 
-/** Paste a list: every line parsed, checked and formatted, in a table to save as CSV, JSON or text. */
+/** The pasted-address table and its download controls. */
 const bulkSection = `<section class="fam-panels job wide" id="bulk" aria-labelledby="bulk-title" data-testid="bulk-panel">
         <div class="fam-panel">
           <h2 id="bulk-title"><span data-say="bulk_title"></span> <code>parseLocation · validateAddress · formatUSPS · formatCanadaPost · formatJapanese · formatAustraliaPost · formatLaPoste · formatDeutschePost · formatRoyalMail</code></h2>
@@ -263,7 +263,7 @@ const bulkSection = `<section class="fam-panels job wide" id="bulk" aria-labelle
           <div class="bulk-summary" id="bulk-summary" data-testid="bulk-summary" aria-live="polite"></div>
           <div class="bulk-wrap" data-testid="bulk-wrap" tabindex="0" data-say-label="bulk_table"><table class="bulk-table" id="bulk-table" data-testid="bulk-table"></table></div>
           ${row(bulkDownloadHelp, `<span class="fam-label" data-say="bulk_save"></span><div class="tools"><button type="button" class="fam-button" data-download="csv" data-testid="bulk-csv" data-say-title="bulk_csv_tip">CSV</button><button type="button" class="fam-button" data-download="json" data-testid="bulk-json" data-say-title="bulk_json_tip">JSON</button><button type="button" class="fam-button" data-download="txt" data-testid="bulk-txt" data-say-title="bulk_txt_tip">TXT</button><button type="button" class="fam-button" data-download="md" data-testid="bulk-md" data-say-title="bulk_md_tip">Markdown</button><button type="button" class="fam-button" data-download="sql" data-testid="bulk-sql" data-say-title="bulk_sql_tip">SQL</button></div>`)}
-          <pre class="call" id="bulk-call" data-testid="bulk-call" aria-label="the call"></pre>
+          <pre class="call" id="bulk-call" data-testid="bulk-call" data-say-label="call"></pre>
         </div>
       </section>`;
 

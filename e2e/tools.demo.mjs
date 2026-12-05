@@ -24,7 +24,7 @@ test("paste a list: the sample is read into a table, counted by country, and sav
 }, testInfo) => {
   const errors = await open(page);
   const summary = page.locator(at("bulk-summary"));
-  await expect(summary).toContainText("18 of 19 read");
+  await expect(summary).toContainText("25 of 26 read");
   await expect(summary).toContainText("US 4");
   await expect(summary).toContainText("Canada 3");
   await expect(summary).toContainText("Japan 3");
@@ -32,9 +32,11 @@ test("paste a list: the sample is read into a table, counted by country, and sav
   await expect(summary).toContainText("France 2");
   await expect(summary).toContainText("Germany 2");
   await expect(summary).toContainText("UK 2");
+  for (const country of ["Netherlands", "Spain", "Italy", "New Zealand", "India", "South Korea", "Brazil"])
+    await expect(summary).toContainText(`${country} 1`);
   await expect(summary).toContainText("Not read 1");
   const rows = page.locator(`${at("bulk-table")} tbody tr`);
-  await expect(rows).toHaveCount(19);
+  await expect(rows).toHaveCount(26);
   await expect(rows.nth(1)).toContainText("350 FIFTH AVE");
   await expect(rows.nth(2)).toContainText("POSTAL_REGION_MISMATCH");
   await expect(rows.nth(7)).toContainText("東京都");
@@ -46,7 +48,7 @@ test("paste a list: the sample is read into a table, counted by country, and sav
   await expect(rows.nth(15)).toContainText("Am Markt 5");
   await expect(rows.nth(16)).toContainText("Rose Court");
   await expect(rows.nth(17)).toContainText("SW1A 2AA");
-  await expect(rows.nth(18)).toContainText("Not an address");
+  await expect(rows.last()).toContainText("Not an address");
 
   const csv = await saved(page, "bulk-csv", testInfo);
   expect(csv.name).toBe("addresses.csv");
@@ -56,7 +58,7 @@ test("paste a list: the sample is read into a table, counted by country, and sav
   expect(csvLines[0]).toBe(
     "input,country,number,street,unit,city,region,postal,check,formatted,prefecture,municipality,streetDirections,town,chome,ban,go,building,floor,room,floorType,lot,subBuilding,dependentThoroughfare,locality,county,nation,bfpo,careOf,numberExtension,staircase,entrance,lieuDit,postalBoxType,postalBoxNum,cedex,arrondissement",
   );
-  expect(csvLines).toHaveLength(20);
+  expect(csvLines).toHaveLength(27);
   expect(csvLines[1]).toContain(
     '"1600 Pennsylvania Ave NW, Washington, DC 20500",US,1600,Pennsylvania Ave NW,,Washington,DC,20500,OK,',
   );
@@ -65,7 +67,7 @@ test("paste a list: the sample is read into a table, counted by country, and sav
   const json = await saved(page, "bulk-json", testInfo);
   expect(json.name).toBe("addresses.json");
   const records = JSON.parse(json.text);
-  expect(records).toHaveLength(19);
+  expect(records).toHaveLength(26);
   expect(records[0].parsed.state).toBe("DC");
   expect(records[2].findings[0].code).toBe("POSTAL_REGION_MISMATCH");
   expect(records[10].parsed.country).toBe("AU");
@@ -74,18 +76,27 @@ test("paste a list: the sample is read into a table, counted by country, and sav
   expect(records[14].parsed.country).toBe("DE");
   expect(records[14].parsed.careOf).toBe("Weber");
   expect(records[17].parsed.nation).toBe("ENG");
-  expect(records[18].parsed).toBeNull();
+  expect(records.slice(18, -1).map((record) => record.parsed?.country)).toEqual([
+    "NL",
+    "ES",
+    "IT",
+    "NZ",
+    "IN",
+    "KR",
+    "BR",
+  ]);
+  expect(records.at(-1).parsed).toBeNull();
 
   const markdown = await saved(page, "bulk-md", testInfo);
   expect(markdown.name).toBe("addresses.md");
-  expect(markdown.text.split("\n").filter((line) => line.startsWith("| "))).toHaveLength(21);
+  expect(markdown.text.split("\n").filter((line) => line.startsWith("| "))).toHaveLength(28);
   expect(markdown.text).toContain("千代田区");
   const sql = await saved(page, "bulk-sql", testInfo);
   expect(sql.name).toBe("addresses.sql");
   const database = new DatabaseSync(":memory:");
   try {
     database.exec(sql.text);
-    expect(database.prepare('SELECT count(*) AS count FROM "addresses"').get().count).toBe(19);
+    expect(database.prepare('SELECT count(*) AS count FROM "addresses"').get().count).toBe(26);
     expect(
       database.prepare("SELECT municipality FROM \"addresses\" WHERE country = 'JP' LIMIT 1").get().municipality,
     ).toContain("千代田区");
@@ -97,11 +108,11 @@ test("paste a list: the sample is read into a table, counted by country, and sav
   const txt = await saved(page, "bulk-txt", testInfo);
   expect(txt.name).toBe("addresses.txt");
   const txtLines = txt.text.trim().split("\n");
-  expect(txtLines).toHaveLength(19);
+  expect(txtLines).toHaveLength(26);
   // Canada Post puts two spaces between the province and the postal code.
   expect(txtLines[4]).toBe("100 QUEEN ST W, TORONTO ON  M5H 2N2");
   expect(txtLines[17]).toBe("10 downing Street, LONDON, SW1A 2AA");
-  expect(txtLines[18]).toBe("see attached");
+  expect(txtLines.at(-1)).toBe("see attached");
 
   // A new list replaces the table; an empty one says what to do and saves nothing.
   await type(page, "bulk-input", "PO Box 1234, Springfield, IL 62701\n大阪府大阪市北区梅田3-1-1");
@@ -111,7 +122,7 @@ test("paste a list: the sample is read into a table, counted by country, and sav
   await expect(summary).toContainText("Paste addresses in the box");
   await expect(page.locator(at("bulk-csv"))).toBeDisabled();
   await tap(page, at("bulk-sample"), testInfo);
-  await expect(rows).toHaveCount(19);
+  await expect(rows).toHaveCount(26);
   await noSidewaysScroll(page);
   expect(errors).toEqual([]);
 });
@@ -227,12 +238,16 @@ test("clean shows the address typed, cleaned, then as its post office writes it"
   await expect(answer).toContainText("As Japan Post writes it");
   await expect(answer).toContainText("〒100-0005 東京都千代田区丸の内1-2-3");
   await expect(answer).not.toContainText("13 100-0005");
+  await type(page, "clean-input", "Calle de Alcalá, 42, 3º B, 28014 Madrid");
+  await expect(answer).toContainText("As Correos writes it");
+  await expect(answer).toContainText("Calle de Alcalá, 42, 3º B / 28014 Madrid");
   expect(errors).toEqual([]);
 });
 
 test("the new tools speak Japanese with the page", async ({ page }, testInfo) => {
   const errors = await open(page, "?lang=ja");
-  await expect(page.locator(at("bulk-summary"))).toContainText("19件中18件を読み取り");
+  await expect(page.locator(at("bulk-summary"))).toContainText("26件中25件を読み取り");
+  await expect(page.locator(at("bulk-call"))).toHaveAttribute("aria-label", "関数の呼び出し");
   await expect(page.locator(at("japan-panel"))).toContainText("日本の住所を部分ごとに");
   await expect(page.locator(at("japan-answer"))).toContainText("配達先：京都府");
   await expect(page.locator(at("parse-copy-code"))).toHaveText("コードをコピー");

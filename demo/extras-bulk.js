@@ -45,6 +45,13 @@ export const BULK_SAMPLE = [
   "Am Markt 5, 01067 Dresden",
   "Flat 2, Rose Court, 14 High St, Kingsbury, London NW9 0AA",
   "10 downing street, london sw1a2aa",
+  "Keizersgracht 123A, 1015 CJ Amsterdam",
+  "Calle de Alcalá, 42, 3º B, 28014 Madrid",
+  "Via del Corso, 12/A, 00186 Roma RM",
+  "3/45 Dominion Road, Mount Eden, Auckland 1024, New Zealand",
+  "Flat 4B, Sunshine Apartments, 12 MG Road, Indiranagar, Bengaluru, Karnataka 560038",
+  "(04524) 서울특별시 중구 세종대로 110, 3층 (태평로1가)",
+  "Avenida Paulista, 1578 - Bela Vista, São Paulo - SP, 01310-200",
   "see attached",
 ].join("\n");
 

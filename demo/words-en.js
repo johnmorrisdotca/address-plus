@@ -7,20 +7,21 @@ const WORDS_EN = {
   pageApi: "API",
   pageBuilder: "Build an embed",
   pitch:
-    "Parse, validate, format and compare addresses from the US, Canada, Japan, Australia, France, Germany and the UK, in TypeScript. Type in any panel and the answer appears, worked out by the package itself, with the call that made it.",
-  name: "Named for parse-address, which it replaces call for call, plus Canada, Japan, Australia, France, Germany, the UK, checking and formatting.",
+    "Parse, validate, format and compare addresses from fourteen countries. Each panel shows the result and the package call that produced it.",
+  name: "Named for parse-address, whose parser calls it extends with country modules, validation and formatting.",
   nameLink: "README",
   input: "Type",
   examples: "Try",
   options: "Option",
   json: "The whole result as JSON",
+  call: "Package call",
   yes: "Yes",
   no: "No",
   none: "None",
   moreTitle: "Using it",
   moreText:
     "Each panel above is the package itself. Each line below is all it takes; what follows the // is what that call returns.",
-  foot: "Everything is worked out in your browser by the package's own code. No address you type leaves this page.",
+  foot: "The package processes addresses in your browser. Tool inputs can appear in the page URL and copied tool links.",
   country: {
     US: "United States",
     CA: "Canada",
@@ -131,7 +132,7 @@ const WORDS_EN = {
   // parse
   parse_title: "Parse",
   parse_blurb:
-    "Type an address from the US, Canada, Japan, Australia, France, Germany or the UK, written the way a person would: a street address, a PO box, the corner of two streets, French, Japanese script, romaji, full-width digits, Australia's 3/12, a French residence with its bis and CEDEX, a German street with its number after it, a British flat. Each part comes back in a field of its own. Australia, France, Germany and the UK are read by their own modules, which the page hands to parseLocation.",
+    "Type an address to see its fields. Choose a country when the address could fit more than one postal format.",
   parse_country: "Country",
   parse_auto: "Detect",
   parse_us: "US",
@@ -154,7 +155,7 @@ const WORDS_EN = {
   // validate
   validate_title: "Validate",
   validate_blurb:
-    "Type an address and see whether it holds together: missing parts, a postal code in the wrong shape, or a ZIP code, postal code or postcode that belongs to another state, province or prefecture. With strict postal codes on, those warnings become errors.",
+    "Check an address for missing parts, postal-code format and region mismatches. Strict postal checks can turn certain warnings into errors.",
   validate_strict: "Strict postal codes",
   validate_valid: "Valid",
   validate_confidence: "Confidence",
@@ -167,7 +168,7 @@ const WORDS_EN = {
   // format
   format_title: "Format",
   format_blurb:
-    "Type an address and it is written out the way its post office asks: USPS for the US, Canada Post for Canada, Australia Post for Australia, La Poste for France, Deutsche Post for Germany, Royal Mail for the UK, and for Japan both the Japanese order, as an envelope is addressed, and the English order. The country it was read as picks the format.",
+    "Type an address to see its country's postal layout. Japanese addresses are shown in both Japanese and English order.",
   format_block: "Block",
   format_hyphen: "1-2-3",
   format_markers: "1丁目2番3号",
@@ -209,12 +210,12 @@ const WORDS_EN = {
   // postal
   postal_title: "Postal code and region",
   postal_blurb:
-    "Type a US ZIP code, a Canadian, Japanese, Australian, French, German or British postal code to find the state, province, prefecture, department, Land or nation it belongs to. A five-digit code is read as a US ZIP code, and as a French or German postcode too when La Poste's or GeoNames' list has it. Type a US state, Canadian province or Japanese prefecture, by its code or its name, to list the codes it uses.",
+    "Enter a postal code to see matching regions in the bundled tables. A code can match more than one country. Enter a US state, Canadian province or Japanese prefecture to list its postal prefixes.",
   postal_kind: "Read as",
   postal_region: "Belongs to",
   postal_prefixes: "Codes start with",
   postal_count: "{count} prefixes",
-  postal_unknown: "A postal code in the right shape, but no region uses it.",
+  postal_unknown: "No matching region in the bundled data.",
   postal_none:
     "Not a postal code or a region this knows. Try 98101, M5H 2N2, 100-0005, 2620, 75008, 80331, SW1A 2AA, WA, Quebec or 大阪府.",
   postal_area: "Postcode area",
@@ -243,7 +244,7 @@ const WORDS_EN = {
   // clean
   clean_title: "Clean",
   clean_blurb:
-    "Paste an address typed in a hurry: stray spaces, all capitals, all lower case. It comes back tidied, with street types shortened and the case set, and a list of what was changed.",
+    "See how the root cleaner handles spacing, capitalization and street types. For an address read by a country module, the postal layout uses the original input.",
   clean_case: "Case",
   clean_title_case: "Title Case",
   clean_upper: "CAPITALS",
@@ -273,6 +274,13 @@ const WORDS_EN = {
     formatLaPoste: "La Poste",
     formatDeutschePost: "Deutsche Post",
     formatRoyalMail: "Royal Mail",
+    formatPostNL: "PostNL",
+    formatCorreos: "Correos",
+    formatPosteItaliane: "Poste Italiane",
+    formatNZPost: "NZ Post",
+    formatIndiaPost: "India Post",
+    formatKoreaPost: "Korea Post",
+    formatBrazilianPost: "Correios",
   },
   // japan
   japan_title: "Japan, part by part",
@@ -303,12 +311,11 @@ const WORDS_EN = {
   // bulk
   bulk_title: "Paste a list",
   bulk_blurb:
-    "Paste addresses one to a line, from the US, Canada, Japan, Australia, France, Germany and the UK mixed as they come. Each is parsed, checked and written the way its post office asks, in a table you can save as CSV, JSON or text.",
+    "Paste one address per line. The list can mix all fourteen supported countries. Save the results as CSV, JSON, text, Markdown or SQL.",
   bulk_list: "List",
   bulk_try: "Try",
   bulk_sample: "A mixed list",
-  bulk_sample_tip:
-    "Fill the box with nineteen addresses: tidy and untidy, seven countries, and one line that is not an address",
+  bulk_sample_tip: "Try addresses from all fourteen countries and one line that cannot be read as an address",
   bulk_clear: "Empty",
   bulk_clear_tip: "Empty the box",
   bulk_save: "Save",
