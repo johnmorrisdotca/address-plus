@@ -34,6 +34,34 @@
       "en": "French country module",
       "ja": "フランスのモジュール"
     },
+    "./nl": {
+      "en": "Dutch country module",
+      "ja": "オランダのモジュール"
+    },
+    "./es": {
+      "en": "Spanish country module",
+      "ja": "スペインのモジュール"
+    },
+    "./it": {
+      "en": "Italian country module",
+      "ja": "イタリアのモジュール"
+    },
+    "./nz": {
+      "en": "New Zealand country module",
+      "ja": "ニュージーランドのモジュール"
+    },
+    "./in": {
+      "en": "Indian country module",
+      "ja": "インドのモジュール"
+    },
+    "./kr": {
+      "en": "South Korean country module",
+      "ja": "韓国のモジュール"
+    },
+    "./br": {
+      "en": "Brazilian country module",
+      "ja": "ブラジルのモジュール"
+    },
     "./element": {
       "en": "Form-associated address field",
       "ja": "フォームの住所入力欄"

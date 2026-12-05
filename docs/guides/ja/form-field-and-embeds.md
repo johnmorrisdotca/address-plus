@@ -21,6 +21,8 @@ console.log(form.querySelector("address-field")?.getAttribute("name"));
 
 元の値を`name`の名前で送信します。必須項目、フォームの確認、リセット、無効なfieldsetは標準の動きです。ElementInternalsがない場合は通常の入力を使います。`readonly`は値を保ち、disabledは送信しません。確認は既定で有効なので、`validate=false`は明確に指定します。大きさ、幅、テーマ、言語を変えても、文章とフォーカスを保ちます。標準の入力は4,000文字までです。
 
+入力欄には、米国、カナダ、日本、オーストラリア、イギリス、フランス、ドイツの解析機能が含まれます。他の対応国も自動判定するには、`country="auto"`を指定し、対応する[モジュール](country-modules.md)を`options.parse.countries`に渡します。この配列は既定の追加モジュールを置き換えます。入力欄の`lang`には`en`、`ja`、`fr`、`de`を指定でき、`fr-CA`などの地域付きタグも使えます。ビルダーとiframeは英語と日本語に対応しています。
+
 ## 信頼する表示側で結果を読む
 
 ```ts no-run

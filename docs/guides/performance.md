@@ -35,7 +35,7 @@ Bytes, bundled and minified with esbuild and gzipped at level 9, the way `pnpm s
 ## Know what loads for what
 
 - The root reads US, Canadian and Japanese addresses from one function, so it carries all three countries' tables. A caller who only reads Japanese addresses can import `/jp`, which does not carry the US street types.
-- Australia, France, Germany and the United Kingdom are separate entry points that carry none of the others' tables; the root never imports them, you pass them in `countries`.
+- The eleven [optional country modules](country-modules.md) each carry their own tables. Pass the modules you need to the root parser in `countries`. See [measured sizes](../bundle-size.json) for all current entries.
 - The two largest tables, the Japanese municipalities and the US and Canadian sub-regions, are stored as packed text, one row to a line, which is a fraction of the size of the same rows written as objects. The sub-regions are unpacked the first time a facility's locality is looked up; the Japanese lookup indexes are built the first time a Japanese address is read.
 - A bundler can drop the Japanese tables from a build that never reads them, because their unpacking is marked as free of side effects.
 

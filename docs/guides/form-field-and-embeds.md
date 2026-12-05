@@ -21,6 +21,8 @@ console.log(form.querySelector("address-field")?.getAttribute("name"));
 
 The raw value submits under `name`. Required/native validity, form reset and disabled fieldsets remain native; ElementInternals falls back to an ordinary input where unavailable. `readonly` retains the value; disabled does not submit. `validate=false` is explicit because checks are on by default. Size/width/theme/language changes preserve entered text and focus. The native input permits 4,000 characters.
 
+The field bundles parsers for the US, Canada, Japan, Australia, the UK, France and Germany. To detect other supported countries, pass their [modules](country-modules.md) in `options.parse.countries` with `country="auto"`. That array replaces the default optional modules. The field's `lang` accepts `en`, `ja`, `fr` and `de`, including regional tags such as `fr-CA`. The builder and iframe offer English and Japanese.
+
 ## Use trusted local getters
 
 ```ts no-run

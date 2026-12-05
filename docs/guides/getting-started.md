@@ -24,4 +24,4 @@ const checked=validateAddress("123 Main St, Seattle, NY 98101");
 console.log(checked.isValid,checked.warnings.map(finding=>finding.code));
 ```
 
-A known postal-region mismatch can be a warning while the shape remains valid. Continue with [validation](validation.md), [formatting](formatting.md), [country modules](country-modules.md) or [a form field](form-field-and-embeds.md). The original eight entry points and default parser object remain available.
+A known postal-region mismatch can be a warning while the shape remains valid. Continue with [validation](validation.md), [formatting](formatting.md), [country modules](country-modules.md) or [a form field](form-field-and-embeds.md).

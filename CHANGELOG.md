@@ -2,6 +2,12 @@
 
 All notable changes to this project are written here, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Updated the README, English and Japanese guides, and generated API reference for the published country modules and address field. Corrected parser examples and the documented limits of the bundled Hamamatsu data.
+
 ## 1.11.0 - 2026-12-06
 
 ### Added

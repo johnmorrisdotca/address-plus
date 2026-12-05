@@ -751,9 +751,7 @@ Thirteen cases stay todo, for three reasons.
   with no chome. Telling these apart needs a table of every town that has chome. Geolonia's data has one (22,062
   towns), but it is about 230 KB of text, as large again as the municipality table, so it is not bundled; an
   opt-in table would be a separate entry point, a decision for a later version.
-- **Hamamatsu's 2024 wards (1).** `浜松市中央区`, `浜名区` and `天竜区` date from 1 January 2024, and Geolonia's data,
-  checked again on 2026-10-09, still lists the old seven wards. The README says so; the case passes when the data
-  does.
+- **Hamamatsu's 2024 wards (1).** [Hamamatsu City reorganised its wards on 1 January 2024](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html). The bundled Geolonia table still lists the old seven wards. `中央区` and `浜名区` are missing, and `天竜区` is listed under its [former municipality code](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html).
 - **Two inputs with nothing to go on (2).** `串本町串本千二百三十四` writes a land lot in kanji with no marker, and
   `東京部千代田区` misspells the prefecture's designator. Reading either would mean guessing at text that is just as
   often part of a name.

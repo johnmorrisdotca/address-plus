@@ -11,7 +11,7 @@ A parser can return null. Postal and municipality lookups may return null, undef
 
 ## Resolve country and type choices
 
-AU/GB/FR/DE require their modules supplied to the root parser; a `country` string alone does not import tables. Read country-specific fields instead of casting every result to a US shape. `useSnakeCase` changes runtime keys while the existing static interface describes camel-case keys; the [parsing guide](parsing.md) shows explicit dynamic access. Preserve leading zeros and full-width normalization choices.
+Pass the [optional country module](country-modules.md) in `countries` before using `country` to select it. Read the fields returned by that module. `useSnakeCase` changes runtime keys while the static interface describes camel-case keys. The [parsing guide](parsing.md) shows how to read the dynamic keys explicitly. Keep postal codes as strings to preserve leading zeros.
 
 ## Diagnose a form
 

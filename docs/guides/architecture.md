@@ -7,7 +7,7 @@ description: Keep country isolation, authoritative writers and checks together.
 
 ## Follow the data boundaries
 
-The root parser and utilities use shared types and the existing US/Canadian/Japanese data. AU, GB, FR and DE are separate optional country entries supplied through `countries`. The form-field entry bundles all built-in countries for its browser control; importing a country module does not import that control. The registration entry has the intentional browser registration side effect. Both native field entries remain safe to import on a server.
+The root parser and utilities share types and US, Canadian and Japanese data. Eleven [optional country modules](country-modules.md) can be passed to the root parser through `countries`. The form-field entry bundles the root and the AU, GB, FR and DE modules. The `/element/define` entry registers the field in the browser. Both field entries can be imported on a server.
 
 ## Keep each stage in a file of its own
 

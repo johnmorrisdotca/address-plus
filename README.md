@@ -4,7 +4,7 @@
 
 **Try it:** [the demo](https://johnmorrisdotca.github.io/address-plus/), in your browser with nothing to install · [Documentation](https://johnmorrisdotca.github.io/address-plus/docs/) · [Getting started](https://johnmorrisdotca.github.io/address-plus/docs/guides/getting-started.html) · [API reference](https://johnmorrisdotca.github.io/address-plus/api.html)
 
-The demo parses, validates, formats, compares and cleans an address as you type; takes a pasted list of addresses from all seven countries and saves the results as CSV, JSON or text; takes a Japanese address apart, each part beside its reading and romaji; and runs the whole test corpus, 3,526 cases, in your browser, listing the few still wrong. Nothing you type leaves the page.
+The demo parses, validates, formats, compares and cleans addresses in your browser. Paste a list from any of the fourteen supported countries and save the results as CSV, JSON, text, Markdown or SQL. You can also inspect the parts of a Japanese address or run all 3,689 corpus cases, including the known gaps. Addresses stay in the browser. A copied tool link includes the text in that tool's inputs.
 
 <p align="center"><img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-2f5d4a"> <a href="https://johnmorrisdotca.github.io/address-plus/docs/api/main/index.html"><img alt="101.8 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-101.8%20kB-2f5d4a"></a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/address-plus#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a></p>
 
@@ -27,7 +27,7 @@ The demo parses, validates, formats, compares and cleans an address as you type;
 </tr>
 </table>
 
-A modern, TypeScript‑first address parser and normalizer for the US, Canada and Japan, with Australia, France, Germany and the United Kingdom as modules of their own. Supports USPS, Canada Post, Australia Post, La Poste, Deutsche Post and Royal Mail formats, Japanese addresses written in Japanese or in romaji, bilingual abbreviations, ZIP and postal codes, facility name detection, and parenthetical parsing. Lightweight, regex‑driven, and API‑compatible with parse-address for compatible upgrades.
+A TypeScript address parser and normalizer for the US, Canada and Japan, with [eleven opt-in country modules](docs/guides/country-modules.md). It supports Japanese script and romaji, Canadian English and French abbreviations, postal codes, facility names and parenthetical parsing. See the [parse-address migration guide](docs/MIGRATING_FROM_PARSE_ADDRESS.md) for compatible calls and differences in results.
 
 ## In 30 seconds
 
@@ -40,15 +40,16 @@ Parse locally, then choose the validator or formatter for your country. A parsed
 
 ## Who it is for
 
-For forms, imports and local tools that need structured address fields, known postal-region checks and country-specific formatting. Import only the country modules you need; the optional form field bundles all seven built-in countries. Parsing uses no hosted lookup service.
+For forms, imports and local tools that need structured address fields, known postal-region checks and country-specific formatting. Import the country modules you need. The optional form field bundles parsers for the US, Canada, Japan, Australia, France, Germany and the UK. Parsing uses no hosted lookup service.
 
 ## Features
 
 ### What's in it
-- **US Address Parsing**: Full USPS format support with street types, directionals, and secondary units
+- **US Address Parsing**: Reads USPS street types, directionals, secondary units and [documented address shapes](docs/TEST_COVERAGE.md#gap-analysis-united-states)
 - **Canadian Address Parsing**: Canada Post bilingual support (English/French)
-- **Japanese Address Parsing**: Addresses in Japanese (〒100-0005 東京都千代田区丸の内1丁目2番3号) or romaji (1-2-3 Marunouchi, Chiyoda-ku, Tokyo), with every prefecture and municipality and the prefecture each postal code delivers to
-- **The Netherlands, Spain, Italy and New Zealand**: `/nl`, `/es`, `/it` and `/nz` read `Keizersgracht 123A, 1015 CJ Amsterdam`, `Calle de Alcalá, 42, 3º B, 28014 Madrid`, `Via del Corso, 12/A, 00186 Roma RM` and `3/45 Dominion Road, Auckland 1024` with the postcodes of each country's own open list
+- **Japanese Address Parsing**: Addresses in Japanese (〒100-0005 東京都千代田区丸の内1丁目2番3号) or romaji (1-2-3 Marunouchi, Chiyoda-ku, Tokyo), with bundled prefecture, municipality and postal-prefix tables
+- **The Netherlands, Spain, Italy and New Zealand**: `/nl`, `/es`, `/it` and `/nz` read `Keizersgracht 123A, 1015 CJ Amsterdam`, `Calle de Alcalá, 42, 3º B, 28014 Madrid`, `Via del Corso, 12/A, 00186 Roma RM` and `3/45 Dominion Road, Auckland 1024`, with postcode data from CBS and GeoNames
+- **India, South Korea and Brazil**: `/in`, `/kr` and `/br` read Indian PIN codes, Korean addresses in Hangul or Latin letters, and Brazilian addresses with CEP and state ranges
 - **Australia, France, Germany and the United Kingdom**: `/au` reads `3/12 Smith St, Parramatta NSW 2150` the Australia Post way, `/fr` reads `12 bis rue de la Paix, 75002 Paris` the La Poste way, `/de` reads `Hauptstraße 12a, 10115 Berlin` the Deutsche Post way, and `/gb` reads `Flat 2, 14 High Street, London NW9 0AA` the Royal Mail way, each with its own validator, formatter and postcode lookups; a country costs only the callers who import it
 - **Facility Detection**: Extracts business/landmark names with various separators
 - **Intersection Parsing**: Handles street intersections with multiple formats, and knows "Newfoundland and Labrador" is a province, not two streets
@@ -57,7 +58,7 @@ For forms, imports and local tools that need structured address fields, known po
 - **Batch Processing**: Efficiently process multiple addresses with performance statistics
 - **One Small Dependency**: `fast-levenshtein`, for fuzzy state and province names (kanji numerals are read with `@johnmorrisdotca/hikidashi`, bundled into the build)
 - **TypeScript First**: Full type definitions included
-- **Drop-in Replacement**: API compatible with parse-address; [Migrating from parse-address](docs/MIGRATING_FROM_PARSE_ADDRESS.md) maps every call and field and lists where the answers differ on purpose
+- **parse-address Migration**: The same parser call names, with a snake-case option and [a guide to fields and differences in results](docs/MIGRATING_FROM_PARSE_ADDRESS.md)
 
 ## Use it in your project
 
@@ -114,6 +115,7 @@ console.log(result);
 //   city: 'Anytown',
 //   state: 'NY',
 //   zip: '12345',
+//   zipValid: true,
 //   country: 'US'
 // }
 
@@ -128,6 +130,7 @@ console.log(facility);
 //   city: 'New York',
 //   state: 'NY',
 //   zip: '10118',
+//   zipValid: true,
 //   country: 'US'
 // }
 
@@ -138,6 +141,7 @@ console.log(intersection);
 //   street1: 'Main',
 //   type1: 'St',
 //   street2: 'Broadway',
+//   type2: '',
 //   city: 'New York',
 //   state: 'NY'
 // }
@@ -170,10 +174,12 @@ const canadianAddress = parseLocation("123 Rue Saint-Jacques, Montréal QC H3C 1
 console.log(canadianAddress);
 // {
 //   number: '123',
-//   street: 'Rue Saint-Jacques',
+//   street: 'Saint-Jacques',
+//   type: 'Rue',
 //   city: 'Montréal',
 //   state: 'QC',
 //   zip: 'H3C 1G1',
+//   zipValid: true,
 //   country: 'CA'
 // }
 ```
@@ -190,11 +196,13 @@ console.log(address);
 //   number: '456',
 //   street: 'Oak',
 //   type: 'St',
-//   sec_unit_type: 'Suite',
-//   sec_unit_num: '100',
+//   secUnitType: 'Suite',
+//   secUnitNum: '100',
+//   unit: 'Suite 100',
 //   city: 'Boston',
 //   state: 'MA',
 //   zip: '02101',
+//   zipValid: true,
 //   country: 'US'
 // }
 
@@ -347,27 +355,29 @@ Configure Vue's `compilerOptions.isCustomElement` to recognize `address-field`. 
 
 The [documentation](https://johnmorrisdotca.github.io/address-plus/docs/) supplies paired guides, checked imports, local search and individual export pages. The [API index](https://johnmorrisdotca.github.io/address-plus/api.html) retains its old anchors.
 
-Every export of every entry point (`@johnmorrisdotca/address-plus`, `/jp`, `/au` and `/gb`), with its signature, what it does, each parameter, what it returns and a worked example, is in the [full API reference](docs/api.md), also on the [demo site](https://johnmorrisdotca.github.io/address-plus/api.html). The same TSDoc ships in the type definitions, so your editor shows it on hover. The two main functions are described here.
+The [full API reference](docs/api.md) covers the root, all country entries and both field entries, with signatures, parameters, return values and worked examples. The same TSDoc ships in the type definitions, so your editor shows it on hover.
 
-### `parseLocation(address: string): ParsedAddress | null`
+### `parseLocation(address: string, options?: ParseOptions): ParsedAddress | null`
 
 Parses a single address string into structured components.
 
 **Parameters:**
 
 - `address` (string): The address string to parse
+- `options` (`ParseOptions`): Controls country selection, field names and parsing behavior
 
 **Returns:**
 
 - `ParsedAddress | null`: Parsed address object or null if parsing fails
 
-### `parseIntersection(intersection: string): ParsedIntersection | null`
+### `parseIntersection(intersection: string, options?: ParseOptions): ParsedIntersection | null`
 
 Parses a street intersection string into structured components.
 
 **Parameters:**
 
 - `intersection` (string): The intersection string to parse
+- `options` (`ParseOptions`): Parsing options, including strict postal-code handling
 
 **Returns:**
 
@@ -375,7 +385,7 @@ Parses a street intersection string into structured components.
 
 ### Migrating from parse-address
 
-Replace the package and keep your calls: `parseLocation`, `parseAddress`, `parseIntersection` and `parseInformalAddress` have the same names and return the same fields, and `{ useSnakeCase: true }` gives parse-address's `sec_unit_type` and `sec_unit_num`. [Migrating from parse-address](docs/MIGRATING_FROM_PARSE_ADDRESS.md) maps every call and field, shows each answer that differs on purpose side by side.
+`parseLocation`, `parseAddress`, `parseIntersection` and `parseInformalAddress` keep their names. `{ useSnakeCase: true }` gives parse-address's `sec_unit_type` and `sec_unit_num`. [Migrating from parse-address](docs/MIGRATING_FROM_PARSE_ADDRESS.md) maps the calls and fields and shows where results differ.
 
 ### Address Components
 
@@ -390,8 +400,8 @@ The parser returns structured objects with the following possible fields:
 | `street`        | Street name                  | `"Main"`, `"Broadway"`, `"Martin Luther King Jr"` |
 | `type`          | Street type (abbreviated)    | `"St"`, `"Ave"`, `"Blvd"`, `"Dr"`                 |
 | `suffix`        | Directional suffix           | `"N"`, `"SW"`, `"E"`                              |
-| `sec_unit_type` | Secondary unit type          | `"Apt"`, `"Suite"`, `"Unit"`, `"#"`               |
-| `sec_unit_num`  | Secondary unit number        | `"4B"`, `"100"`, `"C-22"`                         |
+| `secUnitType`   | Secondary unit type          | `"Apt"`, `"Suite"`, `"Unit"`, `"#"`               |
+| `secUnitNum`    | Secondary unit number        | `"4B"`, `"100"`, `"C-22"`                         |
 | `city`          | City name                    | `"New York"`, `"Los Angeles"`                     |
 | `state`         | State/province (abbreviated) | `"NY"`, `"CA"`, `"QC"`, `"ON"`                    |
 | `zip`           | ZIP/postal code              | `"10001"`, `"90210"`, `"H3C 1G1"`                 |
@@ -693,7 +703,7 @@ The tables in `src/constants/jp/` are generated, and `pnpm data:jp` regenerates 
 - the prefecture each postal code delivers to, from Japan Post's postal code file (KEN_ALL.CSV) through [jp-postal](https://www.npmjs.com/package/jp-postal) (MIT);
 - kanji numerals are read with [hikidashi](https://www.npmjs.com/package/@johnmorrisdotca/hikidashi) (MIT), bundled into the build.
 
-Geolonia's data predates Hamamatsu's reorganisation of its wards on 1 January 2024, so its new wards `中央区`, `浜名区` and `天竜区` are not yet in the tables: `浜松市中央区元城町103-2` is read as 浜松市 (22130) with the town `中央区元城町`.
+The bundled Geolonia table predates [Hamamatsu's ward reorganisation on 1 January 2024](https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html). `中央区` and `浜名区` are missing, and `天竜区` keeps its [former municipality code](https://www.city.hamamatsu.shizuoka.jp/ksh/imf/tkdk.html) in the table. The parser in 1.11.0 reads `浜松市中央区元城町103-2` as 浜松市 (22130) with the town `中央区元城町`.
 
 ### Australian, French, German and British Addresses
 
@@ -839,7 +849,7 @@ import {
 
 const address = parseGermanAddress("c/o Weber, Wohnung 12, 2. OG links, Straße des 17. Juni 5, 10623 Berlin");
 formatDeutschePost(address).lines;
-// ['c/o Weber', 'Wohnung 12', '2. OG', 'Straße des 17. Juni 5', '10623 Berlin']
+// ['c/o Weber', 'links', 'Wohnung 12', '2. OG', 'Straße des 17. Juni 5', '10623 Berlin']
 getStateFromGermanPostcode("80331"); // 'BY': Bavaria
 validateGermanAddress(parseGermanAddress("Hauptstraße 12, 00000 Berlin")).warnings[0].message;
 // "Postcode 00000 is not in GeoNames' list for Germany"
@@ -880,9 +890,7 @@ validateAddress("Via Roma 12, 20121 Milano RM", { countries }).warnings[0].messa
 // 'Postcode 20121 is in MI, not RM'
 ```
 
-The Netherlands' 4,070 four-digit postcode areas are CBS's (CC BY 4.0); those of Spain, Italy, New Zealand, India and South Korea are GeoNames' (CC BY 4.0,
-credited in [NOTICE.md](NOTICE.md)), since none of their postal services publishes a list as open data. A postcode a list does not have
-is a warning. How each is told with no hint, the fields each fills and the sources are in [docs/COUNTRIES.md](docs/COUNTRIES.md).
+The Netherlands' four-digit postcode areas come from CBS. Spain, Italy, New Zealand, India and South Korea use GeoNames (both CC BY 4.0, credited in [NOTICE.md](NOTICE.md)). A postcode missing from these lists gives a warning by default. [Country design and data sources](docs/COUNTRIES.md) covers detection, parsed fields and the limits of each table.
 
 ### Batch Processing
 
@@ -899,8 +907,8 @@ Parsing and known postal-data checks do not establish deliverability or occupanc
 ### Quality Assurance
 
 - **Comprehensive test suite**: Vitest runs every parsing scenario from JSON test data, for the US, Canada and each other country
-- **Multi-format support**: Extensive test coverage for US, Canadian and Japanese addresses, including every Japanese prefecture and municipality and 1,000 generated Japanese records from REST in Pieces
-- **Address corpora**: 3,526 cases from USPS Publication 28, Canada Post's guidelines, Australia Post's, La Poste's, Deutsche Post's and Royal Mail's rules, libpostal, parse-address's shapes and Geolonia's Japanese test addresses, with every case still wrong listed and explained in [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md)
+- **Multi-format support**: Tests cover the bundled Japanese prefectures and municipalities and 1,000 generated Japanese records from REST in Pieces
+- **Address corpora**: 3,689 cases across fourteen countries, with sources and known gaps documented in [the coverage report](docs/TEST_COVERAGE.md)
 - **Documented examples that run**: every export's TSDoc example is run against the built package by `pnpm docs:check`, with expected answers and declaration comments held by `pnpm docs:legacy-check`
 - **Type tests**: `tsd` checks the published type definitions
 - **Package check**: `pnpm test:package` packs the built package, installs it in a clean project, and proves that `require`, `import` and the types work for each entry point
@@ -922,7 +930,7 @@ Safari 15, Edge 94 or newer) and in Node.js 24 or newer.
 
 ## Languages
 
-The demo and docs have English and Japanese interfaces. Canadian parsing includes English/French abbreviations, and Japanese inputs can use Japanese script, romaji and full-width digits. Country modules keep native postal names.
+The demo and docs have English and Japanese interfaces. The native field's labels and status also support French and German. Canadian parsing includes English and French abbreviations, and Japanese inputs can use Japanese script, romaji and full-width digits. Country modules keep native postal names.
 
 ## Roadmap
 
@@ -1030,7 +1038,7 @@ pnpm test      # the Vitest suite alone
 pnpm lint:fix  # ESLint and Prettier, fixing what they can
 ```
 
-`pnpm release <version>` cuts a release: it moves the changelog's `Unreleased` entries under the new version, commits, and tags it. Pushing the tag publishes it. `AGENTS.md` describes the whole procedure.
+John starts the Release workflow from `main` after CI passes on the release commit. The workflow checks the package, tags the version and publishes it. [AGENTS.md](AGENTS.md) describes the release procedure.
 
 ```sh
 pnpm docs:site
@@ -1045,9 +1053,7 @@ The shared generator runs imported examples. The native legacy check still holds
 
 ## Contributing
 
-Contributions are welcome. Please read our contributing guidelines and submit pull requests to our repository.
-
-Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md), preserve country isolation and keep docs/examples current with each change.
+Contributions are welcome. Read the [project rules](AGENTS.md) for the work board and checks. Preserve country isolation and keep documentation and examples current with each change.
 
 ## Changes
 

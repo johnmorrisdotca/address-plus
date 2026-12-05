@@ -24,4 +24,4 @@ const checked=validateAddress("123 Main St, Seattle, NY 98101");
 console.log(checked.isValid,checked.warnings.map(finding=>finding.code));
 ```
 
-郵便番号と地域の不一致は、形が有効でも警告になることがあります。[確認](validation.md)、[書式](formatting.md)、[国のモジュール](country-modules.md)、[フォームの入力欄](form-field-and-embeds.md)へ進めます。元の8つの入口と、既定の解析のオブジェクトを引き続き使えます。
+郵便番号と地域の不一致は、形が有効でも警告になることがあります。[確認](validation.md)、[書式](formatting.md)、[国のモジュール](country-modules.md)、[フォームの入力欄](form-field-and-embeds.md)へ進めます。

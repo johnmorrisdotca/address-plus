@@ -1,6 +1,6 @@
 # API reference
 
-Every export of every entry point of @johnmorrisdotca/address-plus 1.7.0, with its signature, its TSDoc (what it does, each parameter, what it returns) and one example with the answer it gives. Made from the source by `pnpm docs:make`, and `pnpm docs:legacy-check` holds every example's answer to the built package; the demo API anchor index at https://johnmorrisdotca.github.io/address-plus/api.html links to the individual documentation pages. Editors show the same TSDoc on hover, from the published type definitions.
+Every export of every entry point of @johnmorrisdotca/address-plus 1.11.0, with its signature, its TSDoc (what it does, each parameter, what it returns) and one example with the answer it gives. Made from the source by `pnpm docs:make`, and `pnpm docs:legacy-check` holds every example's answer to the built package; the demo API anchor index at https://johnmorrisdotca.github.io/address-plus/api.html links to the individual documentation pages. Editors show the same TSDoc on hover, from the published type definitions.
 
 ## @johnmorrisdotca/address-plus
 
@@ -1498,7 +1498,14 @@ interface FormattedAddress {
     | "australia-post"
     | "royal-mail"
     | "la-poste"
-    | "deutsche-post"; // Formatting standard used
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
 }
 ```
 
@@ -2563,7 +2570,24 @@ type
 interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
   city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
   compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
-  country?: "CA" | "US" | "JP" | "AU" | "GB" | "GY" | "IM" | "JE" | FrenchPostalCountry | "DE"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
   fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
   generalDelivery?: boolean; // General delivery indicator
   highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
@@ -2582,15 +2606,7 @@ interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, 
   secUnitType?: string; // Secondary unit type (apt, suite, etc.)
   secondary?: string; // Legacy properties for backward compatibility
   site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
-  state?: string; // State/Province code; AA, AE or AP for a military address
-  station?: string; // Station or Succursale identifier (e.g., Station A, Succ. Centre-ville)
-  street?: string; // Street name
-  suffix?: string; // Directional suffix
-  type?: string; // Street type/suffix (St, Ave, Rd, etc.)
-  unit?: string; // Legacy unit property for backward compatibility
-  zip?: string; // ZIP or postal code
-  zipValid?: boolean; // ZIP/postal code format validation (true if format is valid)
-}
+  …
 ```
 
 What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
@@ -2904,13 +2920,20 @@ interface ParseOptions {
     | "JE"
     | FrenchPostalCountry
     | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
     | "GP"
     | "MQ"
     | "GF"
     | "RE"
     | "YT"
     | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
-  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de"
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
   normalize?: boolean; // Whether to normalize street types and directions
   validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
   language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
@@ -3107,6 +3130,53 @@ import type { PostalValidationResult } from "@johnmorrisdotca/address-plus";
 
 console.log(validatePostalCode("98101"));
 // {"isValid":true,"type":"zip","formatted":"98101","message":"Valid US ZIP code format"}
+```
+
+### PostcodeLookup
+
+type
+
+```ts
+interface PostcodeLookup {
+  postcode: string; // 28014
+  region?: string; // M; absent when the country has no regions in its table, or the postcode is not in the list
+  known: boolean; // Whether the country's list has it
+}
+```
+
+A postcode taken apart: its canonical form, the region it is in (when the country's table has regions), and whether the country's list has it.
+
+```js
+import { parseSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeLookup } from "@johnmorrisdotca/address-plus/es";
+
+const found: PostcodeLookup = parseSpanishPostcode("28014");
+console.log(found);
+// {"postcode":"28014","region":"M","known":true}
+```
+
+### PostcodeRegion
+
+type
+
+```ts
+interface PostcodeRegion {
+  code: string; // M
+  iso: string; // ES-M
+  name: string; // Madrid
+  nameJa: string; // マドリード県
+}
+```
+
+A region a postcode can be in, as a country's table holds it: its code, its ISO 3166-2 code, and its name in English and in Japanese (from kuni, which takes them from Unicode CLDR and Wikidata).
+
+```js
+import { ES_PROVINCES } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeRegion } from "@johnmorrisdotca/address-plus/es";
+
+const madrid: PostcodeRegion | undefined = ES_PROVINCES.find((province) => province.code === "M");
+console.log(madrid);
+// {"code":"M","iso":"ES-M","name":"Madrid Province","nameJa":"マドリード県"}
 ```
 
 ### PROVINCE_EXPANSIONS
@@ -4426,7 +4496,24 @@ type
 interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
   city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
   compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
-  country?: "CA" | "US" | "JP" | "AU" | "GB" | "GY" | "IM" | "JE" | FrenchPostalCountry | "DE"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
   fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
   generalDelivery?: boolean; // General delivery indicator
   highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
@@ -4445,15 +4532,7 @@ interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, 
   secUnitType?: string; // Secondary unit type (apt, suite, etc.)
   secondary?: string; // Legacy properties for backward compatibility
   site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
-  state?: string; // State/Province code; AA, AE or AP for a military address
-  station?: string; // Station or Succursale identifier (e.g., Station A, Succ. Centre-ville)
-  street?: string; // Street name
-  suffix?: string; // Directional suffix
-  type?: string; // Street type/suffix (St, Ave, Rd, etc.)
-  unit?: string; // Legacy unit property for backward compatibility
-  zip?: string; // ZIP or postal code
-  zipValid?: boolean; // ZIP/postal code format validation (true if format is valid)
-}
+  …
 ```
 
 What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
@@ -4504,13 +4583,20 @@ interface ParseOptions {
     | "JE"
     | FrenchPostalCountry
     | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
     | "GP"
     | "MQ"
     | "GF"
     | "RE"
     | "YT"
     | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
-  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de"
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
   normalize?: boolean; // Whether to normalize street types and directions
   validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
   language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
@@ -5032,7 +5118,14 @@ interface FormattedAddress {
     | "australia-post"
     | "royal-mail"
     | "la-poste"
-    | "deutsche-post"; // Formatting standard used
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
 }
 ```
 
@@ -5157,7 +5250,24 @@ type
 interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
   city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
   compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
-  country?: "CA" | "US" | "JP" | "AU" | "GB" | "GY" | "IM" | "JE" | FrenchPostalCountry | "DE"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
   fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
   generalDelivery?: boolean; // General delivery indicator
   highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
@@ -5176,15 +5286,7 @@ interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, 
   secUnitType?: string; // Secondary unit type (apt, suite, etc.)
   secondary?: string; // Legacy properties for backward compatibility
   site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
-  state?: string; // State/Province code; AA, AE or AP for a military address
-  station?: string; // Station or Succursale identifier (e.g., Station A, Succ. Centre-ville)
-  street?: string; // Street name
-  suffix?: string; // Directional suffix
-  type?: string; // Street type/suffix (St, Ave, Rd, etc.)
-  unit?: string; // Legacy unit property for backward compatibility
-  zip?: string; // ZIP or postal code
-  zipValid?: boolean; // ZIP/postal code format validation (true if format is valid)
-}
+  …
 ```
 
 What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
@@ -5214,13 +5316,20 @@ interface ParseOptions {
     | "JE"
     | FrenchPostalCountry
     | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
     | "GP"
     | "MQ"
     | "GF"
     | "RE"
     | "YT"
     | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
-  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de"
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
   normalize?: boolean; // Whether to normalize street types and directions
   validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
   language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
@@ -5508,7 +5617,14 @@ interface FormattedAddress {
     | "australia-post"
     | "royal-mail"
     | "la-poste"
-    | "deutsche-post"; // Formatting standard used
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
 }
 ```
 
@@ -5697,7 +5813,24 @@ type
 interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
   city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
   compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
-  country?: "CA" | "US" | "JP" | "AU" | "GB" | "GY" | "IM" | "JE" | FrenchPostalCountry | "DE"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
   fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
   generalDelivery?: boolean; // General delivery indicator
   highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
@@ -5716,15 +5849,7 @@ interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, 
   secUnitType?: string; // Secondary unit type (apt, suite, etc.)
   secondary?: string; // Legacy properties for backward compatibility
   site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
-  state?: string; // State/Province code; AA, AE or AP for a military address
-  station?: string; // Station or Succursale identifier (e.g., Station A, Succ. Centre-ville)
-  street?: string; // Street name
-  suffix?: string; // Directional suffix
-  type?: string; // Street type/suffix (St, Ave, Rd, etc.)
-  unit?: string; // Legacy unit property for backward compatibility
-  zip?: string; // ZIP or postal code
-  zipValid?: boolean; // ZIP/postal code format validation (true if format is valid)
-}
+  …
 ```
 
 What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
@@ -5754,13 +5879,20 @@ interface ParseOptions {
     | "JE"
     | FrenchPostalCountry
     | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
     | "GP"
     | "MQ"
     | "GF"
     | "RE"
     | "YT"
     | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
-  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de"
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
   normalize?: boolean; // Whether to normalize street types and directions
   validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
   language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
@@ -6369,7 +6501,14 @@ interface FormattedAddress {
     | "australia-post"
     | "royal-mail"
     | "la-poste"
-    | "deutsche-post"; // Formatting standard used
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
 }
 ```
 
@@ -6575,7 +6714,24 @@ type
 interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
   city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
   compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
-  country?: "CA" | "US" | "JP" | "AU" | "GB" | "GY" | "IM" | "JE" | FrenchPostalCountry | "DE"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
   fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
   generalDelivery?: boolean; // General delivery indicator
   highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
@@ -6594,15 +6750,7 @@ interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, 
   secUnitType?: string; // Secondary unit type (apt, suite, etc.)
   secondary?: string; // Legacy properties for backward compatibility
   site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
-  state?: string; // State/Province code; AA, AE or AP for a military address
-  station?: string; // Station or Succursale identifier (e.g., Station A, Succ. Centre-ville)
-  street?: string; // Street name
-  suffix?: string; // Directional suffix
-  type?: string; // Street type/suffix (St, Ave, Rd, etc.)
-  unit?: string; // Legacy unit property for backward compatibility
-  zip?: string; // ZIP or postal code
-  zipValid?: boolean; // ZIP/postal code format validation (true if format is valid)
-}
+  …
 ```
 
 What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
@@ -6673,13 +6821,20 @@ interface ParseOptions {
     | "JE"
     | FrenchPostalCountry
     | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
     | "GP"
     | "MQ"
     | "GF"
     | "RE"
     | "YT"
     | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
-  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de"
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
   normalize?: boolean; // Whether to normalize street types and directions
   validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
   language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
@@ -6967,7 +7122,14 @@ interface FormattedAddress {
     | "australia-post"
     | "royal-mail"
     | "la-poste"
-    | "deutsche-post"; // Formatting standard used
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
 }
 ```
 
@@ -7328,7 +7490,24 @@ type
 interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
   city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
   compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
-  country?: "CA" | "US" | "JP" | "AU" | "GB" | "GY" | "IM" | "JE" | FrenchPostalCountry | "DE"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
   fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
   generalDelivery?: boolean; // General delivery indicator
   highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
@@ -7347,15 +7526,7 @@ interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, 
   secUnitType?: string; // Secondary unit type (apt, suite, etc.)
   secondary?: string; // Legacy properties for backward compatibility
   site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
-  state?: string; // State/Province code; AA, AE or AP for a military address
-  station?: string; // Station or Succursale identifier (e.g., Station A, Succ. Centre-ville)
-  street?: string; // Street name
-  suffix?: string; // Directional suffix
-  type?: string; // Street type/suffix (St, Ave, Rd, etc.)
-  unit?: string; // Legacy unit property for backward compatibility
-  zip?: string; // ZIP or postal code
-  zipValid?: boolean; // ZIP/postal code format validation (true if format is valid)
-}
+  …
 ```
 
 What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
@@ -7426,13 +7597,20 @@ interface ParseOptions {
     | "JE"
     | FrenchPostalCountry
     | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
     | "GP"
     | "MQ"
     | "GF"
     | "RE"
     | "YT"
     | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
-  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de"
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
   normalize?: boolean; // Whether to normalize street types and directions
   validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
   language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
@@ -7474,6 +7652,4297 @@ const parsedAddress1=parseFrenchAddress("12 rue de la Paix, 75099 Paris");
 if (!parsedAddress1) throw new Error("The example address did not parse.");
 console.log(validateFrenchAddress(parsedAddress1).warnings.map((one) => one.code));
 // ["UNRECOGNIZED_POSTAL_CODE"]
+```
+
+### ValidationError
+
+type
+
+```ts
+interface ValidationError {
+  field: string; // Field name where error occurred
+  code: string; // Error code identifier
+  message: string; // Human-readable error message
+  severity: "error" | "warning" | "info"; // Severity level of the validation issue
+}
+```
+
+One finding of a validator: the field it is about, its code, a message, and how serious it is.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationError } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St, Seattle, NY 98101").warnings[0]);
+// {"field":"zip","code":"POSTAL_REGION_MISMATCH","message":"ZIP code 98101 belongs to WA, not NY","severity":"warning"}
+```
+
+### ValidationOptions
+
+type
+
+```ts
+interface ValidationOptions {
+  requireStreetNumber?: boolean; // Whether street number is required
+  requireStreetName?: boolean; // Whether street name is required
+  requireCity?: boolean; // Whether city is required
+  requireState?: boolean; // Whether state/province is required
+  requirePostalCode?: boolean; // Whether postal code is required
+  allowPOBox?: boolean; // Whether PO Box addresses are allowed
+  allowRuralRoute?: boolean; // Whether rural route addresses are allowed
+  allowGeneralDelivery?: boolean; // Whether general delivery addresses are allowed
+  strictPostalValidation?: boolean; // Whether to use strict postal code validation
+  country?: ParseOptions["country"]; // Country context for validation rules; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly import("./country-module").CountryModule[]; // Country modules to read beside the US, Canada and Japan
+}
+```
+
+Options for the validators: which parts an address must have, which kinds are allowed, and whether a postal code that does not match its region is an error.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St", { requirePostalCode: true }).errors.map((error) => error.code));
+// ["MISSING_POSTAL_CODE"]
+```
+
+
+## @johnmorrisdotca/address-plus/nl
+
+### compareDutchAddresses
+
+function
+
+```ts
+compareDutchAddresses(first: ParsedAddress, second: ParsedAddress): CountryComparison
+```
+
+Compares two addresses in the Netherlands field by field: the street, the house number and its addition, the place and the postcode. Letter case, accents, `straat` and `str.`, and the postcode's space are not differences.
+
+- `first`: The first address, as `parseDutchAddress` returns it.
+- `second`: The second address.
+- Returns: Whether they are the same delivery point, and each field that differs.
+
+```js
+import { compareDutchAddresses, parseDutchAddress } from "@johnmorrisdotca/address-plus/nl";
+
+const parsedAddress1 = parseDutchAddress("Keizersgracht 123, 1015 CJ Amsterdam");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2 = parseDutchAddress("KEIZERSGRACHT 123, 1015CJ AMSTERDAM");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareDutchAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryComparison
+
+type
+
+```ts
+interface CountryComparison {
+  isSame: boolean;
+  differences: CountryDifference[];
+}
+```
+
+What a country module's comparer returns: whether the two addresses are the same delivery point, and every field that differs once both are in the same form (letter case, punctuation, a street type written out or abbreviated).
+
+```js
+import { compareAustralianAddresses, parseAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryComparison } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("3/12 Smith Street, Parramatta NSW 2150");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseAustralianAddress("Unit 3, 12 Smith St, PARRAMATTA NSW 2150");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareAustralianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryDifference
+
+type
+
+```ts
+interface CountryDifference {
+  field: string;
+  first?: string;
+  second?: string;
+}
+```
+
+One way two addresses differ, as a country module's comparer reports it: the field, and its value in each address after both were put in the same form.
+
+```js
+import { compareUKAddresses, parseUKAddress } from "@johnmorrisdotca/address-plus/gb";
+import type { CountryDifference } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseUKAddress("10 High Street, Bath BA1 1AA");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseUKAddress("12 High St, Bath BA1 1AA");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareUKAddresses(parsedAddress1, parsedAddress2).differences);
+// [{"field":"number","first":"10","second":"12"}]
+```
+
+### CountryModule
+
+type
+
+```ts
+interface CountryModule {
+  code: string; // The country's ISO 3166-1 code: AU, GB
+  codes: readonly string[]; // Every country code the module reads; GB also reads Jersey (JE), Guernsey (GY) and the Isle of Man (IM)
+  name: string; // The country's name in English
+  detect(address: string): boolean; // Whether the address is surely this country's, with no hint
+  parse(address: string, options?: ParseOptions): ParsedAddress | null;
+  validate(address: ParsedAddress, options?: ValidationOptions): CountryValidation;
+  format(address: ParsedAddress): FormattedAddress;
+  compare(first: ParsedAddress, second: ParsedAddress): CountryComparison;
+}
+```
+
+A country's address module: its codes, how to tell its addresses apart, and its parser, validator, formatter and comparer. Import one from its entry point (`australia` from `@johnmorrisdotca/address-plus/au`, `unitedKingdom` from `@johnmorrisdotca/address-plus/gb`) and hand it to `parseLocation` and `validateAddress` in `countries`.
+
+```js
+import { australia } from "@johnmorrisdotca/address-plus/au";
+import type { CountryModule } from "@johnmorrisdotca/address-plus/au";
+
+console.log(australia.codes);
+// ["AU"]
+```
+
+### CountryValidation
+
+type
+
+```ts
+interface CountryValidation {
+  errors: ValidationError[];
+  warnings: ValidationError[];
+}
+```
+
+What a country module's validator returns: the errors and the warnings it found.
+
+```js
+import { parseAustralianAddress, validateAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryValidation } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("1 Main St, Sydney VIC 2000");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateAustralianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### formatPostNL
+
+function
+
+```ts
+formatPostNL(address: ParsedAddress, options?: PostNLFormattingOptions): FormattedAddress
+```
+
+Writes an address in the Netherlands as PostNL asks: who it is care of (`t.a.v.`), the street with its house number and addition, or the Postbus, then the postcode (four digits, a space, two capitals) and the place, each on its own line.
+
+- `address`: The address as `parseDutchAddress` returns it.
+- `options`: Whether to add the country (see `PostNLFormattingOptions`).
+- Returns: The lines, the same on one line, the delivery line and the last line.
+
+```js
+import { formatPostNL, parseDutchAddress } from "@johnmorrisdotca/address-plus/nl";
+
+const parsedAddress1 = parseDutchAddress("t.a.v. De Vries, Damstraat 1-2, 1012pk Amsterdam");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatPostNL(parsedAddress1).lines);
+// ["t.a.v. De Vries","Damstraat 1-2","1012 PK Amsterdam"]
+```
+
+### FormattedAddress
+
+type
+
+```ts
+interface FormattedAddress {
+  lines: string[]; // Individual address lines
+  singleLine: string; // Single-line representation
+  deliveryLine?: string; // Street address line
+  lastLine?: string; // City/state/postal line
+  country?: string; // Country designation
+  format:
+    | "standard"
+    | "usps"
+    | "canada-post"
+    | "international"
+    | "australia-post"
+    | "royal-mail"
+    | "la-poste"
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
+}
+```
+
+A formatted address: its lines, and the same on one line.
+
+```js
+import { formatUSPS, parseLocation } from "@johnmorrisdotca/address-plus";
+import type { FormattedAddress } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseLocation("123 Main St, Anytown, NY 12345");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatUSPS(parsedAddress1));
+// {"lines":["123 MAIN ST","ANYTOWN NY 12345"],"singleLine":"123 Main St, Anytown NY 12345","deliveryLine":"123 Main St","lastLine":"Anytown NY 12345","country":"US","format":"usps"}
+```
+
+### isKnownDutchPostcode
+
+function
+
+```ts
+isKnownDutchPostcode(postcode: string): boolean
+```
+
+Whether CBS's list of four-digit postcode areas for the Netherlands has the digits of a postcode (4,070 areas, from the statistics for 2023). The list is not PostNL's, so a postcode area made since it was published is not in it: an unknown one is a warning for a validator to give, not proof that it does not exist. The two letters are not checked.
+
+- `postcode`: The postcode.
+- Returns: `true` when it has the shape and the list has its digits.
+
+```js
+import { isKnownDutchPostcode } from "@johnmorrisdotca/address-plus/nl";
+
+console.log(["1015 CJ", "9711 LM", "1000 AA", "1015"].map(isKnownDutchPostcode));
+// [true,true,false,false]
+```
+
+### isValidDutchPostcode
+
+function
+
+```ts
+isValidDutchPostcode(postcode: string): boolean
+```
+
+Whether a postcode follows PostNL's shape: four digits (the first not nought) and two letters (not beginning SA, SD or SS), with or without the space between. Whether it is in use is a different question; `isKnownDutchPostcode` asks it, and the validator checks both.
+
+- `postcode`: The postcode.
+- Returns: `true` when it has the shape.
+
+```js
+import { isValidDutchPostcode } from "@johnmorrisdotca/address-plus/nl";
+
+console.log(["1015 CJ", "1015cj", "1015", "1015 SS", "0123 AB"].map(isValidDutchPostcode));
+// [true,true,false,false,false]
+```
+
+### looksDutch
+
+function
+
+```ts
+looksDutch(text: string): boolean
+```
+
+Whether an address is surely Dutch, with no hint: it ends with the Netherlands, Nederland or `NL`, or its last line is a postcode of four digits and two letters (`1015 CJ`, never beginning SA, SD or SS) and a place. No other country writes a postcode that way, so no address of another country has that shape.
+
+- `text`: The address as one string.
+- Returns: `true` when the address is Dutch beyond doubt, `false` otherwise.
+
+```js
+import { looksDutch } from "@johnmorrisdotca/address-plus/nl";
+
+console.log([looksDutch("Keizersgracht 123, 1015 CJ Amsterdam"), looksDutch("123 Main St, Seattle, WA 98101")]);
+// [true,false]
+```
+
+### netherlands
+
+const
+
+```ts
+netherlands: CountryModule
+```
+
+The Netherlands' module, for `parseLocation` and `validateAddress`: pass it in `countries`, and an address that ends with the Netherlands, Nederland or `NL`, or has a postcode of four digits and two letters and a place on its last line, is read as Dutch; `country: "NL"` reads any address as one.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import { netherlands } from "@johnmorrisdotca/address-plus/nl";
+
+console.log(parseLocation("Keizersgracht 123A, 1015 CJ Amsterdam", { countries: [netherlands] })?.numberExtension);
+// "A"
+```
+
+### ParsedAddress
+
+type
+
+```ts
+interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
+  city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
+  compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
+  generalDelivery?: boolean; // General delivery indicator
+  highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
+  locality?: string; // Sub-city locality (borough, district, neighborhood), or a Puerto Rico urbanization
+  military?: string; // Military delivery line ("PSC 802 Box 74", "Unit 2050 Box 4190"); state is AA, AE or AP
+  number?: string; // Street number
+  place?: string; // Place name (landmark, POI, building, monument, etc.)
+  plus4?: string; // Extended ZIP+4 code
+  postalValid?: boolean; // Postal code validation status
+  postalType?: "zip" | "postal"; // Postal code type (zip or postal)
+  prefix?: string; // Directional prefix (N, S, E, W, etc.)
+  rpo?: string; // Retail Postal Outlet (Canada Post) identifier
+  rr?: string; // Rural Route number (RR/R.R.)
+  ruralRoute?: string; // Rural route or similar
+  secUnitNum?: string; // Secondary unit number
+  secUnitType?: string; // Secondary unit type (apt, suite, etc.)
+  secondary?: string; // Legacy properties for backward compatibility
+  site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
+  …
+```
+
+What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParsedAddress } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(parseLocation("123 Main St Apt 4, Anytown, NY 12345"));
+// {"number":"123","secUnitType":"Apartment","secUnitNum":"4","unit":"Apt 4","street":"Main","type":"St","city":"Anytown","state":"NY","zip":"12345","zipValid":true,"country":"US"}
+```
+
+### parseDutchAddress
+
+function
+
+```ts
+parseDutchAddress(text: string, options?: ParseOptions): ParsedAddress | null
+```
+
+Parses an address in the Netherlands into the parts PostNL lays out: who it is care of (`careOf`), a building or name above the street (`building`), the street in `street`, the house number in `number` with its addition in `numberExtension` (the A of `123A`, the 2 of `123-2`, `bis`), a Postbus (`secUnitType` and `secUnitNum`), the place in `city` and the postcode in `zip` in its canonical form (`1015 CJ`). `NL-1015CJ` is read as `1015 CJ`.
+
+- `text`: The address as one string; commas and line breaks both separate its parts.
+- `options`: `useSnakeCase` gives snake_case keys; the other options are not used.
+- Returns: The parts found, with `country` `NL`, or `null` when the text is empty or holds nothing that makes it an address.
+
+```js
+import { parseDutchAddress } from "@johnmorrisdotca/address-plus/nl";
+
+console.log(parseDutchAddress("Keizersgracht 123A, 1015 CJ Amsterdam"));
+// {"number":"123","numberExtension":"A","street":"Keizersgracht","city":"Amsterdam","zip":"1015 CJ","zipValid":true,"country":"NL"}
+```
+
+### parseDutchPostcode
+
+function
+
+```ts
+parseDutchPostcode(postcode: string): PostcodeLookup
+```
+
+Takes a postcode apart: its canonical form (`1015 CJ`) and whether CBS's list has its digits. The Netherlands has no region in its table, so there is none in the answer.
+
+- `postcode`: The postcode.
+- Returns: The postcode, and whether the list has it.
+
+```js
+import { parseDutchPostcode } from "@johnmorrisdotca/address-plus/nl";
+
+console.log(parseDutchPostcode("1015cj"));
+// {"postcode":"1015 CJ","known":true}
+```
+
+### ParseOptions
+
+type
+
+```ts
+interface ParseOptions {
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
+    | "GP"
+    | "MQ"
+    | "GF"
+    | "RE"
+    | "YT"
+    | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
+  normalize?: boolean; // Whether to normalize street types and directions
+  validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
+  language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
+  extractFacilities?: boolean; // Whether to extract facility names
+  parseParenthetical?: boolean; // Whether to parse parenthetical information
+  strict?: boolean; // Whether to only extract valid ZIP/postal codes (strict mode) - true: Only extract codes that pass format validation, false (default): Extract all codes but indicate validity with zipValid field
+  useSnakeCase?: boolean; // Whether to return field names in snake_case format for backward compatibility - true: Return snake_case field names (sec_unit_type, sec_unit_num, etc.), false (default): Return camelCase field names (secUnitType, secUnitNum, etc.)
+}
+```
+
+Options for every parser: the country, strict postal codes, snake_case keys and the rest. Every one is optional.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParseOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(Reflect.get(parseLocation("東京都千代田区丸の内1-2-3", { country: "JP", useSnakeCase: true }) ?? {}, "prefecture_code"));
+// "13"
+```
+
+### PostcodeLookup
+
+type
+
+```ts
+interface PostcodeLookup {
+  postcode: string; // 28014
+  region?: string; // M; absent when the country has no regions in its table, or the postcode is not in the list
+  known: boolean; // Whether the country's list has it
+}
+```
+
+A postcode taken apart: its canonical form, the region it is in (when the country's table has regions), and whether the country's list has it.
+
+```js
+import { parseSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeLookup } from "@johnmorrisdotca/address-plus/es";
+
+const found: PostcodeLookup = parseSpanishPostcode("28014");
+console.log(found);
+// {"postcode":"28014","region":"M","known":true}
+```
+
+### PostcodeRegion
+
+type
+
+```ts
+interface PostcodeRegion {
+  code: string; // M
+  iso: string; // ES-M
+  name: string; // Madrid
+  nameJa: string; // マドリード県
+}
+```
+
+A region a postcode can be in, as a country's table holds it: its code, its ISO 3166-2 code, and its name in English and in Japanese (from kuni, which takes them from Unicode CLDR and Wikidata).
+
+```js
+import { ES_PROVINCES } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeRegion } from "@johnmorrisdotca/address-plus/es";
+
+const madrid: PostcodeRegion | undefined = ES_PROVINCES.find((province) => province.code === "M");
+console.log(madrid);
+// {"code":"M","iso":"ES-M","name":"Madrid Province","nameJa":"マドリード県"}
+```
+
+### PostNLFormattingOptions
+
+type
+
+```ts
+interface PostNLFormattingOptions {
+  includeCountry?: boolean; // NEDERLAND as the last line, for mail from abroad
+}
+```
+
+Options for `formatPostNL`.
+
+```js
+import { formatPostNL, parseDutchAddress } from "@johnmorrisdotca/address-plus/nl";
+import type { PostNLFormattingOptions } from "@johnmorrisdotca/address-plus/nl";
+
+const options: PostNLFormattingOptions = { includeCountry: true };
+const parsedAddress1 = parseDutchAddress("Keizersgracht 123, 1015 CJ Amsterdam");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatPostNL(parsedAddress1, options).lines);
+// ["Keizersgracht 123","1015 CJ Amsterdam","NEDERLAND"]
+```
+
+### validateDutchAddress
+
+function
+
+```ts
+validateDutchAddress(address: ParsedAddress, options?: ValidationOptions): CountryValidation
+```
+
+Checks an address in the Netherlands: the postcode is four digits and two letters and CBS's list of postcode areas has the digits, and the place and the house number are given. The list is CBS's statistics for 2023, so a postcode area made since is flagged as unrecognised.
+
+- `address`: The address as `parseDutchAddress` (or `parseLocation` with the module) returns it.
+- `options`: `strictPostalValidation: true` makes the postcode findings errors; the rest are not used.
+- Returns: The errors and warnings, each with its field, code and message.
+
+```js
+import { parseDutchAddress, validateDutchAddress } from "@johnmorrisdotca/address-plus/nl";
+
+const parsedAddress1 = parseDutchAddress("Keizersgracht 123, 1000 AA Amsterdam");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateDutchAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["UNRECOGNIZED_POSTAL_CODE"]
+```
+
+### ValidationError
+
+type
+
+```ts
+interface ValidationError {
+  field: string; // Field name where error occurred
+  code: string; // Error code identifier
+  message: string; // Human-readable error message
+  severity: "error" | "warning" | "info"; // Severity level of the validation issue
+}
+```
+
+One finding of a validator: the field it is about, its code, a message, and how serious it is.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationError } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St, Seattle, NY 98101").warnings[0]);
+// {"field":"zip","code":"POSTAL_REGION_MISMATCH","message":"ZIP code 98101 belongs to WA, not NY","severity":"warning"}
+```
+
+### ValidationOptions
+
+type
+
+```ts
+interface ValidationOptions {
+  requireStreetNumber?: boolean; // Whether street number is required
+  requireStreetName?: boolean; // Whether street name is required
+  requireCity?: boolean; // Whether city is required
+  requireState?: boolean; // Whether state/province is required
+  requirePostalCode?: boolean; // Whether postal code is required
+  allowPOBox?: boolean; // Whether PO Box addresses are allowed
+  allowRuralRoute?: boolean; // Whether rural route addresses are allowed
+  allowGeneralDelivery?: boolean; // Whether general delivery addresses are allowed
+  strictPostalValidation?: boolean; // Whether to use strict postal code validation
+  country?: ParseOptions["country"]; // Country context for validation rules; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly import("./country-module").CountryModule[]; // Country modules to read beside the US, Canada and Japan
+}
+```
+
+Options for the validators: which parts an address must have, which kinds are allowed, and whether a postal code that does not match its region is an error.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St", { requirePostalCode: true }).errors.map((error) => error.code));
+// ["MISSING_POSTAL_CODE"]
+```
+
+
+## @johnmorrisdotca/address-plus/es
+
+### compareSpanishAddresses
+
+function
+
+```ts
+compareSpanishAddresses(first: ParsedAddress, second: ParsedAddress): CountryComparison
+```
+
+Compares two addresses in Spain field by field: the street, the number, the floor and the door, the place and the postcode. Letter case, accents, `Calle`, `C/` and `Cl.` and a `de` after the type are not differences.
+
+- `first`: The first address, as `parseSpanishAddress` returns it.
+- `second`: The second address.
+- Returns: Whether they are the same delivery point, and each field that differs.
+
+```js
+import { compareSpanishAddresses, parseSpanishAddress } from "@johnmorrisdotca/address-plus/es";
+
+const parsedAddress1 = parseSpanishAddress("Calle de Alcalá, 42, 28014 Madrid");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2 = parseSpanishAddress("C/ Alcala 42, 28014 MADRID");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareSpanishAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CorreosFormattingOptions
+
+type
+
+```ts
+interface CorreosFormattingOptions {
+  includeCountry?: boolean; // ESPAÑA as the last line, for mail from abroad
+}
+```
+
+Options for `formatCorreos`.
+
+```js
+import { formatCorreos, parseSpanishAddress } from "@johnmorrisdotca/address-plus/es";
+import type { CorreosFormattingOptions } from "@johnmorrisdotca/address-plus/es";
+
+const options: CorreosFormattingOptions = { includeCountry: true };
+const parsedAddress1 = parseSpanishAddress("Calle de Alcalá, 42, 28014 Madrid");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatCorreos(parsedAddress1, options).lines);
+// ["Calle de Alcalá, 42","28014 Madrid","ESPAÑA"]
+```
+
+### CountryComparison
+
+type
+
+```ts
+interface CountryComparison {
+  isSame: boolean;
+  differences: CountryDifference[];
+}
+```
+
+What a country module's comparer returns: whether the two addresses are the same delivery point, and every field that differs once both are in the same form (letter case, punctuation, a street type written out or abbreviated).
+
+```js
+import { compareAustralianAddresses, parseAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryComparison } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("3/12 Smith Street, Parramatta NSW 2150");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseAustralianAddress("Unit 3, 12 Smith St, PARRAMATTA NSW 2150");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareAustralianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryDifference
+
+type
+
+```ts
+interface CountryDifference {
+  field: string;
+  first?: string;
+  second?: string;
+}
+```
+
+One way two addresses differ, as a country module's comparer reports it: the field, and its value in each address after both were put in the same form.
+
+```js
+import { compareUKAddresses, parseUKAddress } from "@johnmorrisdotca/address-plus/gb";
+import type { CountryDifference } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseUKAddress("10 High Street, Bath BA1 1AA");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseUKAddress("12 High St, Bath BA1 1AA");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareUKAddresses(parsedAddress1, parsedAddress2).differences);
+// [{"field":"number","first":"10","second":"12"}]
+```
+
+### CountryModule
+
+type
+
+```ts
+interface CountryModule {
+  code: string; // The country's ISO 3166-1 code: AU, GB
+  codes: readonly string[]; // Every country code the module reads; GB also reads Jersey (JE), Guernsey (GY) and the Isle of Man (IM)
+  name: string; // The country's name in English
+  detect(address: string): boolean; // Whether the address is surely this country's, with no hint
+  parse(address: string, options?: ParseOptions): ParsedAddress | null;
+  validate(address: ParsedAddress, options?: ValidationOptions): CountryValidation;
+  format(address: ParsedAddress): FormattedAddress;
+  compare(first: ParsedAddress, second: ParsedAddress): CountryComparison;
+}
+```
+
+A country's address module: its codes, how to tell its addresses apart, and its parser, validator, formatter and comparer. Import one from its entry point (`australia` from `@johnmorrisdotca/address-plus/au`, `unitedKingdom` from `@johnmorrisdotca/address-plus/gb`) and hand it to `parseLocation` and `validateAddress` in `countries`.
+
+```js
+import { australia } from "@johnmorrisdotca/address-plus/au";
+import type { CountryModule } from "@johnmorrisdotca/address-plus/au";
+
+console.log(australia.codes);
+// ["AU"]
+```
+
+### CountryValidation
+
+type
+
+```ts
+interface CountryValidation {
+  errors: ValidationError[];
+  warnings: ValidationError[];
+}
+```
+
+What a country module's validator returns: the errors and the warnings it found.
+
+```js
+import { parseAustralianAddress, validateAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryValidation } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("1 Main St, Sydney VIC 2000");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateAustralianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### ES_PROVINCES
+
+const
+
+```ts
+ES_PROVINCES: readonly PostcodeRegion[]
+```
+
+The provinces of Spain, with the two cities that are no province's. Each has its code, its ISO 3166-2 code and its name in English and in Japanese, copied from kuni when the tables are made.
+
+```js
+import { ES_PROVINCES } from "@johnmorrisdotca/address-plus/es";
+
+console.log(ES_PROVINCES.map((region) => region.code).slice(0, 3));
+// ["A","AB","AL"]
+```
+
+### findSpanishProvince
+
+function
+
+```ts
+findSpanishProvince(query: string): PostcodeRegion | undefined
+```
+
+Finds a province of Spain by its code (`M`, `ES-M`) or its name in English, ignoring accents and letter case.
+
+- `query`: The province's code or name.
+- Returns: The province, or `undefined` when none has that code or name.
+
+```js
+import { findSpanishProvince } from "@johnmorrisdotca/address-plus/es";
+
+console.log([findSpanishProvince("seville")?.code, findSpanishProvince("ES-B")?.name, findSpanishProvince("zz")]);
+// ["SE","Barcelona",null]
+```
+
+### formatCorreos
+
+function
+
+```ts
+formatCorreos(address: ParsedAddress, options?: CorreosFormattingOptions): FormattedAddress
+```
+
+Writes an address in Spain as Correos asks: who it is care of (`A/A`), the street with its number and the floor and the door (`Calle de Alcalá, 42, 3º B`), or the Apartado de Correos, then the postcode and the place, each on its own line.
+
+- `address`: The address as `parseSpanishAddress` returns it.
+- `options`: Whether to add the country (see `CorreosFormattingOptions`).
+- Returns: The lines, the same on one line, the delivery line and the last line.
+
+```js
+import { formatCorreos, parseSpanishAddress } from "@johnmorrisdotca/address-plus/es";
+
+const parsedAddress1 = parseSpanishAddress("c/ Mayor 5, 3º izda, 28013 Madrid");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatCorreos(parsedAddress1).lines);
+// ["c/ Mayor, 5, 3º izda","28013 Madrid"]
+```
+
+### FormattedAddress
+
+type
+
+```ts
+interface FormattedAddress {
+  lines: string[]; // Individual address lines
+  singleLine: string; // Single-line representation
+  deliveryLine?: string; // Street address line
+  lastLine?: string; // City/state/postal line
+  country?: string; // Country designation
+  format:
+    | "standard"
+    | "usps"
+    | "canada-post"
+    | "international"
+    | "australia-post"
+    | "royal-mail"
+    | "la-poste"
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
+}
+```
+
+A formatted address: its lines, and the same on one line.
+
+```js
+import { formatUSPS, parseLocation } from "@johnmorrisdotca/address-plus";
+import type { FormattedAddress } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseLocation("123 Main St, Anytown, NY 12345");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatUSPS(parsedAddress1));
+// {"lines":["123 MAIN ST","ANYTOWN NY 12345"],"singleLine":"123 Main St, Anytown NY 12345","deliveryLine":"123 Main St","lastLine":"Anytown NY 12345","country":"US","format":"usps"}
+```
+
+### getProvinceFromSpanishPostcode
+
+function
+
+```ts
+getProvinceFromSpanishPostcode(postcode: string): string | undefined
+```
+
+The province a postcode is in, as its ISO 3166-2 code without `ES-`: the province its first two digits name.
+
+- `postcode`: The postcode.
+- Returns: The province's code (`M` for Madrid), or `undefined` when the postcode has not the shape.
+
+```js
+import { getProvinceFromSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+
+console.log(["28014", "08001", "41001", "35001", "1234"].map(getProvinceFromSpanishPostcode));
+// ["M","B","SE","GC",null]
+```
+
+### isKnownSpanishPostcode
+
+function
+
+```ts
+isKnownSpanishPostcode(postcode: string): boolean
+```
+
+Whether GeoNames' list for Spain has a postcode (11,150 of them). The list is GeoNames' (CC BY 4.0), not Correos', so a postcode made since it was copied is not in it: an unknown one is a warning for a validator to give, not proof that it does not exist.
+
+- `postcode`: The postcode.
+- Returns: `true` when it has the shape and the list has it.
+
+```js
+import { isKnownSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+
+console.log(["28014", "08001", "28999", "99999"].map(isKnownSpanishPostcode));
+// [true,true,false,false]
+```
+
+### isValidSpanishPostcode
+
+function
+
+```ts
+isValidSpanishPostcode(postcode: string): boolean
+```
+
+Whether a postcode follows Correos' shape: five digits, the first two a province's number (01 to 52). Whether it is in use is a different question; `isKnownSpanishPostcode` asks it, and the validator checks both.
+
+- `postcode`: The postcode.
+- Returns: `true` when it has the shape.
+
+```js
+import { isValidSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+
+console.log(["28014", "01001", "52080", "00100", "53000", "2801"].map(isValidSpanishPostcode));
+// [true,true,true,false,false,false]
+```
+
+### looksSpanish
+
+function
+
+```ts
+looksSpanish(text: string): boolean
+```
+
+Whether an address is surely Spanish, with no hint: it ends with Spain, España or `ES`, or its last line is a postcode of five digits (the first two 01 to 52) and a place while a part of the address begins with a Spanish street's type (`Calle`, `C/`, `Avenida`, `Paseo`, `Plaza`) or is an Apartado de Correos, and no state's code stands before the postcode.
+
+- `text`: The address as one string.
+- Returns: `true` when the address is Spanish beyond doubt, `false` otherwise.
+
+```js
+import { looksSpanish } from "@johnmorrisdotca/address-plus/es";
+
+console.log([looksSpanish("Calle Mayor 5, 28013 Madrid"), looksSpanish("Calle Ocho, Miami, FL 33135")]);
+// [true,false]
+```
+
+### ParsedAddress
+
+type
+
+```ts
+interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
+  city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
+  compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
+  generalDelivery?: boolean; // General delivery indicator
+  highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
+  locality?: string; // Sub-city locality (borough, district, neighborhood), or a Puerto Rico urbanization
+  military?: string; // Military delivery line ("PSC 802 Box 74", "Unit 2050 Box 4190"); state is AA, AE or AP
+  number?: string; // Street number
+  place?: string; // Place name (landmark, POI, building, monument, etc.)
+  plus4?: string; // Extended ZIP+4 code
+  postalValid?: boolean; // Postal code validation status
+  postalType?: "zip" | "postal"; // Postal code type (zip or postal)
+  prefix?: string; // Directional prefix (N, S, E, W, etc.)
+  rpo?: string; // Retail Postal Outlet (Canada Post) identifier
+  rr?: string; // Rural Route number (RR/R.R.)
+  ruralRoute?: string; // Rural route or similar
+  secUnitNum?: string; // Secondary unit number
+  secUnitType?: string; // Secondary unit type (apt, suite, etc.)
+  secondary?: string; // Legacy properties for backward compatibility
+  site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
+  …
+```
+
+What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParsedAddress } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(parseLocation("123 Main St Apt 4, Anytown, NY 12345"));
+// {"number":"123","secUnitType":"Apartment","secUnitNum":"4","unit":"Apt 4","street":"Main","type":"St","city":"Anytown","state":"NY","zip":"12345","zipValid":true,"country":"US"}
+```
+
+### ParseOptions
+
+type
+
+```ts
+interface ParseOptions {
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
+    | "GP"
+    | "MQ"
+    | "GF"
+    | "RE"
+    | "YT"
+    | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
+  normalize?: boolean; // Whether to normalize street types and directions
+  validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
+  language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
+  extractFacilities?: boolean; // Whether to extract facility names
+  parseParenthetical?: boolean; // Whether to parse parenthetical information
+  strict?: boolean; // Whether to only extract valid ZIP/postal codes (strict mode) - true: Only extract codes that pass format validation, false (default): Extract all codes but indicate validity with zipValid field
+  useSnakeCase?: boolean; // Whether to return field names in snake_case format for backward compatibility - true: Return snake_case field names (sec_unit_type, sec_unit_num, etc.), false (default): Return camelCase field names (secUnitType, secUnitNum, etc.)
+}
+```
+
+Options for every parser: the country, strict postal codes, snake_case keys and the rest. Every one is optional.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParseOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(Reflect.get(parseLocation("東京都千代田区丸の内1-2-3", { country: "JP", useSnakeCase: true }) ?? {}, "prefecture_code"));
+// "13"
+```
+
+### parseSpanishAddress
+
+function
+
+```ts
+parseSpanishAddress(text: string, options?: ParseOptions): ParsedAddress | null
+```
+
+Parses an address in Spain into the parts Correos lays out: who it is care of (`careOf`), the street as written with its type (`street`: `Calle de Alcalá`, `C/ Mayor`), its number in `number` (`42`, `12-14`, `S/N`), the floor and the door (`floorType` `Piso` and `floor`, `secUnitType` `Puerta` and `secUnitNum`: `3º B`), the staircase and the entrance, an Apartado de Correos, the place in `city`, the province in `county` when it is written in brackets, the postcode in `zip` and the province's code in `state` (`M` for Madrid), from the postcode. The number may follow the street after a comma or not.
+
+- `text`: The address as one string; commas and line breaks both separate its parts.
+- `options`: `useSnakeCase` gives snake_case keys; the other options are not used.
+- Returns: The parts found, with `country` `ES`, or `null` when the text is empty or holds nothing that makes it an address.
+
+```js
+import { parseSpanishAddress } from "@johnmorrisdotca/address-plus/es";
+
+console.log(parseSpanishAddress("Calle de Alcalá, 42, 3º B, 28014 Madrid"));
+// {"secUnitType":"Puerta","secUnitNum":"B","floorType":"Piso","floor":"3","number":"42","street":"Calle de Alcalá","city":"Madrid","state":"M","zip":"28014","zipValid":true,"country":"ES"}
+```
+
+### parseSpanishPostcode
+
+function
+
+```ts
+parseSpanishPostcode(postcode: string): PostcodeLookup
+```
+
+Takes a postcode apart: the province it is in, and whether GeoNames' list has it.
+
+- `postcode`: The postcode.
+- Returns: The postcode, its province (when it has the shape) and whether the list has it.
+
+```js
+import { parseSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+
+console.log(parseSpanishPostcode("28014"));
+// {"postcode":"28014","region":"M","known":true}
+```
+
+### PostcodeLookup
+
+type
+
+```ts
+interface PostcodeLookup {
+  postcode: string; // 28014
+  region?: string; // M; absent when the country has no regions in its table, or the postcode is not in the list
+  known: boolean; // Whether the country's list has it
+}
+```
+
+A postcode taken apart: its canonical form, the region it is in (when the country's table has regions), and whether the country's list has it.
+
+```js
+import { parseSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeLookup } from "@johnmorrisdotca/address-plus/es";
+
+const found: PostcodeLookup = parseSpanishPostcode("28014");
+console.log(found);
+// {"postcode":"28014","region":"M","known":true}
+```
+
+### PostcodeRegion
+
+type
+
+```ts
+interface PostcodeRegion {
+  code: string; // M
+  iso: string; // ES-M
+  name: string; // Madrid
+  nameJa: string; // マドリード県
+}
+```
+
+A region a postcode can be in, as a country's table holds it: its code, its ISO 3166-2 code, and its name in English and in Japanese (from kuni, which takes them from Unicode CLDR and Wikidata).
+
+```js
+import { ES_PROVINCES } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeRegion } from "@johnmorrisdotca/address-plus/es";
+
+const madrid: PostcodeRegion | undefined = ES_PROVINCES.find((province) => province.code === "M");
+console.log(madrid);
+// {"code":"M","iso":"ES-M","name":"Madrid Province","nameJa":"マドリード県"}
+```
+
+### spain
+
+const
+
+```ts
+spain: CountryModule
+```
+
+Spain's module, for `parseLocation` and `validateAddress`: pass it in `countries`, and an address that ends with Spain, España or `ES`, or has a Spanish street's type and a postcode of five digits and a place on its last line, is read as Spanish; `country: "ES"` reads any address as one.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import { spain } from "@johnmorrisdotca/address-plus/es";
+
+console.log(parseLocation("Calle de Alcalá, 42, 28014 Madrid", { countries: [spain] })?.state);
+// "M"
+```
+
+### validateSpanishAddress
+
+function
+
+```ts
+validateSpanishAddress(address: ParsedAddress, options?: ValidationOptions): CountryValidation
+```
+
+Checks an address in Spain: the postcode is five digits with a province's number first and GeoNames' list has it, the province written agrees with the postcode's, and the place and the street's number are given. The list is GeoNames' and not Correos', so a postcode made since it was copied is flagged as unrecognised.
+
+- `address`: The address as `parseSpanishAddress` (or `parseLocation` with the module) returns it.
+- `options`: `strictPostalValidation: true` makes the postcode findings errors; the rest are not used.
+- Returns: The errors and warnings, each with its field, code and message.
+
+```js
+import { parseSpanishAddress, validateSpanishAddress } from "@johnmorrisdotca/address-plus/es";
+
+const parsedAddress1 = parseSpanishAddress("Calle Mayor 5, 28999 Madrid");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateSpanishAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["UNRECOGNIZED_POSTAL_CODE"]
+```
+
+### ValidationError
+
+type
+
+```ts
+interface ValidationError {
+  field: string; // Field name where error occurred
+  code: string; // Error code identifier
+  message: string; // Human-readable error message
+  severity: "error" | "warning" | "info"; // Severity level of the validation issue
+}
+```
+
+One finding of a validator: the field it is about, its code, a message, and how serious it is.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationError } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St, Seattle, NY 98101").warnings[0]);
+// {"field":"zip","code":"POSTAL_REGION_MISMATCH","message":"ZIP code 98101 belongs to WA, not NY","severity":"warning"}
+```
+
+### ValidationOptions
+
+type
+
+```ts
+interface ValidationOptions {
+  requireStreetNumber?: boolean; // Whether street number is required
+  requireStreetName?: boolean; // Whether street name is required
+  requireCity?: boolean; // Whether city is required
+  requireState?: boolean; // Whether state/province is required
+  requirePostalCode?: boolean; // Whether postal code is required
+  allowPOBox?: boolean; // Whether PO Box addresses are allowed
+  allowRuralRoute?: boolean; // Whether rural route addresses are allowed
+  allowGeneralDelivery?: boolean; // Whether general delivery addresses are allowed
+  strictPostalValidation?: boolean; // Whether to use strict postal code validation
+  country?: ParseOptions["country"]; // Country context for validation rules; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly import("./country-module").CountryModule[]; // Country modules to read beside the US, Canada and Japan
+}
+```
+
+Options for the validators: which parts an address must have, which kinds are allowed, and whether a postal code that does not match its region is an error.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St", { requirePostalCode: true }).errors.map((error) => error.code));
+// ["MISSING_POSTAL_CODE"]
+```
+
+
+## @johnmorrisdotca/address-plus/it
+
+### compareItalianAddresses
+
+function
+
+```ts
+compareItalianAddresses(first: ParsedAddress, second: ParsedAddress): CountryComparison
+```
+
+Compares two addresses in Italy field by field: the street, the civic number, the staircase, the flat, the place and the postcode. Letter case, accents, `Via` and `V.` and `Viale` and `V.le`, and an article after the type are not differences.
+
+- `first`: The first address, as `parseItalianAddress` returns it.
+- `second`: The second address.
+- Returns: Whether they are the same delivery point, and each field that differs.
+
+```js
+import { compareItalianAddresses, parseItalianAddress } from "@johnmorrisdotca/address-plus/it";
+
+const parsedAddress1 = parseItalianAddress("Via del Corso 1, 00186 Roma");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2 = parseItalianAddress("V. del Corso, 1, 00186 ROMA");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareItalianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryComparison
+
+type
+
+```ts
+interface CountryComparison {
+  isSame: boolean;
+  differences: CountryDifference[];
+}
+```
+
+What a country module's comparer returns: whether the two addresses are the same delivery point, and every field that differs once both are in the same form (letter case, punctuation, a street type written out or abbreviated).
+
+```js
+import { compareAustralianAddresses, parseAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryComparison } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("3/12 Smith Street, Parramatta NSW 2150");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseAustralianAddress("Unit 3, 12 Smith St, PARRAMATTA NSW 2150");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareAustralianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryDifference
+
+type
+
+```ts
+interface CountryDifference {
+  field: string;
+  first?: string;
+  second?: string;
+}
+```
+
+One way two addresses differ, as a country module's comparer reports it: the field, and its value in each address after both were put in the same form.
+
+```js
+import { compareUKAddresses, parseUKAddress } from "@johnmorrisdotca/address-plus/gb";
+import type { CountryDifference } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseUKAddress("10 High Street, Bath BA1 1AA");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseUKAddress("12 High St, Bath BA1 1AA");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareUKAddresses(parsedAddress1, parsedAddress2).differences);
+// [{"field":"number","first":"10","second":"12"}]
+```
+
+### CountryModule
+
+type
+
+```ts
+interface CountryModule {
+  code: string; // The country's ISO 3166-1 code: AU, GB
+  codes: readonly string[]; // Every country code the module reads; GB also reads Jersey (JE), Guernsey (GY) and the Isle of Man (IM)
+  name: string; // The country's name in English
+  detect(address: string): boolean; // Whether the address is surely this country's, with no hint
+  parse(address: string, options?: ParseOptions): ParsedAddress | null;
+  validate(address: ParsedAddress, options?: ValidationOptions): CountryValidation;
+  format(address: ParsedAddress): FormattedAddress;
+  compare(first: ParsedAddress, second: ParsedAddress): CountryComparison;
+}
+```
+
+A country's address module: its codes, how to tell its addresses apart, and its parser, validator, formatter and comparer. Import one from its entry point (`australia` from `@johnmorrisdotca/address-plus/au`, `unitedKingdom` from `@johnmorrisdotca/address-plus/gb`) and hand it to `parseLocation` and `validateAddress` in `countries`.
+
+```js
+import { australia } from "@johnmorrisdotca/address-plus/au";
+import type { CountryModule } from "@johnmorrisdotca/address-plus/au";
+
+console.log(australia.codes);
+// ["AU"]
+```
+
+### CountryValidation
+
+type
+
+```ts
+interface CountryValidation {
+  errors: ValidationError[];
+  warnings: ValidationError[];
+}
+```
+
+What a country module's validator returns: the errors and the warnings it found.
+
+```js
+import { parseAustralianAddress, validateAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryValidation } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("1 Main St, Sydney VIC 2000");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateAustralianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### findItalianProvince
+
+function
+
+```ts
+findItalianProvince(query: string): PostcodeRegion | undefined
+```
+
+Finds a province of Italy by its sigla (`RM`, `IT-RM`) or its name in English, ignoring accents and letter case.
+
+- `query`: The province's sigla or name.
+- Returns: The province, or `undefined` when none has that sigla or name.
+
+```js
+import { findItalianProvince } from "@johnmorrisdotca/address-plus/it";
+
+console.log([findItalianProvince("rm")?.name, findItalianProvince("IT-MI")?.code, findItalianProvince("ZZ")]);
+// ["Rome","MI",null]
+```
+
+### formatPosteItaliane
+
+function
+
+```ts
+formatPosteItaliane(address: ParsedAddress, options?: PosteItalianeFormattingOptions): FormattedAddress
+```
+
+Writes an address in Italy as Poste Italiane asks: who it is care of (`c/o`), the street and its civic number, with the staircase, the floor and the flat after it, or the Casella Postale, then the postcode, the place and the province's sigla, each on its own line.
+
+- `address`: The address as `parseItalianAddress` returns it.
+- `options`: Whether to add the country (see `PosteItalianeFormattingOptions`).
+- Returns: The lines, the same on one line, the delivery line and the last line.
+
+```js
+import { formatPosteItaliane, parseItalianAddress } from "@johnmorrisdotca/address-plus/it";
+
+const parsedAddress1 = parseItalianAddress("V.le Monza 12/A, Scala B, Int. 5, 20127 Milano (MI)");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatPosteItaliane(parsedAddress1).lines);
+// ["V.le Monza 12/A, Scala B, Interno 5","20127 Milano MI"]
+```
+
+### FormattedAddress
+
+type
+
+```ts
+interface FormattedAddress {
+  lines: string[]; // Individual address lines
+  singleLine: string; // Single-line representation
+  deliveryLine?: string; // Street address line
+  lastLine?: string; // City/state/postal line
+  country?: string; // Country designation
+  format:
+    | "standard"
+    | "usps"
+    | "canada-post"
+    | "international"
+    | "australia-post"
+    | "royal-mail"
+    | "la-poste"
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
+}
+```
+
+A formatted address: its lines, and the same on one line.
+
+```js
+import { formatUSPS, parseLocation } from "@johnmorrisdotca/address-plus";
+import type { FormattedAddress } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseLocation("123 Main St, Anytown, NY 12345");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatUSPS(parsedAddress1));
+// {"lines":["123 MAIN ST","ANYTOWN NY 12345"],"singleLine":"123 Main St, Anytown NY 12345","deliveryLine":"123 Main St","lastLine":"Anytown NY 12345","country":"US","format":"usps"}
+```
+
+### getProvinceFromItalianPostcode
+
+function
+
+```ts
+getProvinceFromItalianPostcode(postcode: string): string | undefined
+```
+
+The province a postcode is in, by its sigla (`RM`): the one most of GeoNames' places for the postcode are in.
+
+- `postcode`: The postcode.
+- Returns: The province's sigla, or `undefined` when the list does not have the postcode.
+
+```js
+import { getProvinceFromItalianPostcode } from "@johnmorrisdotca/address-plus/it";
+
+console.log(["00186", "20121", "80132", "10121", "00000"].map(getProvinceFromItalianPostcode));
+// ["RM","MI","NA","TO",null]
+```
+
+### isKnownItalianPostcode
+
+function
+
+```ts
+isKnownItalianPostcode(postcode: string): boolean
+```
+
+Whether GeoNames' list for Italy has a postcode (4,736 of them). The list is GeoNames' (CC BY 4.0), not Poste Italiane's, and some postcodes of the large cities are listed under the city's general one, so an unknown postcode is a warning for a validator to give, not proof that it does not exist.
+
+- `postcode`: The postcode.
+- Returns: `true` when it has the shape and the list has it.
+
+```js
+import { isKnownItalianPostcode } from "@johnmorrisdotca/address-plus/it";
+
+console.log(["00186", "20121", "00000", "99999"].map(isKnownItalianPostcode));
+// [true,true,false,false]
+```
+
+### isValidItalianPostcode
+
+function
+
+```ts
+isValidItalianPostcode(postcode: string): boolean
+```
+
+Whether a postcode follows Poste Italiane's shape: five digits. Whether it is in use is a different question; `isKnownItalianPostcode` asks it, and the validator checks both.
+
+- `postcode`: The postcode.
+- Returns: `true` when it is five digits.
+
+```js
+import { isValidItalianPostcode } from "@johnmorrisdotca/address-plus/it";
+
+console.log(["00186", "20121", "2012", "2012a"].map(isValidItalianPostcode));
+// [true,true,false,false]
+```
+
+### IT_PROVINCES
+
+const
+
+```ts
+IT_PROVINCES: readonly PostcodeRegion[]
+```
+
+The provinces, metropolitan cities and other second-level divisions of Italy. Each has its code, its ISO 3166-2 code and its name in English and in Japanese, copied from kuni when the tables are made.
+
+```js
+import { IT_PROVINCES } from "@johnmorrisdotca/address-plus/it";
+
+console.log(IT_PROVINCES.map((region) => region.code).slice(0, 3));
+// ["AG","AL","AN"]
+```
+
+### italy
+
+const
+
+```ts
+italy: CountryModule
+```
+
+Italy's module, for `parseLocation` and `validateAddress`: pass it in `countries`, and an address that ends with Italy, Italia or `IT`, or has an Italian street's type and a postcode of five digits and a place on its last line, is read as Italian; `country: "IT"` reads any address as one.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import { italy } from "@johnmorrisdotca/address-plus/it";
+
+console.log(parseLocation("Via del Corso, 12/A, 00186 Roma", { countries: [italy] })?.state);
+// "RM"
+```
+
+### looksItalian
+
+function
+
+```ts
+looksItalian(text: string): boolean
+```
+
+Whether an address is surely Italian, with no hint: it ends with Italy, Italia or `IT`, or its last line is a postcode of five digits and a place while a part of the address begins with an Italian street's type (`Via`, `Viale`, `Corso`, `Piazza`, `Largo`) or is a Casella Postale, and no state's code stands before the postcode.
+
+- `text`: The address as one string.
+- Returns: `true` when the address is Italian beyond doubt, `false` otherwise.
+
+```js
+import { looksItalian } from "@johnmorrisdotca/address-plus/it";
+
+console.log([looksItalian("Via Roma 12, 20121 Milano"), looksItalian("123 Main St, Seattle, WA 98101")]);
+// [true,false]
+```
+
+### ParsedAddress
+
+type
+
+```ts
+interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
+  city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
+  compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
+  generalDelivery?: boolean; // General delivery indicator
+  highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
+  locality?: string; // Sub-city locality (borough, district, neighborhood), or a Puerto Rico urbanization
+  military?: string; // Military delivery line ("PSC 802 Box 74", "Unit 2050 Box 4190"); state is AA, AE or AP
+  number?: string; // Street number
+  place?: string; // Place name (landmark, POI, building, monument, etc.)
+  plus4?: string; // Extended ZIP+4 code
+  postalValid?: boolean; // Postal code validation status
+  postalType?: "zip" | "postal"; // Postal code type (zip or postal)
+  prefix?: string; // Directional prefix (N, S, E, W, etc.)
+  rpo?: string; // Retail Postal Outlet (Canada Post) identifier
+  rr?: string; // Rural Route number (RR/R.R.)
+  ruralRoute?: string; // Rural route or similar
+  secUnitNum?: string; // Secondary unit number
+  secUnitType?: string; // Secondary unit type (apt, suite, etc.)
+  secondary?: string; // Legacy properties for backward compatibility
+  site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
+  …
+```
+
+What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParsedAddress } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(parseLocation("123 Main St Apt 4, Anytown, NY 12345"));
+// {"number":"123","secUnitType":"Apartment","secUnitNum":"4","unit":"Apt 4","street":"Main","type":"St","city":"Anytown","state":"NY","zip":"12345","zipValid":true,"country":"US"}
+```
+
+### parseItalianAddress
+
+function
+
+```ts
+parseItalianAddress(text: string, options?: ParseOptions): ParsedAddress | null
+```
+
+Parses an address in Italy into the parts Poste Italiane lays out: who it is care of (`careOf`), a building (`building`: `Palazzo Rossi`), the street as written with its type (`street`: `Via del Corso`, `V.le Monza`), its civic number in `number` (`12`, `12-14`, or `SNC` for senza numero civico) with its letter or sub-number in `numberExtension` (the A of `12/A`, `bis`), the staircase (`staircase`), the floor (`floorType` `Piano` and `floor`), the flat (`secUnitType` `Interno` and `secUnitNum`), a Casella Postale, the frazione in `locality`, the place in `city`, the postcode (CAP) in `zip` and the province's sigla in `state` (`RM`), as written or from the postcode.
+
+- `text`: The address as one string; commas and line breaks both separate its parts.
+- `options`: `useSnakeCase` gives snake_case keys; the other options are not used.
+- Returns: The parts found, with `country` `IT`, or `null` when the text is empty or holds nothing that makes it an address.
+
+```js
+import { parseItalianAddress } from "@johnmorrisdotca/address-plus/it";
+
+console.log(parseItalianAddress("Via del Corso, 12/A, 00186 Roma RM"));
+// {"number":"12","numberExtension":"A","street":"Via del Corso","city":"Roma","state":"RM","zip":"00186","zipValid":true,"country":"IT"}
+```
+
+### parseItalianPostcode
+
+function
+
+```ts
+parseItalianPostcode(postcode: string): PostcodeLookup
+```
+
+Takes a postcode apart: the province it is in, and whether GeoNames' list has it.
+
+- `postcode`: The postcode.
+- Returns: The postcode, its province (when the list has it) and whether the list has it.
+
+```js
+import { parseItalianPostcode } from "@johnmorrisdotca/address-plus/it";
+
+console.log(parseItalianPostcode("20121"));
+// {"postcode":"20121","region":"MI","known":true}
+```
+
+### ParseOptions
+
+type
+
+```ts
+interface ParseOptions {
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
+    | "GP"
+    | "MQ"
+    | "GF"
+    | "RE"
+    | "YT"
+    | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
+  normalize?: boolean; // Whether to normalize street types and directions
+  validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
+  language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
+  extractFacilities?: boolean; // Whether to extract facility names
+  parseParenthetical?: boolean; // Whether to parse parenthetical information
+  strict?: boolean; // Whether to only extract valid ZIP/postal codes (strict mode) - true: Only extract codes that pass format validation, false (default): Extract all codes but indicate validity with zipValid field
+  useSnakeCase?: boolean; // Whether to return field names in snake_case format for backward compatibility - true: Return snake_case field names (sec_unit_type, sec_unit_num, etc.), false (default): Return camelCase field names (secUnitType, secUnitNum, etc.)
+}
+```
+
+Options for every parser: the country, strict postal codes, snake_case keys and the rest. Every one is optional.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParseOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(Reflect.get(parseLocation("東京都千代田区丸の内1-2-3", { country: "JP", useSnakeCase: true }) ?? {}, "prefecture_code"));
+// "13"
+```
+
+### PostcodeLookup
+
+type
+
+```ts
+interface PostcodeLookup {
+  postcode: string; // 28014
+  region?: string; // M; absent when the country has no regions in its table, or the postcode is not in the list
+  known: boolean; // Whether the country's list has it
+}
+```
+
+A postcode taken apart: its canonical form, the region it is in (when the country's table has regions), and whether the country's list has it.
+
+```js
+import { parseSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeLookup } from "@johnmorrisdotca/address-plus/es";
+
+const found: PostcodeLookup = parseSpanishPostcode("28014");
+console.log(found);
+// {"postcode":"28014","region":"M","known":true}
+```
+
+### PostcodeRegion
+
+type
+
+```ts
+interface PostcodeRegion {
+  code: string; // M
+  iso: string; // ES-M
+  name: string; // Madrid
+  nameJa: string; // マドリード県
+}
+```
+
+A region a postcode can be in, as a country's table holds it: its code, its ISO 3166-2 code, and its name in English and in Japanese (from kuni, which takes them from Unicode CLDR and Wikidata).
+
+```js
+import { ES_PROVINCES } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeRegion } from "@johnmorrisdotca/address-plus/es";
+
+const madrid: PostcodeRegion | undefined = ES_PROVINCES.find((province) => province.code === "M");
+console.log(madrid);
+// {"code":"M","iso":"ES-M","name":"Madrid Province","nameJa":"マドリード県"}
+```
+
+### PosteItalianeFormattingOptions
+
+type
+
+```ts
+interface PosteItalianeFormattingOptions {
+  includeCountry?: boolean; // ITALIA as the last line, for mail from abroad
+}
+```
+
+Options for `formatPosteItaliane`.
+
+```js
+import { formatPosteItaliane, parseItalianAddress } from "@johnmorrisdotca/address-plus/it";
+import type { PosteItalianeFormattingOptions } from "@johnmorrisdotca/address-plus/it";
+
+const options: PosteItalianeFormattingOptions = { includeCountry: true };
+const parsedAddress1 = parseItalianAddress("Via del Corso 1, 00186 Roma RM");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatPosteItaliane(parsedAddress1, options).lines);
+// ["Via del Corso 1","00186 Roma RM","ITALIA"]
+```
+
+### validateItalianAddress
+
+function
+
+```ts
+validateItalianAddress(address: ParsedAddress, options?: ValidationOptions): CountryValidation
+```
+
+Checks an address in Italy: the postcode is five digits and GeoNames' list has it, the province written agrees with the postcode's, and the place and the civic number are given. The list is GeoNames' and not Poste Italiane's, so a postcode made since it was copied is flagged as unrecognised.
+
+- `address`: The address as `parseItalianAddress` (or `parseLocation` with the module) returns it.
+- `options`: `strictPostalValidation: true` makes the postcode findings errors; the rest are not used.
+- Returns: The errors and warnings, each with its field, code and message.
+
+```js
+import { parseItalianAddress, validateItalianAddress } from "@johnmorrisdotca/address-plus/it";
+
+const parsedAddress1 = parseItalianAddress("Via Roma 12, 20121 Milano RM");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateItalianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### ValidationError
+
+type
+
+```ts
+interface ValidationError {
+  field: string; // Field name where error occurred
+  code: string; // Error code identifier
+  message: string; // Human-readable error message
+  severity: "error" | "warning" | "info"; // Severity level of the validation issue
+}
+```
+
+One finding of a validator: the field it is about, its code, a message, and how serious it is.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationError } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St, Seattle, NY 98101").warnings[0]);
+// {"field":"zip","code":"POSTAL_REGION_MISMATCH","message":"ZIP code 98101 belongs to WA, not NY","severity":"warning"}
+```
+
+### ValidationOptions
+
+type
+
+```ts
+interface ValidationOptions {
+  requireStreetNumber?: boolean; // Whether street number is required
+  requireStreetName?: boolean; // Whether street name is required
+  requireCity?: boolean; // Whether city is required
+  requireState?: boolean; // Whether state/province is required
+  requirePostalCode?: boolean; // Whether postal code is required
+  allowPOBox?: boolean; // Whether PO Box addresses are allowed
+  allowRuralRoute?: boolean; // Whether rural route addresses are allowed
+  allowGeneralDelivery?: boolean; // Whether general delivery addresses are allowed
+  strictPostalValidation?: boolean; // Whether to use strict postal code validation
+  country?: ParseOptions["country"]; // Country context for validation rules; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly import("./country-module").CountryModule[]; // Country modules to read beside the US, Canada and Japan
+}
+```
+
+Options for the validators: which parts an address must have, which kinds are allowed, and whether a postal code that does not match its region is an error.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St", { requirePostalCode: true }).errors.map((error) => error.code));
+// ["MISSING_POSTAL_CODE"]
+```
+
+
+## @johnmorrisdotca/address-plus/nz
+
+### compareNewZealandAddresses
+
+function
+
+```ts
+compareNewZealandAddresses(first: ParsedAddress, second: ParsedAddress): CountryComparison
+```
+
+Compares two addresses in New Zealand field by field: the unit, the street, its number, the city and the postcode. Letter case, macrons, `Road` and `Rd`, `Street` and `St`, and `Mt` and `Mount` are not differences.
+
+- `first`: The first address, as `parseNewZealandAddress` returns it.
+- `second`: The second address.
+- Returns: Whether they are the same delivery point, and each field that differs.
+
+```js
+import { compareNewZealandAddresses, parseNewZealandAddress } from "@johnmorrisdotca/address-plus/nz";
+
+const parsedAddress1 = parseNewZealandAddress("45 Dominion Road, Auckland 1024");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2 = parseNewZealandAddress("45 DOMINION RD, AUCKLAND 1024");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareNewZealandAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryComparison
+
+type
+
+```ts
+interface CountryComparison {
+  isSame: boolean;
+  differences: CountryDifference[];
+}
+```
+
+What a country module's comparer returns: whether the two addresses are the same delivery point, and every field that differs once both are in the same form (letter case, punctuation, a street type written out or abbreviated).
+
+```js
+import { compareAustralianAddresses, parseAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryComparison } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("3/12 Smith Street, Parramatta NSW 2150");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseAustralianAddress("Unit 3, 12 Smith St, PARRAMATTA NSW 2150");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareAustralianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryDifference
+
+type
+
+```ts
+interface CountryDifference {
+  field: string;
+  first?: string;
+  second?: string;
+}
+```
+
+One way two addresses differ, as a country module's comparer reports it: the field, and its value in each address after both were put in the same form.
+
+```js
+import { compareUKAddresses, parseUKAddress } from "@johnmorrisdotca/address-plus/gb";
+import type { CountryDifference } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseUKAddress("10 High Street, Bath BA1 1AA");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseUKAddress("12 High St, Bath BA1 1AA");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareUKAddresses(parsedAddress1, parsedAddress2).differences);
+// [{"field":"number","first":"10","second":"12"}]
+```
+
+### CountryModule
+
+type
+
+```ts
+interface CountryModule {
+  code: string; // The country's ISO 3166-1 code: AU, GB
+  codes: readonly string[]; // Every country code the module reads; GB also reads Jersey (JE), Guernsey (GY) and the Isle of Man (IM)
+  name: string; // The country's name in English
+  detect(address: string): boolean; // Whether the address is surely this country's, with no hint
+  parse(address: string, options?: ParseOptions): ParsedAddress | null;
+  validate(address: ParsedAddress, options?: ValidationOptions): CountryValidation;
+  format(address: ParsedAddress): FormattedAddress;
+  compare(first: ParsedAddress, second: ParsedAddress): CountryComparison;
+}
+```
+
+A country's address module: its codes, how to tell its addresses apart, and its parser, validator, formatter and comparer. Import one from its entry point (`australia` from `@johnmorrisdotca/address-plus/au`, `unitedKingdom` from `@johnmorrisdotca/address-plus/gb`) and hand it to `parseLocation` and `validateAddress` in `countries`.
+
+```js
+import { australia } from "@johnmorrisdotca/address-plus/au";
+import type { CountryModule } from "@johnmorrisdotca/address-plus/au";
+
+console.log(australia.codes);
+// ["AU"]
+```
+
+### CountryValidation
+
+type
+
+```ts
+interface CountryValidation {
+  errors: ValidationError[];
+  warnings: ValidationError[];
+}
+```
+
+What a country module's validator returns: the errors and the warnings it found.
+
+```js
+import { parseAustralianAddress, validateAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryValidation } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("1 Main St, Sydney VIC 2000");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateAustralianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### findNewZealandRegion
+
+function
+
+```ts
+findNewZealandRegion(query: string): PostcodeRegion | undefined
+```
+
+Finds a region of New Zealand by its code (`AUK`, `NZ-AUK`) or its name in English, ignoring macrons, hyphens and letter case.
+
+- `query`: The region's code or name.
+- Returns: The region, or `undefined` when none has that code or name.
+
+```js
+import { findNewZealandRegion } from "@johnmorrisdotca/address-plus/nz";
+
+console.log([findNewZealandRegion("auk")?.name, findNewZealandRegion("Hawke's Bay")?.code, findNewZealandRegion("x")]);
+// ["Auckland","HKB",null]
+```
+
+### formatNZPost
+
+function
+
+```ts
+formatNZPost(address: ParsedAddress, options?: NZPostFormattingOptions): FormattedAddress
+```
+
+Writes an address in New Zealand as NZ Post asks: who it is care of, the unit and the level, the street with its number (or the PO Box, the bag or the rural delivery), the suburb, then the city and the postcode, each on its own line.
+
+- `address`: The address as `parseNewZealandAddress` returns it.
+- `options`: Whether to add the country (see `NZPostFormattingOptions`).
+- Returns: The lines, the same on one line, the delivery line and the last line.
+
+```js
+import { formatNZPost, parseNewZealandAddress } from "@johnmorrisdotca/address-plus/nz";
+
+const parsedAddress1 = parseNewZealandAddress("3/45 Dominion Rd, Mount Eden, Auckland 1024");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatNZPost(parsedAddress1).lines);
+// ["Unit 3","45 Dominion Rd","Mount Eden","Auckland 1024"]
+```
+
+### FormattedAddress
+
+type
+
+```ts
+interface FormattedAddress {
+  lines: string[]; // Individual address lines
+  singleLine: string; // Single-line representation
+  deliveryLine?: string; // Street address line
+  lastLine?: string; // City/state/postal line
+  country?: string; // Country designation
+  format:
+    | "standard"
+    | "usps"
+    | "canada-post"
+    | "international"
+    | "australia-post"
+    | "royal-mail"
+    | "la-poste"
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
+}
+```
+
+A formatted address: its lines, and the same on one line.
+
+```js
+import { formatUSPS, parseLocation } from "@johnmorrisdotca/address-plus";
+import type { FormattedAddress } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseLocation("123 Main St, Anytown, NY 12345");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatUSPS(parsedAddress1));
+// {"lines":["123 MAIN ST","ANYTOWN NY 12345"],"singleLine":"123 Main St, Anytown NY 12345","deliveryLine":"123 Main St","lastLine":"Anytown NY 12345","country":"US","format":"usps"}
+```
+
+### getRegionFromNewZealandPostcode
+
+function
+
+```ts
+getRegionFromNewZealandPostcode(postcode: string): string | undefined
+```
+
+The region a postcode is in, by its ISO 3166-2 code without `NZ-` (`AUK` for Auckland): the one most of GeoNames' places for the postcode are in.
+
+- `postcode`: The postcode.
+- Returns: The region's code, or `undefined` when the list does not have the postcode or gives it no region.
+
+```js
+import { getRegionFromNewZealandPostcode } from "@johnmorrisdotca/address-plus/nz";
+
+console.log(["1010", "6011", "8011", "9016", "9999"].map(getRegionFromNewZealandPostcode));
+// ["AUK","WGN","CAN","OTA",null]
+```
+
+### isKnownNewZealandPostcode
+
+function
+
+```ts
+isKnownNewZealandPostcode(postcode: string): boolean
+```
+
+Whether GeoNames' list for New Zealand has a postcode (1,737 of them). The list is GeoNames' (CC BY 4.0), not NZ Post's, so a postcode made since it was copied is not in it: an unknown one is a warning for a validator to give, not proof that it does not exist.
+
+- `postcode`: The postcode.
+- Returns: `true` when it has the shape and the list has it.
+
+```js
+import { isKnownNewZealandPostcode } from "@johnmorrisdotca/address-plus/nz";
+
+console.log(["1010", "6011", "8011", "9999"].map(isKnownNewZealandPostcode));
+// [true,true,true,false]
+```
+
+### isValidNewZealandPostcode
+
+function
+
+```ts
+isValidNewZealandPostcode(postcode: string): boolean
+```
+
+Whether a postcode follows NZ Post's shape: four digits. Whether it is in use is a different question; `isKnownNewZealandPostcode` asks it, and the validator checks both.
+
+- `postcode`: The postcode.
+- Returns: `true` when it is four digits.
+
+```js
+import { isValidNewZealandPostcode } from "@johnmorrisdotca/address-plus/nz";
+
+console.log(["1010", "0110", "101", "10100"].map(isValidNewZealandPostcode));
+// [true,true,false,false]
+```
+
+### looksNewZealand
+
+function
+
+```ts
+looksNewZealand(text: string): boolean
+```
+
+Whether an address is surely from New Zealand, with no hint: it ends with New Zealand, Aotearoa or `NZ`, or it ends with a place and a postcode that GeoNames' list for New Zealand has and has a Private Bag, a rural delivery (`RD 2`) or Aotearoa in it. Four digits after the place are also how Australia and others write a postcode, so they alone claim nothing.
+
+- `text`: The address as one string.
+- Returns: `true` when the address is from New Zealand beyond doubt, `false` otherwise.
+
+```js
+import { looksNewZealand } from "@johnmorrisdotca/address-plus/nz";
+
+console.log([looksNewZealand("1 Queen Street, Auckland 1010, New Zealand"), looksNewZealand("1 Queen Street, Auckland 1010")]);
+// [true,false]
+```
+
+### newZealand
+
+const
+
+```ts
+newZealand: CountryModule
+```
+
+New Zealand's module, for `parseLocation` and `validateAddress`: pass it in `countries`, and an address that ends with New Zealand, Aotearoa or `NZ` is read as from New Zealand; `country: "NZ"` reads any address as one.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import { newZealand } from "@johnmorrisdotca/address-plus/nz";
+
+console.log(parseLocation("45 Dominion Road, Auckland 1024, New Zealand", { countries: [newZealand] })?.state);
+// "AUK"
+```
+
+### NZ_REGIONS
+
+const
+
+```ts
+NZ_REGIONS: readonly PostcodeRegion[]
+```
+
+The regions of New Zealand. Each has its code, its ISO 3166-2 code and its name in English and in Japanese, copied from kuni when the tables are made.
+
+```js
+import { NZ_REGIONS } from "@johnmorrisdotca/address-plus/nz";
+
+console.log(NZ_REGIONS.map((region) => region.code).slice(0, 3));
+// ["AUK","BOP","CAN"]
+```
+
+### NZPostFormattingOptions
+
+type
+
+```ts
+interface NZPostFormattingOptions {
+  includeCountry?: boolean; // NEW ZEALAND as the last line, for mail from abroad
+}
+```
+
+Options for `formatNZPost`.
+
+```js
+import { formatNZPost, parseNewZealandAddress } from "@johnmorrisdotca/address-plus/nz";
+import type { NZPostFormattingOptions } from "@johnmorrisdotca/address-plus/nz";
+
+const options: NZPostFormattingOptions = { includeCountry: true };
+const parsedAddress1 = parseNewZealandAddress("1 Queen Street, Auckland 1010");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatNZPost(parsedAddress1, options).lines);
+// ["1 Queen Street","Auckland 1010","NEW ZEALAND"]
+```
+
+### ParsedAddress
+
+type
+
+```ts
+interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
+  city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
+  compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
+  generalDelivery?: boolean; // General delivery indicator
+  highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
+  locality?: string; // Sub-city locality (borough, district, neighborhood), or a Puerto Rico urbanization
+  military?: string; // Military delivery line ("PSC 802 Box 74", "Unit 2050 Box 4190"); state is AA, AE or AP
+  number?: string; // Street number
+  place?: string; // Place name (landmark, POI, building, monument, etc.)
+  plus4?: string; // Extended ZIP+4 code
+  postalValid?: boolean; // Postal code validation status
+  postalType?: "zip" | "postal"; // Postal code type (zip or postal)
+  prefix?: string; // Directional prefix (N, S, E, W, etc.)
+  rpo?: string; // Retail Postal Outlet (Canada Post) identifier
+  rr?: string; // Rural Route number (RR/R.R.)
+  ruralRoute?: string; // Rural route or similar
+  secUnitNum?: string; // Secondary unit number
+  secUnitType?: string; // Secondary unit type (apt, suite, etc.)
+  secondary?: string; // Legacy properties for backward compatibility
+  site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
+  …
+```
+
+What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParsedAddress } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(parseLocation("123 Main St Apt 4, Anytown, NY 12345"));
+// {"number":"123","secUnitType":"Apartment","secUnitNum":"4","unit":"Apt 4","street":"Main","type":"St","city":"Anytown","state":"NY","zip":"12345","zipValid":true,"country":"US"}
+```
+
+### parseNewZealandAddress
+
+function
+
+```ts
+parseNewZealandAddress(text: string, options?: ParseOptions): ParsedAddress | null
+```
+
+Parses an address in New Zealand into the parts NZ Post lays out: who it is care of (`careOf`), the unit (`secUnitType` and `secUnitNum`, from `Unit 3` or the 3 of `3/45`), the level (`floorType` and `floor`), the street's number (`number`: `45`, `12A`, `12-14`) and its name as written (`street`: `Dominion Road`), the suburb in `locality`, the city in `city`, a PO Box, a Private Bag or a rural delivery (`secUnitType` `RD` and `secUnitNum`), the postcode in `zip` and the region's code in `state` (`AUK`), from the postcode. The city stands before the postcode.
+
+- `text`: The address as one string; commas and line breaks both separate its parts.
+- `options`: `useSnakeCase` gives snake_case keys; the other options are not used.
+- Returns: The parts found, with `country` `NZ`, or `null` when the text is empty or holds nothing that makes it an address.
+
+```js
+import { parseNewZealandAddress } from "@johnmorrisdotca/address-plus/nz";
+
+console.log(parseNewZealandAddress("3/45 Dominion Road, Mount Eden, Auckland 1024"));
+// {"secUnitType":"Unit","secUnitNum":"3","number":"45","street":"Dominion Road","locality":"Mount Eden","city":"Auckland","state":"AUK","zip":"1024","zipValid":true,"country":"NZ"}
+```
+
+### parseNewZealandPostcode
+
+function
+
+```ts
+parseNewZealandPostcode(postcode: string): PostcodeLookup
+```
+
+Takes a postcode apart: the region it is in, and whether GeoNames' list has it.
+
+- `postcode`: The postcode.
+- Returns: The postcode, its region (when the list gives one) and whether the list has it.
+
+```js
+import { parseNewZealandPostcode } from "@johnmorrisdotca/address-plus/nz";
+
+console.log(parseNewZealandPostcode("1010"));
+// {"postcode":"1010","region":"AUK","known":true}
+```
+
+### ParseOptions
+
+type
+
+```ts
+interface ParseOptions {
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
+    | "GP"
+    | "MQ"
+    | "GF"
+    | "RE"
+    | "YT"
+    | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
+  normalize?: boolean; // Whether to normalize street types and directions
+  validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
+  language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
+  extractFacilities?: boolean; // Whether to extract facility names
+  parseParenthetical?: boolean; // Whether to parse parenthetical information
+  strict?: boolean; // Whether to only extract valid ZIP/postal codes (strict mode) - true: Only extract codes that pass format validation, false (default): Extract all codes but indicate validity with zipValid field
+  useSnakeCase?: boolean; // Whether to return field names in snake_case format for backward compatibility - true: Return snake_case field names (sec_unit_type, sec_unit_num, etc.), false (default): Return camelCase field names (secUnitType, secUnitNum, etc.)
+}
+```
+
+Options for every parser: the country, strict postal codes, snake_case keys and the rest. Every one is optional.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParseOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(Reflect.get(parseLocation("東京都千代田区丸の内1-2-3", { country: "JP", useSnakeCase: true }) ?? {}, "prefecture_code"));
+// "13"
+```
+
+### PostcodeLookup
+
+type
+
+```ts
+interface PostcodeLookup {
+  postcode: string; // 28014
+  region?: string; // M; absent when the country has no regions in its table, or the postcode is not in the list
+  known: boolean; // Whether the country's list has it
+}
+```
+
+A postcode taken apart: its canonical form, the region it is in (when the country's table has regions), and whether the country's list has it.
+
+```js
+import { parseSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeLookup } from "@johnmorrisdotca/address-plus/es";
+
+const found: PostcodeLookup = parseSpanishPostcode("28014");
+console.log(found);
+// {"postcode":"28014","region":"M","known":true}
+```
+
+### PostcodeRegion
+
+type
+
+```ts
+interface PostcodeRegion {
+  code: string; // M
+  iso: string; // ES-M
+  name: string; // Madrid
+  nameJa: string; // マドリード県
+}
+```
+
+A region a postcode can be in, as a country's table holds it: its code, its ISO 3166-2 code, and its name in English and in Japanese (from kuni, which takes them from Unicode CLDR and Wikidata).
+
+```js
+import { ES_PROVINCES } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeRegion } from "@johnmorrisdotca/address-plus/es";
+
+const madrid: PostcodeRegion | undefined = ES_PROVINCES.find((province) => province.code === "M");
+console.log(madrid);
+// {"code":"M","iso":"ES-M","name":"Madrid Province","nameJa":"マドリード県"}
+```
+
+### validateNewZealandAddress
+
+function
+
+```ts
+validateNewZealandAddress(address: ParsedAddress, options?: ValidationOptions): CountryValidation
+```
+
+Checks an address in New Zealand: the postcode is four digits and GeoNames' list has it, and the city and the street's number are given. The list is GeoNames' and not NZ Post's, so a postcode made since it was copied is flagged as unrecognised.
+
+- `address`: The address as `parseNewZealandAddress` (or `parseLocation` with the module) returns it.
+- `options`: `strictPostalValidation: true` makes the postcode findings errors; the rest are not used.
+- Returns: The errors and warnings, each with its field, code and message.
+
+```js
+import { parseNewZealandAddress, validateNewZealandAddress } from "@johnmorrisdotca/address-plus/nz";
+
+const parsedAddress1 = parseNewZealandAddress("1 Queen Street, Auckland 9999");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateNewZealandAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["UNRECOGNIZED_POSTAL_CODE"]
+```
+
+### ValidationError
+
+type
+
+```ts
+interface ValidationError {
+  field: string; // Field name where error occurred
+  code: string; // Error code identifier
+  message: string; // Human-readable error message
+  severity: "error" | "warning" | "info"; // Severity level of the validation issue
+}
+```
+
+One finding of a validator: the field it is about, its code, a message, and how serious it is.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationError } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St, Seattle, NY 98101").warnings[0]);
+// {"field":"zip","code":"POSTAL_REGION_MISMATCH","message":"ZIP code 98101 belongs to WA, not NY","severity":"warning"}
+```
+
+### ValidationOptions
+
+type
+
+```ts
+interface ValidationOptions {
+  requireStreetNumber?: boolean; // Whether street number is required
+  requireStreetName?: boolean; // Whether street name is required
+  requireCity?: boolean; // Whether city is required
+  requireState?: boolean; // Whether state/province is required
+  requirePostalCode?: boolean; // Whether postal code is required
+  allowPOBox?: boolean; // Whether PO Box addresses are allowed
+  allowRuralRoute?: boolean; // Whether rural route addresses are allowed
+  allowGeneralDelivery?: boolean; // Whether general delivery addresses are allowed
+  strictPostalValidation?: boolean; // Whether to use strict postal code validation
+  country?: ParseOptions["country"]; // Country context for validation rules; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly import("./country-module").CountryModule[]; // Country modules to read beside the US, Canada and Japan
+}
+```
+
+Options for the validators: which parts an address must have, which kinds are allowed, and whether a postal code that does not match its region is an error.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St", { requirePostalCode: true }).errors.map((error) => error.code));
+// ["MISSING_POSTAL_CODE"]
+```
+
+
+## @johnmorrisdotca/address-plus/in
+
+### compareIndianAddresses
+
+function
+
+```ts
+compareIndianAddresses(first: ParsedAddress, second: ParsedAddress): CountryComparison
+```
+
+Compares two addresses in India field by field: the unit, the street, its number, the area, the city and the PIN code. Letter case, `Road` and `Rd`, `Street` and `St`, and the space in a PIN code are not differences.
+
+- `first`: The first address, as `parseIndianAddress` returns it.
+- `second`: The second address.
+- Returns: Whether they are the same delivery point, and each field that differs.
+
+```js
+import { compareIndianAddresses, parseIndianAddress } from "@johnmorrisdotca/address-plus/in";
+
+const parsedAddress1 = parseIndianAddress("12 MG Road, Bengaluru 560038");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2 = parseIndianAddress("12 M.G. Rd, BENGALURU 560 038");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareIndianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryComparison
+
+type
+
+```ts
+interface CountryComparison {
+  isSame: boolean;
+  differences: CountryDifference[];
+}
+```
+
+What a country module's comparer returns: whether the two addresses are the same delivery point, and every field that differs once both are in the same form (letter case, punctuation, a street type written out or abbreviated).
+
+```js
+import { compareAustralianAddresses, parseAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryComparison } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("3/12 Smith Street, Parramatta NSW 2150");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseAustralianAddress("Unit 3, 12 Smith St, PARRAMATTA NSW 2150");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareAustralianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryDifference
+
+type
+
+```ts
+interface CountryDifference {
+  field: string;
+  first?: string;
+  second?: string;
+}
+```
+
+One way two addresses differ, as a country module's comparer reports it: the field, and its value in each address after both were put in the same form.
+
+```js
+import { compareUKAddresses, parseUKAddress } from "@johnmorrisdotca/address-plus/gb";
+import type { CountryDifference } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseUKAddress("10 High Street, Bath BA1 1AA");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseUKAddress("12 High St, Bath BA1 1AA");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareUKAddresses(parsedAddress1, parsedAddress2).differences);
+// [{"field":"number","first":"10","second":"12"}]
+```
+
+### CountryModule
+
+type
+
+```ts
+interface CountryModule {
+  code: string; // The country's ISO 3166-1 code: AU, GB
+  codes: readonly string[]; // Every country code the module reads; GB also reads Jersey (JE), Guernsey (GY) and the Isle of Man (IM)
+  name: string; // The country's name in English
+  detect(address: string): boolean; // Whether the address is surely this country's, with no hint
+  parse(address: string, options?: ParseOptions): ParsedAddress | null;
+  validate(address: ParsedAddress, options?: ValidationOptions): CountryValidation;
+  format(address: ParsedAddress): FormattedAddress;
+  compare(first: ParsedAddress, second: ParsedAddress): CountryComparison;
+}
+```
+
+A country's address module: its codes, how to tell its addresses apart, and its parser, validator, formatter and comparer. Import one from its entry point (`australia` from `@johnmorrisdotca/address-plus/au`, `unitedKingdom` from `@johnmorrisdotca/address-plus/gb`) and hand it to `parseLocation` and `validateAddress` in `countries`.
+
+```js
+import { australia } from "@johnmorrisdotca/address-plus/au";
+import type { CountryModule } from "@johnmorrisdotca/address-plus/au";
+
+console.log(australia.codes);
+// ["AU"]
+```
+
+### CountryValidation
+
+type
+
+```ts
+interface CountryValidation {
+  errors: ValidationError[];
+  warnings: ValidationError[];
+}
+```
+
+What a country module's validator returns: the errors and the warnings it found.
+
+```js
+import { parseAustralianAddress, validateAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryValidation } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("1 Main St, Sydney VIC 2000");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateAustralianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### findIndianState
+
+function
+
+```ts
+findIndianState(query: string): PostcodeRegion | undefined
+```
+
+Finds a state or union territory of India by its code (`KA`, `IN-KA`) or its name in English, ignoring accents, `&` for `and`, and letter case.
+
+- `query`: The state's code or name.
+- Returns: The state, or `undefined` when none has that code or name.
+
+```js
+import { findIndianState } from "@johnmorrisdotca/address-plus/in";
+
+console.log([findIndianState("ka")?.name, findIndianState("Jammu & Kashmir")?.code, findIndianState("xx")]);
+// ["Karnataka","JK",null]
+```
+
+### formatIndiaPost
+
+function
+
+```ts
+formatIndiaPost(address: ParsedAddress, options?: IndiaPostFormattingOptions): FormattedAddress
+```
+
+Writes an address in India as India Post asks: who it is care of, the flat and the building, the house number and the street, a landmark, the area, then the city and the PIN code, then the state, each on its own line.
+
+- `address`: The address as `parseIndianAddress` returns it.
+- `options`: Whether to add the country (see `IndiaPostFormattingOptions`).
+- Returns: The lines, the same on one line, the delivery line and the last line.
+
+```js
+import { formatIndiaPost, parseIndianAddress } from "@johnmorrisdotca/address-plus/in";
+
+const parsedAddress1 = parseIndianAddress("Flat 4B, Sunshine Apartments, 12 MG Road, Indiranagar, Bengaluru, Karnataka 560038");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatIndiaPost(parsedAddress1).lines);
+// ["Sunshine Apartments","Flat 4B","12 MG Road","Indiranagar","Bengaluru 560038","Karnataka"]
+```
+
+### FormattedAddress
+
+type
+
+```ts
+interface FormattedAddress {
+  lines: string[]; // Individual address lines
+  singleLine: string; // Single-line representation
+  deliveryLine?: string; // Street address line
+  lastLine?: string; // City/state/postal line
+  country?: string; // Country designation
+  format:
+    | "standard"
+    | "usps"
+    | "canada-post"
+    | "international"
+    | "australia-post"
+    | "royal-mail"
+    | "la-poste"
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
+}
+```
+
+A formatted address: its lines, and the same on one line.
+
+```js
+import { formatUSPS, parseLocation } from "@johnmorrisdotca/address-plus";
+import type { FormattedAddress } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseLocation("123 Main St, Anytown, NY 12345");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatUSPS(parsedAddress1));
+// {"lines":["123 MAIN ST","ANYTOWN NY 12345"],"singleLine":"123 Main St, Anytown NY 12345","deliveryLine":"123 Main St","lastLine":"Anytown NY 12345","country":"US","format":"usps"}
+```
+
+### getStateFromIndianPostcode
+
+function
+
+```ts
+getStateFromIndianPostcode(postcode: string): string | undefined
+```
+
+The state or union territory a PIN code is in, by its code without `IN-` (`KA` for Karnataka): the one most of GeoNames' places for the PIN code are in.
+
+- `postcode`: The PIN code.
+- Returns: The state's code, or `undefined` when the list does not have the PIN code.
+
+```js
+import { getStateFromIndianPostcode } from "@johnmorrisdotca/address-plus/in";
+
+console.log(["560038", "110001", "400001", "600001", "999999"].map(getStateFromIndianPostcode));
+// ["KA","DL","MH","TN",null]
+```
+
+### IN_STATES
+
+const
+
+```ts
+IN_STATES: readonly PostcodeRegion[]
+```
+
+The states and union territories of India. Each has its code, its ISO 3166-2 code and its name in English and in Japanese, copied from kuni when the tables are made.
+
+```js
+import { IN_STATES } from "@johnmorrisdotca/address-plus/in";
+
+console.log(IN_STATES.map((region) => region.code).slice(0, 3));
+// ["AN","AP","AR"]
+```
+
+### india
+
+const
+
+```ts
+india: CountryModule
+```
+
+India's module, for `parseLocation` and `validateAddress`: pass it in `countries`, and an address that ends with India, or with the word `PIN` and a PIN code, or with a state's name and a PIN code the list has, is read as Indian; `country: "IN"` reads any address as one.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import { india } from "@johnmorrisdotca/address-plus/in";
+
+console.log(parseLocation("12 MG Road, Bengaluru, Karnataka 560038", { countries: [india] })?.state);
+// "KA"
+```
+
+### IndiaPostFormattingOptions
+
+type
+
+```ts
+interface IndiaPostFormattingOptions {
+  includeCountry?: boolean; // INDIA as the last line, for mail from abroad
+}
+```
+
+Options for `formatIndiaPost`.
+
+```js
+import { formatIndiaPost, parseIndianAddress } from "@johnmorrisdotca/address-plus/in";
+import type { IndiaPostFormattingOptions } from "@johnmorrisdotca/address-plus/in";
+
+const options: IndiaPostFormattingOptions = { includeCountry: true };
+const parsedAddress1 = parseIndianAddress("12 MG Road, Bengaluru 560001");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatIndiaPost(parsedAddress1, options).lines);
+// ["12 MG Road","Bengaluru 560001","Karnataka","INDIA"]
+```
+
+### isKnownIndianPostcode
+
+function
+
+```ts
+isKnownIndianPostcode(postcode: string): boolean
+```
+
+Whether GeoNames' list for India has a PIN code (19,238 of them). The list is GeoNames' (CC BY 4.0), not India Post's, so a PIN code made since it was copied is not in it: an unknown one is a warning for a validator to give, not proof that it does not exist.
+
+- `postcode`: The PIN code.
+- Returns: `true` when it has the shape and the list has it.
+
+```js
+import { isKnownIndianPostcode } from "@johnmorrisdotca/address-plus/in";
+
+console.log(["560038", "110001", "400001", "999999"].map(isKnownIndianPostcode));
+// [true,true,true,false]
+```
+
+### isValidIndianPostcode
+
+function
+
+```ts
+isValidIndianPostcode(postcode: string): boolean
+```
+
+Whether a PIN code follows India Post's shape: six digits, the first not nought, with or without a space after the third. Whether it is in use is a different question; `isKnownIndianPostcode` asks it, and the validator checks both.
+
+- `postcode`: The PIN code.
+- Returns: `true` when it has the shape.
+
+```js
+import { isValidIndianPostcode } from "@johnmorrisdotca/address-plus/in";
+
+console.log(["560038", "560 038", "060038", "56003", "5600381"].map(isValidIndianPostcode));
+// [true,true,false,false,false]
+```
+
+### looksIndian
+
+function
+
+```ts
+looksIndian(text: string): boolean
+```
+
+Whether an address is surely Indian, with no hint: it ends with India (`IN` alone is Indiana's, so it is not read), or it ends with a PIN code after the word `PIN` or `Pin code`, or after the name of a state or union territory of India with a PIN code that GeoNames' list has. Six digits are also how China, Russia and others write a postcode, so they alone claim nothing.
+
+- `text`: The address as one string.
+- Returns: `true` when the address is Indian beyond doubt, `false` otherwise.
+
+```js
+import { looksIndian } from "@johnmorrisdotca/address-plus/in";
+
+console.log([looksIndian("12 MG Road, Bengaluru, Karnataka 560038"), looksIndian("12 MG Road, Bengaluru 560038")]);
+// [true,false]
+```
+
+### ParsedAddress
+
+type
+
+```ts
+interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
+  city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
+  compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
+  generalDelivery?: boolean; // General delivery indicator
+  highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
+  locality?: string; // Sub-city locality (borough, district, neighborhood), or a Puerto Rico urbanization
+  military?: string; // Military delivery line ("PSC 802 Box 74", "Unit 2050 Box 4190"); state is AA, AE or AP
+  number?: string; // Street number
+  place?: string; // Place name (landmark, POI, building, monument, etc.)
+  plus4?: string; // Extended ZIP+4 code
+  postalValid?: boolean; // Postal code validation status
+  postalType?: "zip" | "postal"; // Postal code type (zip or postal)
+  prefix?: string; // Directional prefix (N, S, E, W, etc.)
+  rpo?: string; // Retail Postal Outlet (Canada Post) identifier
+  rr?: string; // Rural Route number (RR/R.R.)
+  ruralRoute?: string; // Rural route or similar
+  secUnitNum?: string; // Secondary unit number
+  secUnitType?: string; // Secondary unit type (apt, suite, etc.)
+  secondary?: string; // Legacy properties for backward compatibility
+  site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
+  …
+```
+
+What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParsedAddress } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(parseLocation("123 Main St Apt 4, Anytown, NY 12345"));
+// {"number":"123","secUnitType":"Apartment","secUnitNum":"4","unit":"Apt 4","street":"Main","type":"St","city":"Anytown","state":"NY","zip":"12345","zipValid":true,"country":"US"}
+```
+
+### parseIndianAddress
+
+function
+
+```ts
+parseIndianAddress(text: string, options?: ParseOptions): ParsedAddress | null
+```
+
+Parses an address in India into the parts India Post lays out: who it is care of (`careOf`, from `C/o`, `S/o`, `D/o`, `W/o`), a building's name (`building`), the flat or shop (`secUnitType` and `secUnitNum`: `Flat 4B`), the floor, the house number (`number`: `12`, `12/3`, `12-A`) and the street as written (`street`: `MG Road`), a landmark (`place`: `Near City Mall`), the area in `locality`, the city in `city`, the PIN code in `zip` (`560038`, with no space) and the state's code in `state` (`KA`), as written or from the PIN code. The state and the city stand before the PIN code.
+
+- `text`: The address as one string; commas and line breaks both separate its parts.
+- `options`: `useSnakeCase` gives snake_case keys; the other options are not used.
+- Returns: The parts found, with `country` `IN`, or `null` when the text is empty or holds nothing that makes it an address.
+
+```js
+import { parseIndianAddress } from "@johnmorrisdotca/address-plus/in";
+
+console.log(parseIndianAddress("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038"));
+// {"number":"12","street":"MG Road","locality":"Indiranagar","city":"Bengaluru","state":"KA","zip":"560038","zipValid":true,"country":"IN"}
+```
+
+### parseIndianPostcode
+
+function
+
+```ts
+parseIndianPostcode(postcode: string): PostcodeLookup
+```
+
+Takes a PIN code apart: the state it is in, and whether GeoNames' list has it.
+
+- `postcode`: The PIN code.
+- Returns: The PIN code, its state (when the list has it) and whether the list has it.
+
+```js
+import { parseIndianPostcode } from "@johnmorrisdotca/address-plus/in";
+
+console.log(parseIndianPostcode("560 038"));
+// {"postcode":"560038","region":"KA","known":true}
+```
+
+### ParseOptions
+
+type
+
+```ts
+interface ParseOptions {
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
+    | "GP"
+    | "MQ"
+    | "GF"
+    | "RE"
+    | "YT"
+    | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
+  normalize?: boolean; // Whether to normalize street types and directions
+  validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
+  language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
+  extractFacilities?: boolean; // Whether to extract facility names
+  parseParenthetical?: boolean; // Whether to parse parenthetical information
+  strict?: boolean; // Whether to only extract valid ZIP/postal codes (strict mode) - true: Only extract codes that pass format validation, false (default): Extract all codes but indicate validity with zipValid field
+  useSnakeCase?: boolean; // Whether to return field names in snake_case format for backward compatibility - true: Return snake_case field names (sec_unit_type, sec_unit_num, etc.), false (default): Return camelCase field names (secUnitType, secUnitNum, etc.)
+}
+```
+
+Options for every parser: the country, strict postal codes, snake_case keys and the rest. Every one is optional.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParseOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(Reflect.get(parseLocation("東京都千代田区丸の内1-2-3", { country: "JP", useSnakeCase: true }) ?? {}, "prefecture_code"));
+// "13"
+```
+
+### PostcodeLookup
+
+type
+
+```ts
+interface PostcodeLookup {
+  postcode: string; // 28014
+  region?: string; // M; absent when the country has no regions in its table, or the postcode is not in the list
+  known: boolean; // Whether the country's list has it
+}
+```
+
+A postcode taken apart: its canonical form, the region it is in (when the country's table has regions), and whether the country's list has it.
+
+```js
+import { parseSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeLookup } from "@johnmorrisdotca/address-plus/es";
+
+const found: PostcodeLookup = parseSpanishPostcode("28014");
+console.log(found);
+// {"postcode":"28014","region":"M","known":true}
+```
+
+### PostcodeRegion
+
+type
+
+```ts
+interface PostcodeRegion {
+  code: string; // M
+  iso: string; // ES-M
+  name: string; // Madrid
+  nameJa: string; // マドリード県
+}
+```
+
+A region a postcode can be in, as a country's table holds it: its code, its ISO 3166-2 code, and its name in English and in Japanese (from kuni, which takes them from Unicode CLDR and Wikidata).
+
+```js
+import { ES_PROVINCES } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeRegion } from "@johnmorrisdotca/address-plus/es";
+
+const madrid: PostcodeRegion | undefined = ES_PROVINCES.find((province) => province.code === "M");
+console.log(madrid);
+// {"code":"M","iso":"ES-M","name":"Madrid Province","nameJa":"マドリード県"}
+```
+
+### validateIndianAddress
+
+function
+
+```ts
+validateIndianAddress(address: ParsedAddress, options?: ValidationOptions): CountryValidation
+```
+
+Checks an address in India: the PIN code is six digits and GeoNames' list has it, the state written agrees with the PIN code's, and the city and the street's number are given. The list is GeoNames' and not India Post's, so a PIN code made since it was copied is flagged as unrecognised.
+
+- `address`: The address as `parseIndianAddress` (or `parseLocation` with the module) returns it.
+- `options`: `strictPostalValidation: true` makes the postcode findings errors; the rest are not used.
+- Returns: The errors and warnings, each with its field, code and message.
+
+```js
+import { parseIndianAddress, validateIndianAddress } from "@johnmorrisdotca/address-plus/in";
+
+const parsedAddress1 = parseIndianAddress("12 MG Road, Bengaluru, Kerala 560038");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateIndianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### ValidationError
+
+type
+
+```ts
+interface ValidationError {
+  field: string; // Field name where error occurred
+  code: string; // Error code identifier
+  message: string; // Human-readable error message
+  severity: "error" | "warning" | "info"; // Severity level of the validation issue
+}
+```
+
+One finding of a validator: the field it is about, its code, a message, and how serious it is.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationError } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St, Seattle, NY 98101").warnings[0]);
+// {"field":"zip","code":"POSTAL_REGION_MISMATCH","message":"ZIP code 98101 belongs to WA, not NY","severity":"warning"}
+```
+
+### ValidationOptions
+
+type
+
+```ts
+interface ValidationOptions {
+  requireStreetNumber?: boolean; // Whether street number is required
+  requireStreetName?: boolean; // Whether street name is required
+  requireCity?: boolean; // Whether city is required
+  requireState?: boolean; // Whether state/province is required
+  requirePostalCode?: boolean; // Whether postal code is required
+  allowPOBox?: boolean; // Whether PO Box addresses are allowed
+  allowRuralRoute?: boolean; // Whether rural route addresses are allowed
+  allowGeneralDelivery?: boolean; // Whether general delivery addresses are allowed
+  strictPostalValidation?: boolean; // Whether to use strict postal code validation
+  country?: ParseOptions["country"]; // Country context for validation rules; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly import("./country-module").CountryModule[]; // Country modules to read beside the US, Canada and Japan
+}
+```
+
+Options for the validators: which parts an address must have, which kinds are allowed, and whether a postal code that does not match its region is an error.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St", { requirePostalCode: true }).errors.map((error) => error.code));
+// ["MISSING_POSTAL_CODE"]
+```
+
+
+## @johnmorrisdotca/address-plus/kr
+
+### compareKoreanAddresses
+
+function
+
+```ts
+compareKoreanAddresses(first: ParsedAddress, second: ParsedAddress): CountryComparison
+```
+
+Compares two addresses in South Korea field by field: the province, the district, the road and its number, the dong, the floor, the unit and the postcode. Spaces and hyphens in a road's name and letter case in Latin letters are not differences.
+
+- `first`: The first address, as `parseKoreanAddress` returns it.
+- `second`: The second address.
+- Returns: Whether they are the same delivery point, and each field that differs.
+
+```js
+import { compareKoreanAddresses, parseKoreanAddress } from "@johnmorrisdotca/address-plus/kr";
+
+const parsedAddress1 = parseKoreanAddress("110 Sejong-daero, Jung-gu, Seoul 04524");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2 = parseKoreanAddress("110 SEJONGDAERO, JUNG-GU, SEOUL 04524");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareKoreanAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryComparison
+
+type
+
+```ts
+interface CountryComparison {
+  isSame: boolean;
+  differences: CountryDifference[];
+}
+```
+
+What a country module's comparer returns: whether the two addresses are the same delivery point, and every field that differs once both are in the same form (letter case, punctuation, a street type written out or abbreviated).
+
+```js
+import { compareAustralianAddresses, parseAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryComparison } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("3/12 Smith Street, Parramatta NSW 2150");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseAustralianAddress("Unit 3, 12 Smith St, PARRAMATTA NSW 2150");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareAustralianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryDifference
+
+type
+
+```ts
+interface CountryDifference {
+  field: string;
+  first?: string;
+  second?: string;
+}
+```
+
+One way two addresses differ, as a country module's comparer reports it: the field, and its value in each address after both were put in the same form.
+
+```js
+import { compareUKAddresses, parseUKAddress } from "@johnmorrisdotca/address-plus/gb";
+import type { CountryDifference } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseUKAddress("10 High Street, Bath BA1 1AA");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseUKAddress("12 High St, Bath BA1 1AA");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareUKAddresses(parsedAddress1, parsedAddress2).differences);
+// [{"field":"number","first":"10","second":"12"}]
+```
+
+### CountryModule
+
+type
+
+```ts
+interface CountryModule {
+  code: string; // The country's ISO 3166-1 code: AU, GB
+  codes: readonly string[]; // Every country code the module reads; GB also reads Jersey (JE), Guernsey (GY) and the Isle of Man (IM)
+  name: string; // The country's name in English
+  detect(address: string): boolean; // Whether the address is surely this country's, with no hint
+  parse(address: string, options?: ParseOptions): ParsedAddress | null;
+  validate(address: ParsedAddress, options?: ValidationOptions): CountryValidation;
+  format(address: ParsedAddress): FormattedAddress;
+  compare(first: ParsedAddress, second: ParsedAddress): CountryComparison;
+}
+```
+
+A country's address module: its codes, how to tell its addresses apart, and its parser, validator, formatter and comparer. Import one from its entry point (`australia` from `@johnmorrisdotca/address-plus/au`, `unitedKingdom` from `@johnmorrisdotca/address-plus/gb`) and hand it to `parseLocation` and `validateAddress` in `countries`.
+
+```js
+import { australia } from "@johnmorrisdotca/address-plus/au";
+import type { CountryModule } from "@johnmorrisdotca/address-plus/au";
+
+console.log(australia.codes);
+// ["AU"]
+```
+
+### CountryValidation
+
+type
+
+```ts
+interface CountryValidation {
+  errors: ValidationError[];
+  warnings: ValidationError[];
+}
+```
+
+What a country module's validator returns: the errors and the warnings it found.
+
+```js
+import { parseAustralianAddress, validateAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryValidation } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("1 Main St, Sydney VIC 2000");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateAustralianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### findKoreanProvince
+
+function
+
+```ts
+findKoreanProvince(query: string): PostcodeRegion | undefined
+```
+
+Finds a province or metropolitan city of South Korea by its code (`11`, `KR-11`), its name in English (`Seoul`, `Gyeonggi-do`) or its name in Korean (`서울특별시`, `서울`), ignoring letter case, spaces and hyphens.
+
+- `query`: The province's code or name.
+- Returns: The province, or `undefined` when none has that code or name.
+
+```js
+import { findKoreanProvince } from "@johnmorrisdotca/address-plus/kr";
+
+console.log([findKoreanProvince("서울")?.code, findKoreanProvince("gyeonggi-do")?.name, findKoreanProvince("KR-26")?.name, findKoreanProvince("x")]);
+// ["11","Gyeonggi","Busan",null]
+```
+
+### formatKoreaPost
+
+function
+
+```ts
+formatKoreaPost(address: ParsedAddress, options?: KoreaPostFormattingOptions): FormattedAddress
+```
+
+Writes an address in South Korea as Korea Post asks. An address in Hangul is written from the province down on one line, with the floor and the unit after the road and the dong in brackets, and the postcode on a line of its own; one in Latin letters is written from the unit up, each of the unit, the road, the district and the province and postcode on its own line.
+
+- `address`: The address as `parseKoreanAddress` returns it.
+- `options`: Whether to add the country (see `KoreaPostFormattingOptions`).
+- Returns: The lines, the same on one line, the delivery line and the last line.
+
+```js
+import { formatKoreaPost, parseKoreanAddress } from "@johnmorrisdotca/address-plus/kr";
+
+const parsedAddress1 = parseKoreanAddress("서울 중구 세종대로 110 3층 (태평로1가) 04524");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatKoreaPost(parsedAddress1).lines);
+// ["서울특별시 중구 세종대로 110, 3층 (태평로1가)","04524"]
+```
+
+### FormattedAddress
+
+type
+
+```ts
+interface FormattedAddress {
+  lines: string[]; // Individual address lines
+  singleLine: string; // Single-line representation
+  deliveryLine?: string; // Street address line
+  lastLine?: string; // City/state/postal line
+  country?: string; // Country designation
+  format:
+    | "standard"
+    | "usps"
+    | "canada-post"
+    | "international"
+    | "australia-post"
+    | "royal-mail"
+    | "la-poste"
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
+}
+```
+
+A formatted address: its lines, and the same on one line.
+
+```js
+import { formatUSPS, parseLocation } from "@johnmorrisdotca/address-plus";
+import type { FormattedAddress } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseLocation("123 Main St, Anytown, NY 12345");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatUSPS(parsedAddress1));
+// {"lines":["123 MAIN ST","ANYTOWN NY 12345"],"singleLine":"123 Main St, Anytown NY 12345","deliveryLine":"123 Main St","lastLine":"Anytown NY 12345","country":"US","format":"usps"}
+```
+
+### getProvinceFromKoreanPostcode
+
+function
+
+```ts
+getProvinceFromKoreanPostcode(postcode: string): string | undefined
+```
+
+The province or metropolitan city a postcode is in, by its ISO 3166-2 code without `KR-` (`11` for Seoul).
+
+- `postcode`: The postcode.
+- Returns: The province's code, or `undefined` when the list does not have the postcode.
+
+```js
+import { getProvinceFromKoreanPostcode } from "@johnmorrisdotca/address-plus/kr";
+
+console.log(["04524", "48058", "63000", "16490", "00000"].map(getProvinceFromKoreanPostcode));
+// ["11","26","49","41",null]
+```
+
+### isKnownKoreanPostcode
+
+function
+
+```ts
+isKnownKoreanPostcode(postcode: string): boolean
+```
+
+Whether GeoNames' list for South Korea has a postcode (34,249 of them). The list is GeoNames' (CC BY 4.0), not Korea Post's, so a postcode made since it was copied is not in it: an unknown one is a warning for a validator to give, not proof that it does not exist.
+
+- `postcode`: The postcode.
+- Returns: `true` when it has the shape and the list has it.
+
+```js
+import { isKnownKoreanPostcode } from "@johnmorrisdotca/address-plus/kr";
+
+console.log(["04524", "63000", "00000", "99999"].map(isKnownKoreanPostcode));
+// [true,true,false,false]
+```
+
+### isValidKoreanPostcode
+
+function
+
+```ts
+isValidKoreanPostcode(postcode: string): boolean
+```
+
+Whether a postcode follows Korea Post's shape: five digits. Whether it is in use is a different question; `isKnownKoreanPostcode` asks it, and the validator checks both.
+
+- `postcode`: The postcode.
+- Returns: `true` when it is five digits.
+
+```js
+import { isValidKoreanPostcode } from "@johnmorrisdotca/address-plus/kr";
+
+console.log(["04524", "63000", "0452", "0452a"].map(isValidKoreanPostcode));
+// [true,true,false,false]
+```
+
+### KoreaPostFormattingOptions
+
+type
+
+```ts
+interface KoreaPostFormattingOptions {
+  includeCountry?: boolean; // SOUTH KOREA, or 대한민국 for an address in Hangul, as the last line
+}
+```
+
+Options for `formatKoreaPost`.
+
+```js
+import { formatKoreaPost, parseKoreanAddress } from "@johnmorrisdotca/address-plus/kr";
+import type { KoreaPostFormattingOptions } from "@johnmorrisdotca/address-plus/kr";
+
+const options: KoreaPostFormattingOptions = { includeCountry: true };
+const parsedAddress1 = parseKoreanAddress("110 Sejong-daero, Jung-gu, Seoul 04524");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatKoreaPost(parsedAddress1, options).lines);
+// ["110 Sejong-daero","Jung-gu","Seoul 04524","SOUTH KOREA"]
+```
+
+### KR_PROVINCES
+
+const
+
+```ts
+KR_PROVINCES: readonly PostcodeRegion[]
+```
+
+The metropolitan cities and provinces of South Korea. Each has its code, its ISO 3166-2 code and its name in English and in Japanese, copied from kuni when the tables are made.
+
+```js
+import { KR_PROVINCES } from "@johnmorrisdotca/address-plus/kr";
+
+console.log(KR_PROVINCES.map((region) => region.code).slice(0, 3));
+// ["11","26","27"]
+```
+
+### looksKorean
+
+function
+
+```ts
+looksKorean(text: string): boolean
+```
+
+Whether an address is surely Korean, with no hint: it ends with South Korea, Korea or 대한민국, or it is written in Hangul with the name of a metropolitan city or province, or a road and its number, or it is written in Latin letters with a road (`-ro`, `-daero`, `-gil`), a province's name and a postcode the list has before the end.
+
+- `text`: The address as one string.
+- Returns: `true` when the address is Korean beyond doubt, `false` otherwise.
+
+```js
+import { looksKorean } from "@johnmorrisdotca/address-plus/kr";
+
+console.log([looksKorean("서울특별시 중구 세종대로 110"), looksKorean("110 Sejong-daero, Jung-gu, Seoul 04524"), looksKorean("123 Main St, Seattle, WA 98101")]);
+// [true,true,false]
+```
+
+### ParsedAddress
+
+type
+
+```ts
+interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
+  city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
+  compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
+  generalDelivery?: boolean; // General delivery indicator
+  highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
+  locality?: string; // Sub-city locality (borough, district, neighborhood), or a Puerto Rico urbanization
+  military?: string; // Military delivery line ("PSC 802 Box 74", "Unit 2050 Box 4190"); state is AA, AE or AP
+  number?: string; // Street number
+  place?: string; // Place name (landmark, POI, building, monument, etc.)
+  plus4?: string; // Extended ZIP+4 code
+  postalValid?: boolean; // Postal code validation status
+  postalType?: "zip" | "postal"; // Postal code type (zip or postal)
+  prefix?: string; // Directional prefix (N, S, E, W, etc.)
+  rpo?: string; // Retail Postal Outlet (Canada Post) identifier
+  rr?: string; // Rural Route number (RR/R.R.)
+  ruralRoute?: string; // Rural route or similar
+  secUnitNum?: string; // Secondary unit number
+  secUnitType?: string; // Secondary unit type (apt, suite, etc.)
+  secondary?: string; // Legacy properties for backward compatibility
+  site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
+  …
+```
+
+What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParsedAddress } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(parseLocation("123 Main St Apt 4, Anytown, NY 12345"));
+// {"number":"123","secUnitType":"Apartment","secUnitNum":"4","unit":"Apt 4","street":"Main","type":"St","city":"Anytown","state":"NY","zip":"12345","zipValid":true,"country":"US"}
+```
+
+### parseKoreanAddress
+
+function
+
+```ts
+parseKoreanAddress(text: string, options?: ParseOptions): ParsedAddress | null
+```
+
+Parses an address in South Korea, written in Hangul from the province down (`서울특별시 중구 세종대로 110 (태평로1가)`) or in Latin letters from the number up (`110 Sejong-daero, Jung-gu, Seoul 04524`). The fields mean the same in both: the province or metropolitan city's code in `state` (`11` for Seoul), the district in `city` (`중구`, or `수원시 영통구` for a district of a city), the road as written in `street` (`세종대로`, `Sejong-daero`), the building number on the road in `number` (`110`), the dong, ri or eup in `locality`, a building's name or its block in `building`, the floor (`floorType` `층` or `Floor`, and `floor`), the unit (`secUnitType` `호` or `Unit`, and `secUnitNum`) and the five-digit postcode in `zip`, which may stand at either end or in brackets.
+
+- `text`: The address as one string.
+- `options`: `useSnakeCase` gives snake_case keys; the other options are not used.
+- Returns: The parts found, with `country` `KR`, or `null` when the text is empty or holds nothing that makes it an address.
+
+```js
+import { parseKoreanAddress } from "@johnmorrisdotca/address-plus/kr";
+
+console.log(parseKoreanAddress("(04524) 서울특별시 중구 세종대로 110, 3층 (태평로1가)"));
+// {"state":"11","city":"중구","street":"세종대로","number":"110","locality":"태평로1가","floorType":"층","floor":"3","zip":"04524","zipValid":true,"country":"KR"}
+```
+
+### parseKoreanPostcode
+
+function
+
+```ts
+parseKoreanPostcode(postcode: string): PostcodeLookup
+```
+
+Takes a postcode apart: the province it is in, and whether GeoNames' list has it.
+
+- `postcode`: The postcode.
+- Returns: The postcode, its province (when the list has it) and whether the list has it.
+
+```js
+import { parseKoreanPostcode } from "@johnmorrisdotca/address-plus/kr";
+
+console.log(parseKoreanPostcode("04524"));
+// {"postcode":"04524","region":"11","known":true}
+```
+
+### ParseOptions
+
+type
+
+```ts
+interface ParseOptions {
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
+    | "GP"
+    | "MQ"
+    | "GF"
+    | "RE"
+    | "YT"
+    | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
+  normalize?: boolean; // Whether to normalize street types and directions
+  validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
+  language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
+  extractFacilities?: boolean; // Whether to extract facility names
+  parseParenthetical?: boolean; // Whether to parse parenthetical information
+  strict?: boolean; // Whether to only extract valid ZIP/postal codes (strict mode) - true: Only extract codes that pass format validation, false (default): Extract all codes but indicate validity with zipValid field
+  useSnakeCase?: boolean; // Whether to return field names in snake_case format for backward compatibility - true: Return snake_case field names (sec_unit_type, sec_unit_num, etc.), false (default): Return camelCase field names (secUnitType, secUnitNum, etc.)
+}
+```
+
+Options for every parser: the country, strict postal codes, snake_case keys and the rest. Every one is optional.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParseOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(Reflect.get(parseLocation("東京都千代田区丸の内1-2-3", { country: "JP", useSnakeCase: true }) ?? {}, "prefecture_code"));
+// "13"
+```
+
+### PostcodeLookup
+
+type
+
+```ts
+interface PostcodeLookup {
+  postcode: string; // 28014
+  region?: string; // M; absent when the country has no regions in its table, or the postcode is not in the list
+  known: boolean; // Whether the country's list has it
+}
+```
+
+A postcode taken apart: its canonical form, the region it is in (when the country's table has regions), and whether the country's list has it.
+
+```js
+import { parseSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeLookup } from "@johnmorrisdotca/address-plus/es";
+
+const found: PostcodeLookup = parseSpanishPostcode("28014");
+console.log(found);
+// {"postcode":"28014","region":"M","known":true}
+```
+
+### PostcodeRegion
+
+type
+
+```ts
+interface PostcodeRegion {
+  code: string; // M
+  iso: string; // ES-M
+  name: string; // Madrid
+  nameJa: string; // マドリード県
+}
+```
+
+A region a postcode can be in, as a country's table holds it: its code, its ISO 3166-2 code, and its name in English and in Japanese (from kuni, which takes them from Unicode CLDR and Wikidata).
+
+```js
+import { ES_PROVINCES } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeRegion } from "@johnmorrisdotca/address-plus/es";
+
+const madrid: PostcodeRegion | undefined = ES_PROVINCES.find((province) => province.code === "M");
+console.log(madrid);
+// {"code":"M","iso":"ES-M","name":"Madrid Province","nameJa":"マドリード県"}
+```
+
+### southKorea
+
+const
+
+```ts
+southKorea: CountryModule
+```
+
+South Korea's module, for `parseLocation` and `validateAddress`: pass it in `countries`, and an address that ends with South Korea, Korea or 대한민국, or is written in Hangul with a province's name or a road and its number, is read as Korean; `country: "KR"` reads any address as one.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import { southKorea } from "@johnmorrisdotca/address-plus/kr";
+
+console.log(parseLocation("서울특별시 중구 세종대로 110", { countries: [southKorea] })?.number);
+// "110"
+```
+
+### validateKoreanAddress
+
+function
+
+```ts
+validateKoreanAddress(address: ParsedAddress, options?: ValidationOptions): CountryValidation
+```
+
+Checks an address in South Korea: the postcode is five digits and GeoNames' list has it, the province written agrees with the postcode's, and the road's building number and the district are given. The list is GeoNames' and not Korea Post's, so a postcode made since it was copied is flagged as unrecognised.
+
+- `address`: The address as `parseKoreanAddress` (or `parseLocation` with the module) returns it.
+- `options`: `strictPostalValidation: true` makes the postcode findings errors; the rest are not used.
+- Returns: The errors and warnings, each with its field, code and message.
+
+```js
+import { parseKoreanAddress, validateKoreanAddress } from "@johnmorrisdotca/address-plus/kr";
+
+const parsedAddress1 = parseKoreanAddress("부산광역시 중구 중앙대로 100 04524");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateKoreanAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### ValidationError
+
+type
+
+```ts
+interface ValidationError {
+  field: string; // Field name where error occurred
+  code: string; // Error code identifier
+  message: string; // Human-readable error message
+  severity: "error" | "warning" | "info"; // Severity level of the validation issue
+}
+```
+
+One finding of a validator: the field it is about, its code, a message, and how serious it is.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationError } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St, Seattle, NY 98101").warnings[0]);
+// {"field":"zip","code":"POSTAL_REGION_MISMATCH","message":"ZIP code 98101 belongs to WA, not NY","severity":"warning"}
+```
+
+### ValidationOptions
+
+type
+
+```ts
+interface ValidationOptions {
+  requireStreetNumber?: boolean; // Whether street number is required
+  requireStreetName?: boolean; // Whether street name is required
+  requireCity?: boolean; // Whether city is required
+  requireState?: boolean; // Whether state/province is required
+  requirePostalCode?: boolean; // Whether postal code is required
+  allowPOBox?: boolean; // Whether PO Box addresses are allowed
+  allowRuralRoute?: boolean; // Whether rural route addresses are allowed
+  allowGeneralDelivery?: boolean; // Whether general delivery addresses are allowed
+  strictPostalValidation?: boolean; // Whether to use strict postal code validation
+  country?: ParseOptions["country"]; // Country context for validation rules; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly import("./country-module").CountryModule[]; // Country modules to read beside the US, Canada and Japan
+}
+```
+
+Options for the validators: which parts an address must have, which kinds are allowed, and whether a postal code that does not match its region is an error.
+
+```js
+import { validateAddress } from "@johnmorrisdotca/address-plus";
+import type { ValidationOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(validateAddress("123 Main St", { requirePostalCode: true }).errors.map((error) => error.code));
+// ["MISSING_POSTAL_CODE"]
+```
+
+
+## @johnmorrisdotca/address-plus/br
+
+### BR_STATES
+
+const
+
+```ts
+BR_STATES: readonly PostcodeRegion[]
+```
+
+The states of Brazil and the Federal District. Each has its code, its ISO 3166-2 code and its name in English and in Japanese, copied from kuni when the tables are made.
+
+```js
+import { BR_STATES } from "@johnmorrisdotca/address-plus/br";
+
+console.log(BR_STATES.map((region) => region.code).slice(0, 3));
+// ["AC","AL","AM"]
+```
+
+### brazil
+
+const
+
+```ts
+brazil: CountryModule
+```
+
+Brazil's module, for `parseLocation` and `validateAddress`: pass it in `countries`, and an address that ends with Brazil, Brasil or `BR`, or with a CEP written with its hyphen in the range of a state after `CEP` or a state's code, is read as Brazilian; `country: "BR"` reads any address as one.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import { brazil } from "@johnmorrisdotca/address-plus/br";
+
+console.log(parseLocation("Rua Augusta, 100, São Paulo - SP, 01305-000", { countries: [brazil] })?.state);
+// "SP"
+```
+
+### BrazilianPostFormattingOptions
+
+type
+
+```ts
+interface BrazilianPostFormattingOptions {
+  includeCountry?: boolean; // BRASIL as the last line, for mail from abroad
+}
+```
+
+Options for `formatBrazilianPost`.
+
+```js
+import { formatBrazilianPost, parseBrazilianAddress } from "@johnmorrisdotca/address-plus/br";
+import type { BrazilianPostFormattingOptions } from "@johnmorrisdotca/address-plus/br";
+
+const options: BrazilianPostFormattingOptions = { includeCountry: true };
+const parsedAddress1 = parseBrazilianAddress("Avenida Paulista, 1578, São Paulo - SP, 01310-200");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatBrazilianPost(parsedAddress1, options).lines);
+// ["Avenida Paulista, 1578","01310-200 São Paulo SP","BRASIL"]
+```
+
+### compareBrazilianAddresses
+
+function
+
+```ts
+compareBrazilianAddresses(first: ParsedAddress, second: ParsedAddress): CountryComparison
+```
+
+Compares two addresses in Brazil field by field: the street, its number, the complement, the bairro's city and the CEP. Letter case, accents, `Rua` and `R.`, `Avenida` and `Av.`, a `de` or `da` after the type, and the CEP's hyphen are not differences.
+
+- `first`: The first address, as `parseBrazilianAddress` returns it.
+- `second`: The second address.
+- Returns: Whether they are the same delivery point, and each field that differs.
+
+```js
+import { compareBrazilianAddresses, parseBrazilianAddress } from "@johnmorrisdotca/address-plus/br";
+
+const parsedAddress1 = parseBrazilianAddress("Avenida Paulista, 1578, São Paulo - SP, 01310-200");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2 = parseBrazilianAddress("AV. PAULISTA 1578, SAO PAULO/SP, 01310200");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareBrazilianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryComparison
+
+type
+
+```ts
+interface CountryComparison {
+  isSame: boolean;
+  differences: CountryDifference[];
+}
+```
+
+What a country module's comparer returns: whether the two addresses are the same delivery point, and every field that differs once both are in the same form (letter case, punctuation, a street type written out or abbreviated).
+
+```js
+import { compareAustralianAddresses, parseAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryComparison } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("3/12 Smith Street, Parramatta NSW 2150");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseAustralianAddress("Unit 3, 12 Smith St, PARRAMATTA NSW 2150");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareAustralianAddresses(parsedAddress1, parsedAddress2).isSame);
+// true
+```
+
+### CountryDifference
+
+type
+
+```ts
+interface CountryDifference {
+  field: string;
+  first?: string;
+  second?: string;
+}
+```
+
+One way two addresses differ, as a country module's comparer reports it: the field, and its value in each address after both were put in the same form.
+
+```js
+import { compareUKAddresses, parseUKAddress } from "@johnmorrisdotca/address-plus/gb";
+import type { CountryDifference } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseUKAddress("10 High Street, Bath BA1 1AA");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+const parsedAddress2=parseUKAddress("12 High St, Bath BA1 1AA");
+if (!parsedAddress2) throw new Error("The example address did not parse.");
+console.log(compareUKAddresses(parsedAddress1, parsedAddress2).differences);
+// [{"field":"number","first":"10","second":"12"}]
+```
+
+### CountryModule
+
+type
+
+```ts
+interface CountryModule {
+  code: string; // The country's ISO 3166-1 code: AU, GB
+  codes: readonly string[]; // Every country code the module reads; GB also reads Jersey (JE), Guernsey (GY) and the Isle of Man (IM)
+  name: string; // The country's name in English
+  detect(address: string): boolean; // Whether the address is surely this country's, with no hint
+  parse(address: string, options?: ParseOptions): ParsedAddress | null;
+  validate(address: ParsedAddress, options?: ValidationOptions): CountryValidation;
+  format(address: ParsedAddress): FormattedAddress;
+  compare(first: ParsedAddress, second: ParsedAddress): CountryComparison;
+}
+```
+
+A country's address module: its codes, how to tell its addresses apart, and its parser, validator, formatter and comparer. Import one from its entry point (`australia` from `@johnmorrisdotca/address-plus/au`, `unitedKingdom` from `@johnmorrisdotca/address-plus/gb`) and hand it to `parseLocation` and `validateAddress` in `countries`.
+
+```js
+import { australia } from "@johnmorrisdotca/address-plus/au";
+import type { CountryModule } from "@johnmorrisdotca/address-plus/au";
+
+console.log(australia.codes);
+// ["AU"]
+```
+
+### CountryValidation
+
+type
+
+```ts
+interface CountryValidation {
+  errors: ValidationError[];
+  warnings: ValidationError[];
+}
+```
+
+What a country module's validator returns: the errors and the warnings it found.
+
+```js
+import { parseAustralianAddress, validateAustralianAddress } from "@johnmorrisdotca/address-plus/au";
+import type { CountryValidation } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseAustralianAddress("1 Main St, Sydney VIC 2000");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateAustralianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
+```
+
+### findBrazilianState
+
+function
+
+```ts
+findBrazilianState(query: string): PostcodeRegion | undefined
+```
+
+Finds a state of Brazil by its code (`SP`, `BR-SP`) or its name in English or Portuguese, ignoring accents and letter case.
+
+- `query`: The state's code or name.
+- Returns: The state, or `undefined` when none has that code or name.
+
+```js
+import { findBrazilianState } from "@johnmorrisdotca/address-plus/br";
+
+console.log([findBrazilianState("sp")?.name, findBrazilianState("Bahia")?.code, findBrazilianState("Distrito Federal")?.code, findBrazilianState("x")]);
+// ["São Paulo","BA","DF",null]
+```
+
+### formatBrazilianPost
+
+function
+
+```ts
+formatBrazilianPost(address: ParsedAddress, options?: BrazilianPostFormattingOptions): FormattedAddress
+```
+
+Writes an address in Brazil as the Correios ask: who it is care of, the street with its number and the complement (`Avenida Paulista, 1578, Apto 45`), the bairro, then the CEP, the city and the state's code, each on its own line.
+
+- `address`: The address as `parseBrazilianAddress` returns it.
+- `options`: Whether to add the country (see `BrazilianPostFormattingOptions`).
+- Returns: The lines, the same on one line, the delivery line and the last line.
+
+```js
+import { formatBrazilianPost, parseBrazilianAddress } from "@johnmorrisdotca/address-plus/br";
+
+const parsedAddress1 = parseBrazilianAddress("Av. Paulista, 1578 - Apto 45 - Bela Vista, São Paulo - SP, 01310200");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatBrazilianPost(parsedAddress1).lines);
+// ["Av. Paulista, 1578, Apto 45","Bela Vista","01310-200 São Paulo SP"]
+```
+
+### FormattedAddress
+
+type
+
+```ts
+interface FormattedAddress {
+  lines: string[]; // Individual address lines
+  singleLine: string; // Single-line representation
+  deliveryLine?: string; // Street address line
+  lastLine?: string; // City/state/postal line
+  country?: string; // Country designation
+  format:
+    | "standard"
+    | "usps"
+    | "canada-post"
+    | "international"
+    | "australia-post"
+    | "royal-mail"
+    | "la-poste"
+    | "deutsche-post"
+    | "postnl"
+    | "correos"
+    | "poste-italiane"
+    | "nz-post"
+    | "india-post"
+    | "korea-post"
+    | "correios"; // Formatting standard used
+}
+```
+
+A formatted address: its lines, and the same on one line.
+
+```js
+import { formatUSPS, parseLocation } from "@johnmorrisdotca/address-plus";
+import type { FormattedAddress } from "@johnmorrisdotca/address-plus/au";
+
+const parsedAddress1=parseLocation("123 Main St, Anytown, NY 12345");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(formatUSPS(parsedAddress1));
+// {"lines":["123 MAIN ST","ANYTOWN NY 12345"],"singleLine":"123 Main St, Anytown NY 12345","deliveryLine":"123 Main St","lastLine":"Anytown NY 12345","country":"US","format":"usps"}
+```
+
+### getStateFromBrazilianPostcode
+
+function
+
+```ts
+getStateFromBrazilianPostcode(postcode: string): string | undefined
+```
+
+The state a CEP is in, by its code (`SP`): the state whose range holds the CEP's first five digits.
+
+- `postcode`: The CEP.
+- Returns: The state's code, or `undefined` when the CEP has not the shape or no state's range holds it.
+
+```js
+import { getStateFromBrazilianPostcode } from "@johnmorrisdotca/address-plus/br";
+
+console.log(["01310-200", "20040-020", "70040-010", "69900-000", "00999-000"].map(getStateFromBrazilianPostcode));
+// ["SP","RJ","DF","AC",null]
+```
+
+### isKnownBrazilianPostcode
+
+function
+
+```ts
+isKnownBrazilianPostcode(postcode: string): boolean
+```
+
+Whether a CEP is in a range the Correios gave a state: it has the shape and its first five digits fall in a state's range. This says nothing of whether the CEP itself is in use; there is no list of them here.
+
+- `postcode`: The CEP.
+- Returns: `true` when a state's range holds it.
+
+```js
+import { isKnownBrazilianPostcode } from "@johnmorrisdotca/address-plus/br";
+
+console.log(["01310-200", "00999-000", "01310"].map(isKnownBrazilianPostcode));
+// [true,false,false]
+```
+
+### isValidBrazilianPostcode
+
+function
+
+```ts
+isValidBrazilianPostcode(postcode: string): boolean
+```
+
+Whether a CEP follows the Correios' shape: eight digits, with a hyphen after the fifth or none.
+
+- `postcode`: The CEP.
+- Returns: `true` when it has the shape.
+
+```js
+import { isValidBrazilianPostcode } from "@johnmorrisdotca/address-plus/br";
+
+console.log(["01310-200", "01310200", "01310-20", "1310-200"].map(isValidBrazilianPostcode));
+// [true,true,false,false]
+```
+
+### looksBrazilian
+
+function
+
+```ts
+looksBrazilian(text: string): boolean
+```
+
+Whether an address is surely Brazilian, with no hint: it ends with Brazil, Brasil or `BR`, or with a CEP written with its hyphen (`01310-200`, five digits, a hyphen and three) in the range of a state, after the word `CEP` or a Brazilian state's code (`SP`). A bare number of that shape claims nothing: a US ZIP+4 has four digits after the hyphen and Portugal's has three before it, but other places may write five and three.
+
+- `text`: The address as one string.
+- Returns: `true` when the address is Brazilian beyond doubt, `false` otherwise.
+
+```js
+import { looksBrazilian } from "@johnmorrisdotca/address-plus/br";
+
+console.log([looksBrazilian("Rua Augusta, 100, São Paulo - SP, 01305-000"), looksBrazilian("123 Main St, Seattle, WA 98101-1234")]);
+// [true,false]
+```
+
+### parseBrazilianAddress
+
+function
+
+```ts
+parseBrazilianAddress(text: string, options?: ParseOptions): ParsedAddress | null
+```
+
+Parses an address in Brazil into the parts the Correios lay out: who it is care of (`careOf`), the street as written with its type (`street`: `Avenida Paulista`, `R. Augusta`), its number (`number`: `1578`, `S/N`), the complement (`secUnitType` and `secUnitNum`: `Apto 45`, `Sala 12`; `building` for a bloco or a torre; `floorType` `Andar` and `floor`), the bairro in `locality`, the city in `city`, the CEP in `zip` (written `01310-200`) and the state's code in `state` (`SP`), as written or from the CEP. The number follows the street after a comma or not, and the bairro after a hyphen or a comma.
+
+- `text`: The address as one string; commas and line breaks both separate its parts.
+- `options`: `useSnakeCase` gives snake_case keys; the other options are not used.
+- Returns: The parts found, with `country` `BR`, or `null` when the text is empty or holds nothing that makes it an address.
+
+```js
+import { parseBrazilianAddress } from "@johnmorrisdotca/address-plus/br";
+
+console.log(parseBrazilianAddress("Avenida Paulista, 1578 - Bela Vista, São Paulo - SP, 01310-200"));
+// {"number":"1578","street":"Avenida Paulista","locality":"Bela Vista","city":"São Paulo","state":"SP","zip":"01310-200","zipValid":true,"country":"BR"}
+```
+
+### ParsedAddress
+
+type
+
+```ts
+interface ParsedAddress extends JapaneseAddressFields, AustralianAddressFields, FrenchAddressFields, UKAddressFields {
+  city?: string; // City name, or the municipality in Japan; APO, FPO or DPO in a military address
+  compartment?: string; // Compartment on a Canadian rural route (the 10 in "SITE 6 COMP 10 RR 8")
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"; // Detected country; AU, GB (with Jersey, Guernsey and the Isle of Man), FR (with Monaco and the overseas collectivities) and DE only from their modules
+  fraction?: string; // Fractional address number (e.g., 1/2 in "123 1/2 Main St")
+  generalDelivery?: boolean; // General delivery indicator
+  highwayContract?: string; // Highway contract route number (the 68 in "HC 68 BOX 23A"); ruralRoute holds "HC 68"
+  locality?: string; // Sub-city locality (borough, district, neighborhood), or a Puerto Rico urbanization
+  military?: string; // Military delivery line ("PSC 802 Box 74", "Unit 2050 Box 4190"); state is AA, AE or AP
+  number?: string; // Street number
+  place?: string; // Place name (landmark, POI, building, monument, etc.)
+  plus4?: string; // Extended ZIP+4 code
+  postalValid?: boolean; // Postal code validation status
+  postalType?: "zip" | "postal"; // Postal code type (zip or postal)
+  prefix?: string; // Directional prefix (N, S, E, W, etc.)
+  rpo?: string; // Retail Postal Outlet (Canada Post) identifier
+  rr?: string; // Rural Route number (RR/R.R.)
+  ruralRoute?: string; // Rural route or similar
+  secUnitNum?: string; // Secondary unit number
+  secUnitType?: string; // Secondary unit type (apt, suite, etc.)
+  secondary?: string; // Legacy properties for backward compatibility
+  site?: string; // Site number on a Canadian rural route (the 6 in "SITE 6 COMP 10 RR 8")
+  …
+```
+
+What `parseLocation` returns: every part it found, each absent when the address has none. A Japanese address fills its own fields and the shared ones that stand for them: `state` the prefecture's JIS code, `city` the municipality, `street` the town, `number` the block, `zip` the postal code.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParsedAddress } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(parseLocation("123 Main St Apt 4, Anytown, NY 12345"));
+// {"number":"123","secUnitType":"Apartment","secUnitNum":"4","unit":"Apt 4","street":"Main","type":"St","city":"Anytown","state":"NY","zip":"12345","zipValid":true,"country":"US"}
+```
+
+### ParseOptions
+
+type
+
+```ts
+interface ParseOptions {
+  country?:
+    | "CA"
+    | "US"
+    | "JP"
+    | "AU"
+    | "GB"
+    | "GY"
+    | "IM"
+    | "JE"
+    | FrenchPostalCountry
+    | "DE"
+    | "NL"
+    | "ES"
+    | "IT"
+    | "NZ"
+    | "IN"
+    | "KR"
+    | "BR"
+    | "GP"
+    | "MQ"
+    | "GF"
+    | "RE"
+    | "YT"
+    | "auto"; // Country to optimize parsing for; JP skips the detection and parses as Japanese; AU, GB, FR, DE and the rest need their module in countries
+  countries?: readonly CountryModule[]; // Country modules to read beside the US, Canada and Japan: australia from "/au", unitedKingdom from "/gb", france from "/fr", germany from "/de", netherlands from "/nl", spain from "/es", italy from "/it", newZealand from "/nz", india from "/in", southKorea from "/kr", brazil from "/br"
+  normalize?: boolean; // Whether to normalize street types and directions
+  validatePostalCode?: boolean; // Whether to validate postal/ZIP codes
+  language?: "auto" | "en" | "fr"; // Language preference for bilingual parsing (Canada)
+  extractFacilities?: boolean; // Whether to extract facility names
+  parseParenthetical?: boolean; // Whether to parse parenthetical information
+  strict?: boolean; // Whether to only extract valid ZIP/postal codes (strict mode) - true: Only extract codes that pass format validation, false (default): Extract all codes but indicate validity with zipValid field
+  useSnakeCase?: boolean; // Whether to return field names in snake_case format for backward compatibility - true: Return snake_case field names (sec_unit_type, sec_unit_num, etc.), false (default): Return camelCase field names (secUnitType, secUnitNum, etc.)
+}
+```
+
+Options for every parser: the country, strict postal codes, snake_case keys and the rest. Every one is optional.
+
+```js
+import { parseLocation } from "@johnmorrisdotca/address-plus";
+import type { ParseOptions } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(Reflect.get(parseLocation("東京都千代田区丸の内1-2-3", { country: "JP", useSnakeCase: true }) ?? {}, "prefecture_code"));
+// "13"
+```
+
+### PostcodeLookup
+
+type
+
+```ts
+interface PostcodeLookup {
+  postcode: string; // 28014
+  region?: string; // M; absent when the country has no regions in its table, or the postcode is not in the list
+  known: boolean; // Whether the country's list has it
+}
+```
+
+A postcode taken apart: its canonical form, the region it is in (when the country's table has regions), and whether the country's list has it.
+
+```js
+import { parseSpanishPostcode } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeLookup } from "@johnmorrisdotca/address-plus/es";
+
+const found: PostcodeLookup = parseSpanishPostcode("28014");
+console.log(found);
+// {"postcode":"28014","region":"M","known":true}
+```
+
+### PostcodeRegion
+
+type
+
+```ts
+interface PostcodeRegion {
+  code: string; // M
+  iso: string; // ES-M
+  name: string; // Madrid
+  nameJa: string; // マドリード県
+}
+```
+
+A region a postcode can be in, as a country's table holds it: its code, its ISO 3166-2 code, and its name in English and in Japanese (from kuni, which takes them from Unicode CLDR and Wikidata).
+
+```js
+import { ES_PROVINCES } from "@johnmorrisdotca/address-plus/es";
+import type { PostcodeRegion } from "@johnmorrisdotca/address-plus/es";
+
+const madrid: PostcodeRegion | undefined = ES_PROVINCES.find((province) => province.code === "M");
+console.log(madrid);
+// {"code":"M","iso":"ES-M","name":"Madrid Province","nameJa":"マドリード県"}
+```
+
+### validateBrazilianAddress
+
+function
+
+```ts
+validateBrazilianAddress(address: ParsedAddress, options?: ValidationOptions): CountryValidation
+```
+
+Checks an address in Brazil: the CEP is eight digits and in a range the Correios gave a state, the state written agrees with the CEP's, and the city and the street's number are given. There is no list of CEPs here, so a CEP in a state's range that does not exist is not caught.
+
+- `address`: The address as `parseBrazilianAddress` (or `parseLocation` with the module) returns it.
+- `options`: `strictPostalValidation: true` makes the postcode findings errors; the rest are not used.
+- Returns: The errors and warnings, each with its field, code and message.
+
+```js
+import { parseBrazilianAddress, validateBrazilianAddress } from "@johnmorrisdotca/address-plus/br";
+
+const parsedAddress1 = parseBrazilianAddress("Rua Augusta, 100, São Paulo - RJ, 01305-000");
+if (!parsedAddress1) throw new Error("The example address did not parse.");
+console.log(validateBrazilianAddress(parsedAddress1).warnings.map((one) => one.code));
+// ["POSTAL_REGION_MISMATCH"]
 ```
 
 ### ValidationError
