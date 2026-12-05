@@ -877,7 +877,7 @@ validateAddress("Via Roma 12, 20121 Milano RM", { countries }).warnings[0].messa
 // 'Postcode 20121 is in MI, not RM'
 ```
 
-The Netherlands' four-digit postcode areas come from CBS. Spain, Italy, New Zealand, India and South Korea use GeoNames (both CC BY 4.0, credited in [NOTICE.md](NOTICE.md)). A postcode missing from these lists gives a warning by default. [Country design and data sources](docs/COUNTRIES.md) covers detection, parsed fields and the limits of each table.
+The Netherlands' four-digit postcode areas come from CBS. Spain, Italy, New Zealand, India and South Korea use GeoNames (both CC BY 4.0, credited in [NOTICE.md](NOTICE.md)), since none of their postal services publishes a list as open data. A postcode missing from these lists gives a warning by default. [Country design and data sources](docs/COUNTRIES.md) covers detection, parsed fields and the limits of each table.
 
 ### Batch Processing
 
