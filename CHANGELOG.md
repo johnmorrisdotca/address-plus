@@ -2,7 +2,11 @@
 
 All notable changes to this project are written here, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.11.0 - 2026-12-06
+
+### Added
+
+- **The address field speaks French and German** (`<address-plus-field lang="fr">`, `lang="de"`, or a page whose language is French or German): its label, the prompt for an empty required field, the checked and not-checked lines, the error and the warnings count. Any `fr-*` or `de-*` tag counts. A test holds the four tables to the same words.
 
 ### Changed
 
