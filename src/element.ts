@@ -62,7 +62,7 @@ const ADDRESS_FIELD_VALIDATION_KEYS = FIELD_VALIDATION_KEYS;
 interface AddressFieldOptions {
   parse?: ParseOptions; // All native parser choices, including custom country modules
   validation?: ValidationOptions; // All native validation requirements
-  strings?: Partial<(typeof FIELD_WORDS)["en"]>; // Field words over English or Japanese
+  strings?: Partial<(typeof FIELD_WORDS)["en"]>; // Field words over English, Japanese, French or German
   onChange?: (field: AddressField) => void; // Trusted local access to value, address and validation
 }
 /** A form-associated address input using the seven native country parsers.
@@ -306,11 +306,10 @@ class AddressField extends ElementBase {
   }
   #refresh(): void {
     if (this.#input === null || this.#status === null || this.#caption === null) return;
-    const locale = (this.closest("[lang]")?.getAttribute("lang") ?? this.ownerDocument.documentElement.lang)
+    const tag = (this.closest("[lang]")?.getAttribute("lang") ?? this.ownerDocument.documentElement.lang)
       .toLowerCase()
-      .startsWith("ja")
-      ? "ja"
-      : "en";
+      .slice(0, 2);
+    const locale = tag === "ja" || tag === "fr" || tag === "de" ? tag : "en";
     const words = { ...FIELD_WORDS[locale], ...this.#options.strings };
     const value = this.value,
       disabled = this.#formDisabled || this.#on("disabled"),

@@ -41,6 +41,22 @@ const FIELD_WORDS = {
     error: "住所を確認できませんでした。",
     findings: "注意事項",
   },
+  fr: {
+    address: "Adresse",
+    required: "Entrez une adresse.",
+    valid: "Format de l’adresse vérifié.",
+    invalid: "Vérifiez le format de l’adresse.",
+    error: "L’adresse n’a pas pu être vérifiée.",
+    findings: "Avertissements",
+  },
+  de: {
+    address: "Adresse",
+    required: "Geben Sie eine Adresse ein.",
+    valid: "Adressformat geprüft.",
+    invalid: "Prüfen Sie das Adressformat.",
+    error: "Die Adresse konnte nicht geprüft werden.",
+    findings: "Hinweise",
+  },
 };
 const FIELD_PARSE_KEYS = Object.keys({
   country: true,

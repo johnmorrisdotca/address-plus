@@ -54,12 +54,12 @@
       "gzip": 5433
     },
     "./element": {
-      "minified": 503795,
-      "gzip": 130092
+      "minified": 504268,
+      "gzip": 130275
     },
     "./element/define": {
-      "minified": 503800,
-      "gzip": 130105
+      "minified": 504273,
+      "gzip": 130289
     }
   }
 }

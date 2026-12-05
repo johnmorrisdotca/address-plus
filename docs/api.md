@@ -7608,7 +7608,7 @@ type
 interface AddressFieldOptions {
   parse?: ParseOptions; // All native parser choices, including custom country modules
   validation?: ValidationOptions; // All native validation requirements
-  strings?: Partial<(typeof FIELD_WORDS)["en"]>; // Field words over English or Japanese
+  strings?: Partial<(typeof FIELD_WORDS)["en"]>; // Field words over English, Japanese, French or German
   onChange?: (field: AddressField) => void; // Trusted local access to value, address and validation
 }
 ```
@@ -7724,7 +7724,7 @@ type
 interface AddressFieldOptions {
   parse?: ParseOptions; // All native parser choices, including custom country modules
   validation?: ValidationOptions; // All native validation requirements
-  strings?: Partial<(typeof FIELD_WORDS)["en"]>; // Field words over English or Japanese
+  strings?: Partial<(typeof FIELD_WORDS)["en"]>; // Field words over English, Japanese, French or German
   onChange?: (field: AddressField) => void; // Trusted local access to value, address and validation
 }
 ```

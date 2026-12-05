@@ -17,7 +17,7 @@ ElementInternals it falls back to its native text input. Use the element inside
 your form: an iframe cannot submit into a form in its parent page.
 
 Attributes reflect as properties: country (auto or a country code), name, value,
-required, disabled, readonly, validate (true by default), lang (en/ja), theme
+required, disabled, readonly, validate (true by default), lang (en/ja/fr/de), theme
 (auto/light/dark), size (small/medium/large), width and label. Native boolean
 attributes with off/false/no/0 are removed to preserve HTML form semantics;
 validate=false remains explicit because validation is on by default. Widths are
