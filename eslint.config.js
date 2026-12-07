@@ -11,9 +11,6 @@ export default tseslint.config(
       "node_modules/",
       "coverage/",
       "test-management/",
-      "scripts/*.js",
-      "scripts/scripts/",
-      "scripts/src/",
       "site/",
       "test-results/",
       "playwright-report/",
@@ -40,7 +37,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/**/*.test.js", "scripts/validate-schemas.js", "scripts/**/*.ts", "scripts/**/*.mjs"],
+    files: ["src/**/*.test.js", "scripts/**/*.ts", "scripts/**/*.mjs"],
     languageOptions: {
       globals: {
         console: "readonly",
@@ -54,7 +51,7 @@ export default tseslint.config(
   },
   // The demo page runs in a browser, its build scripts and browser tests in Node with code that runs in the page.
   {
-    files: ["demo/**/*.js", "e2e/**/*.mjs", "scripts/*.mjs", "playwright.config.mjs"],
+    files: ["demo/**/*.js", "e2e/**/*.{mjs,ts}", "scripts/*.mjs", "playwright.config.ts"],
     languageOptions: {
       globals: {
         clearTimeout: "readonly",
