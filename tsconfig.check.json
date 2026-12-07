@@ -4,8 +4,11 @@
     "noEmit": true,
     "rootDir": ".",
     "types": ["node"],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "erasableSyntaxOnly": true
   },
-  "include": ["src/**/*", "scripts/**/*.ts", "eslint.config.js"],
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "e2e/**/*.ts", "playwright.config.ts"],
   "exclude": ["node_modules", "dist"]
 }
