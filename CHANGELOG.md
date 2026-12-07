@@ -4,6 +4,10 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 
 ## Unreleased
 
+### Changed
+
+- Package-owned build and maintenance scripts and browser tests now use TypeScript checked by `pnpm check`. The Pages demo still serves JavaScript. / パッケージ独自のビルド・保守スクリプトとブラウザテストをTypeScriptに移行し、`pnpm check`で型を検査します。Pagesのデモは引き続きJavaScriptを配信します。
+
 ## 1.11.1 - 2026-12-06
 
 ### Fixed

@@ -47,7 +47,7 @@ description: 解析とimportにかかるもの、各入口に含まれるもの�
 pnpm bench
 ```
 
-`pnpm bench`はパッケージをビルドし、各国のコーパス（`test-data/corpus`）の解析速度、新しく起動したプロセスが入口をimportして住所を1件解析するまでの時間、各入口の大きさを表示します。`node scripts/benchmark.mjs --json`は同じ内容をデータとして出力します。
+`pnpm bench`はパッケージをビルドし、各国のコーパス（`test-data/corpus`）の解析速度、新しく起動したプロセスが入口をimportして住所を1件解析するまでの時間、各入口の大きさを表示します。`node scripts/benchmark.ts --json`は同じ内容をデータとして出力します。
 
 ## 速さを保つ
 

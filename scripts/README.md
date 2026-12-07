@@ -101,16 +101,16 @@ The generator supplements Geolonia with Hamamatsu's current ward names and codes
 
 ## Package and release scripts
 
-- **check-package.mjs** (`pnpm test:package`) - After `pnpm build`, packs the package, installs the tarball in a temporary project and proves that `require`, `import` and the types work for both entry points, and that the `/jp` bundle carries no US street-type tables
-- **release.mjs** (`pnpm release <version>`) - Sets the version, moves the changelog's Unreleased entries under it, commits and tags; `node scripts/release.mjs --notes <version>` prints a version's changelog section. Its tests are in **release.test.mjs**
+- **check-package.ts** (`pnpm test:package`) - After `pnpm build`, packs the package, installs the tarball in a temporary project and proves that `require`, `import` and the types work for both entry points, and that the `/jp` bundle carries no US street-type tables
+- **release.ts** (`pnpm release <version>`) - Sets the version, moves the changelog's Unreleased entries under it, commits and tags; `node scripts/release.ts --notes <version>` prints a version's changelog section. Its tests are in **release.test.ts**
 
 ## Other Development Scripts
 
 ## Files
 
-- **analyze-json-failures.js** - Analyzes test failures in JSON test data files
-- **debug-directional.js** - Debug script for directional address parsing issues
-- **debug-patterns.js** - Debug script for address pattern parsing
+- **analyze-json-failures.ts** - Analyzes test failures in JSON test data files
+- **debug-directional.ts** - Debug script for directional address parsing issues
+- **debug-patterns.ts** - Debug script for address pattern parsing
 
 ## Usage
 
@@ -118,13 +118,13 @@ Most scripts can be run directly with Node.js:
 
 ```bash
 # Analyze test failures
-node scripts/analyze-json-failures.js
+node scripts/analyze-json-failures.ts
 
 # Debug directional patterns
-node scripts/debug-directional.js
+node scripts/debug-directional.ts
 
 # Debug general patterns
-node scripts/debug-patterns.js
+node scripts/debug-patterns.ts
 ```
 
 Note: Some scripts may require the project to be built first (`pnpm build`).
