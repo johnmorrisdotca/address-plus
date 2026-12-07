@@ -47,7 +47,7 @@ Parsing stays synchronous, so a table cannot be fetched when it is needed; split
 pnpm bench
 ```
 
-`pnpm bench` builds the package and prints parse speed over each country's corpus (`test-data/corpus`), the time a fresh process takes to import an entry point and parse one address, and the size of every entry point. `node scripts/benchmark.mjs --json` prints the same as data.
+`pnpm bench` builds the package and prints parse speed over each country's corpus (`test-data/corpus`), the time a fresh process takes to import an entry point and parse one address, and the size of every entry point. `node scripts/benchmark.ts --json` prints the same as data.
 
 ## Keep it fast
 
