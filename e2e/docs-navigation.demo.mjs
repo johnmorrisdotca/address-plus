@@ -8,9 +8,13 @@ for (const path of ["", "builder.html"]) {
     const docs = page.locator('[data-say="pageDocs"]');
     await expect(docs).toHaveText("ドキュメント");
     await expect(docs).toHaveAttribute("href", "docs/ja/index.html");
-    await page.locator('kazoku-language-picker [data-v="en"]').click();
+    await page.locator("header kazoku-menu.fam-menu button.opener").click();
+    await page.locator('kazoku-language-picker button[data-v="en"]').click();
+    await page.keyboard.press("Escape");
     await expect(docs).toHaveAttribute("href", "docs/index.html");
-    await page.locator('kazoku-language-picker [data-v="ja"]').click();
+    await page.locator("header kazoku-menu.fam-menu button.opener").click();
+    await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+    await page.keyboard.press("Escape");
     await docs.click();
     await expect(page).toHaveURL("http://address-plus.test/docs/ja/index.html");
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
