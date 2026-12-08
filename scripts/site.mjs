@@ -7,7 +7,6 @@ import { pageTitle } from "@johnmorrisdotca/kazoku-ui/page-frame";
 import { build as esbuild } from "esbuild";
 import { build } from "tsup";
 
-import { API_CSS, apiOf, apiPage, header, ICON, MEMBER, runExamples } from "./api.mjs";
 import {
   FAMILY_EMBED_BUILDER_WORDS,
   FAMILY_SCRIPT,
@@ -15,7 +14,8 @@ import {
   familyFooter,
   familyHead,
   familyUnreviewed,
-} from "./family-template.mjs";
+} from "@johnmorrisdotca/kazoku-ui/family-template";
+import { API_CSS, apiOf, apiPage, header, ICON, MEMBER, runExamples } from "./api.mjs";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
 import { BUILDER_DESCRIPTION, FRAME_TEXTS, framed, frameEmbed, INDEX_DESCRIPTION } from "./page-frame.mjs";
 

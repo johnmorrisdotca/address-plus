@@ -7,11 +7,11 @@
 // whole set is timed, the first passes are thrown away as warm-up, and the median of the rest is reported as
 // addresses per second. Load time: a fresh `node` imports the entry and parses one address, a number of times, and
 // the median is reported. Size: each entry point minified and gzipped the way `pnpm size` measures it.
+import { measureBundles } from "@johnmorrisdotca/kazoku-ui/docs-site";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { measureBundles } from "./docs-site.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const corpusRoot = join(root, "test-data", "corpus");

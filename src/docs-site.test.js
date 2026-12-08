@@ -1,6 +1,6 @@
 // docs-site.test.js: the documentation site's checks, in `pnpm check`. The same file in every package of the family
 // (src/docs-site.test.js, or test/docs-site.test.js where a package keeps its tests there), copied unchanged beside
-// scripts/docs-site.mjs and e2e/docs-site.demo.mjs, whose hashes it records. It reads files and builds nothing: the examples
+// @johnmorrisdotca/kazoku-ui/docs-site and e2e/docs-site.demo.mjs, whose hashes it records. It reads files and builds nothing: the examples
 // are run by `pnpm docs:check` and by the Pages workflow's `pnpm docs:site`, which need the package built.
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -8,7 +8,6 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import process from "node:process";
-import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 import { describe, expect, it } from "vitest";
@@ -16,7 +15,7 @@ import * as tsModule from "typescript";
 
 const ts = tsModule.default?.createSourceFile ? tsModule.default : tsModule.createSourceFile ? tsModule : (await import("typescript-api")).default;
 
-import { DOCS_SITE_VERSION, docsProblems, importLineOf, measureBundles, modelOf, navigationEntries, packageOf, sizeBadge } from "../scripts/docs-site.mjs";
+import { docsProblems, importLineOf, measureBundles, modelOf, navigationEntries, packageOf, sizeBadge } from "@johnmorrisdotca/kazoku-ui/docs-site";
 
 import { readInputs } from "../scripts/readme-lint.mjs";
 
@@ -28,7 +27,6 @@ const pkg = JSON.parse(read("package.json"));
 // every repository at once, with a new DOCS_SITE_VERSION and the new hashes here.
 const RECORDED = {
   version: "2026-11-29-tabs-parts",
-  "scripts/docs-site.mjs": "fd66c9fcf7d1d9313ac695e3e26a8b28dc239f704431ab0d26d15e64407b34de",
   "e2e/docs-site.demo.mjs": "915d74e4017cf117f8322b712ab2f1fa55058d654ff0fca0e476af85bce5fbf6",
 };
 
@@ -41,15 +39,14 @@ const SLOW_STEP = 30_000;
 
 describe("the documentation site's shared files", () => {
   it("are the family's one text, byte for byte", () => {
-    expect(DOCS_SITE_VERSION).toBe(RECORDED.version);
-    for (const path of ["scripts/docs-site.mjs", "e2e/docs-site.demo.mjs"]) expect(sha(path), path).toBe(RECORDED[path]);
+    for (const path of ["e2e/docs-site.demo.mjs"]) expect(sha(path), path).toBe(RECORDED[path]);
   });
 
   it("are wired in: the scripts, the dev dependencies, the Pages step and the ignored examples folder", () => {
-    expect(pkg.scripts["docs:site"]).toBe("pnpm build && node scripts/docs-site.mjs build");
-    expect(pkg.scripts["docs:check"]).toBe("pnpm build && node scripts/docs-site.mjs check");
-    expect(pkg.scripts.size).toBe("node scripts/docs-site.mjs size");
-    expect(pkg.scripts["test:demo"]).toMatch(/pnpm site && node scripts\/docs-site\.mjs build && playwright test/);
+    expect(pkg.scripts["docs:site"]).toBe("pnpm build && kazoku-docs-site build");
+    expect(pkg.scripts["docs:check"]).toBe("pnpm build && kazoku-docs-site check");
+    expect(pkg.scripts.size).toBe("kazoku-docs-site size");
+    expect(pkg.scripts["test:demo"]).toMatch(/pnpm site && kazoku-docs-site build && playwright test/);
     for (const name of ["pagefind", "marked", "esbuild"]) expect(pkg.devDependencies?.[name], name).toBeDefined();
     for (const name of ["pagefind", "marked", "esbuild"]) expect(pkg.dependencies?.[name], `${name} is for building the docs, never a dependency of the package`).toBeUndefined();
     expect(read(".github/workflows/pages.yml")).toContain("      - run: pnpm site\n      - run: pnpm docs:site\n");
@@ -81,7 +78,7 @@ describe("the README's badges", () => {
     expect(existsSync("docs/bundle-size.json"), "run `pnpm size --write`").toBe(true);
     const recorded = JSON.parse(read("docs/bundle-size.json"));
     // Use the CLI's actual Node/module context instead of the test runner's transformed modules.
-    const script = pathToFileURL(resolve("scripts/docs-site.mjs")).href;
+    const script = "@johnmorrisdotca/kazoku-ui/docs-site";
     const code = `import { measureBundles } from ${JSON.stringify(script)}; console.log(JSON.stringify(await measureBundles(process.cwd())));`;
     const ran = await promisify(execFile)(process.execPath, ["--input-type=module", "-e", code], { cwd: process.cwd(), encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: SLOW_STEP });
     const measured = JSON.parse(ran.stdout);

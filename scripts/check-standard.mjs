@@ -18,7 +18,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 /** The day this file was last changed, in every repository at once. A test in each repository records the file's hash beside it. */
-export const STANDARD_VERSION = "2026-11-11b";
+export const STANDARD_VERSION = "2026-12-09";
 
 const OWNER = "johnmorrisdotca";
 
@@ -49,8 +49,8 @@ export const ITEMS = {
   embed: "an embed page, demo/embed.html (or demo/embed/index.html)",
   "embed-panel": "the demo's \"Put it in your page\" is kazoku-ui's <kazoku-embed-panel> (a package that draws nothing gives it the code tabs only)",
   "page-frame": "every demo page (not an embed or a test page) has kazoku-ui's <kazoku-page-header> (what the page is, a way home, the printable sheets) and <kazoku-page-credits>, and a <title>; an embed page has the credit line",
-  "family-files": "the family's files, unedited: scripts/family-template.mjs (listing this package, with the kazoku-ui language picker and theme switch in the header), scripts/family-readme.mjs and demo/family.css",
-  "docs-site": "a documentation site: scripts/docs-site.mjs, docs/site.json and at least one guide in docs/guides/",
+  "family-files": "the family's files from kazoku-ui 1.2 or later (@johnmorrisdotca/kazoku-ui/family-template, family-readme and family.css, no copy in the repo), listing this package; or, before the move, unedited copies: scripts/family-template.mjs (with the kazoku-ui language picker and theme switch in the header), scripts/family-readme.mjs and demo/family.css",
+  "docs-site": "a documentation site: kazoku-ui's docs-site (the kazoku-docs-site command; or, before the move, scripts/docs-site.mjs), docs/site.json and at least one guide in docs/guides/",
   "ja-guides": "a Japanese twin in docs/guides/ja/ for every guide, one language to a page",
   "usage-tested": "every example run by a test: a test:usage script in package.json and an examples/ folder",
   "usage-in-ci": "that test run in CI (.github/workflows/ci.yml names test:usage)",
@@ -144,15 +144,22 @@ export function standardOf(root = ".") {
   });
   need("page-frame", unframed.length === 0, `give every demo page the page frame (import "@johnmorrisdotca/kazoku-ui/page-frame/define"; kazoku-ui's guide "page-frame" says how): ${unframed.join("; ")}`);
 
+  // From kazoku-ui 1.2 the family's files are a part of kazoku-ui and the repo keeps no copy of them.
+  const kazoku = pkg.dependencies?.["@johnmorrisdotca/kazoku-ui"] ?? pkg.devDependencies?.["@johnmorrisdotca/kazoku-ui"] ?? "";
+  const [kazokuMajor, kazokuMinor] = (/(\d+)\.(\d+)/.exec(kazoku) ?? []).slice(1).map(Number);
+  const onPart = kazokuMajor > 1 || (kazokuMajor === 1 && kazokuMinor >= 2);
   const template = existsSync(at(root, "scripts", "family-template.mjs")) ? read(at(root, "scripts", "family-template.mjs")) : "";
+  const installed = at(root, "node_modules", "@johnmorrisdotca", "kazoku-ui", "dist", "family-template", "index.mjs");
+  const copies = ["scripts/family-template.mjs", "scripts/family-readme.mjs", "demo/family.css"].filter((file) => existsSync(at(root, file)));
+  const fromPart = onPart && copies.length === 0 && (!existsSync(installed) || read(installed).includes(`id: "${id}"`));
   need(
     "family-files",
-    template !== "" && existsSync(at(root, "scripts", "family-readme.mjs")) && existsSync(at(root, "demo", "family.css")) && template.includes(`id: "${id}"`) && template.includes("<kazoku-language-picker") && template.includes("<kazoku-theme-switch"),
-    `copy scripts/family-template.mjs, scripts/family-readme.mjs and demo/family.css from a package on the current template (the header has <kazoku-language-picker> and <kazoku-theme-switch>), and make sure the template lists "${id}"`,
+    fromPart || (template !== "" && existsSync(at(root, "scripts", "family-readme.mjs")) && existsSync(at(root, "demo", "family.css")) && template.includes(`id: "${id}"`) && template.includes("<kazoku-language-picker") && template.includes("<kazoku-theme-switch")),
+    `take the family's files from kazoku-ui 1.2 or later: depend on "@johnmorrisdotca/kazoku-ui": "^1.2.0", delete scripts/family-template.mjs, scripts/family-readme.mjs and demo/family.css, import @johnmorrisdotca/kazoku-ui/family-template, and make sure its list holds "${id}"`,
   );
 
   const guides = guidesOf(root);
-  need("docs-site", existsSync(at(root, "scripts", "docs-site.mjs")) && existsSync(at(root, "docs", "site.json")) && guides.length > 0, "add scripts/docs-site.mjs (the family's), docs/site.json and the guides in docs/guides/ (see chikyu-earth)");
+  need("docs-site", (existsSync(at(root, "scripts", "docs-site.mjs")) || (onPart && Object.values(pkg.scripts ?? {}).some((line) => /\bkazoku-docs-site\b/.test(String(line))))) && existsSync(at(root, "docs", "site.json")) && guides.length > 0, "add the kazoku-docs-site command (kazoku-ui 1.2 or later), docs/site.json and the guides in docs/guides/ (see chikyu-earth)");
   const twins = guides.filter((name) => !existsSync(at(root, "docs", "guides", "ja", name)));
   need("ja-guides", guides.length > 0 && twins.length === 0, twins.length > 0 ? `write the Japanese twins of ${twins.join(", ")} in docs/guides/ja/` : "write the guides, each with its Japanese twin in docs/guides/ja/");
 

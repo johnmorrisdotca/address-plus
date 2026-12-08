@@ -31,8 +31,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2
       '@johnmorrisdotca/kazoku-ui':
-        specifier: ^0.39.0
-        version: 0.39.0
+        specifier: ^1.3.0
+        version: 1.3.0(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.5.2)(typescript@5.9.3)
       '@johnmorrisdotca/kuni':
         specifier: 1.1.0
         version: 1.1.0
@@ -574,14 +574,26 @@ packages:
     resolution: {integrity: sha512-mfFFba0WP6k+6F8KmcREsLUNlrfpkGm3Y2IcgL0vNxj+GfcwyQjklUbxOK2fL+uoPAGl3ZN8CJb2RofB8qboYw==}
     engines: {node: '>=22'}
 
-  '@johnmorrisdotca/kazoku-ui@0.39.0':
-    resolution: {integrity: sha512-LZXJ4aO+c5bwlaC7zSeKs8AFCS5HewB81WdNmKxTYyAAcb1K9RCSp4qVE/lewNCfWRqfbtL5fjmaavSAdg9cDA==}
+  '@johnmorrisdotca/kazoku-ui@1.3.0':
+    resolution: {integrity: sha512-HUO6W4CUGsRyIvrGmZ8hRLgcMB/77/CfbbhzvgLGcsUGVrXQX0j4SSCXPJFpgf5qP3mNe5/dIwWcZpieezk2Vw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
+      esbuild: '>=0.25.0'
+      marked: '>=15.0.0'
+      pagefind: '>=1.0.0'
       three: '>=0.160.0'
+      typescript: '>=5.0.0'
     peerDependenciesMeta:
+      esbuild:
+        optional: true
+      marked:
+        optional: true
+      pagefind:
+        optional: true
       three:
+        optional: true
+      typescript:
         optional: true
 
   '@johnmorrisdotca/kuni@1.1.0':
@@ -2872,7 +2884,12 @@ snapshots:
 
   '@johnmorrisdotca/hikidashi@1.0.2': {}
 
-  '@johnmorrisdotca/kazoku-ui@0.39.0': {}
+  '@johnmorrisdotca/kazoku-ui@1.3.0(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.5.2)(typescript@5.9.3)':
+    optionalDependencies:
+      esbuild: 0.28.2
+      marked: 18.1.1
+      pagefind: 1.5.2
+      typescript: 5.9.3
 
   '@johnmorrisdotca/kuni@1.1.0': {}
 
