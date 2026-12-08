@@ -110,7 +110,7 @@
     "data:sub-regions": "node scripts/sub-regions/update-sub-regions.ts",
     "data:countries": "node scripts/countries/update-country-data.ts",
     "prepublishOnly": "pnpm check",
-    "site": "pnpm build && node scripts/site.mjs && kazoku-family-css site",
+    "site": "pnpm build && node scripts/site.mjs && kazoku-family-css site && kazoku-parts site",
     "test:demo": "pnpm site && kazoku-docs-site build && playwright test",
     "screenshots:readme": "pnpm site && node scripts/readme-pictures.mjs",
     "docs:make": "node scripts/docs.mjs",

@@ -238,6 +238,7 @@ test("the API index keeps function anchors and leads to checked examples in both
   await expect(page.locator("main")).toContainText("parseLocation(address: string");
   await expect(page.locator("main pre").first()).toContainText("@johnmorrisdotca/address-plus");
   await expect(page.locator("main .docs-output")).toContainText("number");
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
   await page.locator('header .lang a[data-lang="ja"]').click();
   await expect(page.getByRole("link", { name: "デモ", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "デモ", exact: true }).click();
