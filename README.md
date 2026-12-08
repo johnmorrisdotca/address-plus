@@ -1027,7 +1027,7 @@ pnpm test      # the Vitest suite alone
 pnpm lint:fix  # ESLint and Prettier, fixing what they can
 ```
 
-John starts the Release workflow from `main` after CI passes on the release commit. The workflow checks the package, tags the version and publishes it. [AGENTS.md](AGENTS.md) describes the release procedure.
+The maintainer starts the Release workflow from `main` after CI passes on the release commit. The workflow checks the package, tags the version and publishes it. [AGENTS.md](AGENTS.md) describes the release procedure.
 
 ```sh
 pnpm docs:site
