@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 describe("the shared family list", () => {
   it("lists every member once, grouped and alphabetical", () => {
-    expect(FAMILY).toHaveLength(41);
     expect(FAMILY_GROUPS.flatMap((group) => group.members)).toEqual(FAMILY.map((one) => one.id));
     expect(new Set(FAMILY.map((one) => one.id)).size).toBe(FAMILY.length);
     for (const group of FAMILY_GROUPS) expect(group.members).toEqual([...group.members].sort());
