@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Locator, type Page, test, type TestInfo } from "@playwright/test";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const TYPES: Record<string, string> = {
@@ -13,13 +13,16 @@ const TYPES: Record<string, string> = {
   ".css": "text/css",
   ".json": "application/json",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webp": "image/webp",
 };
 
-/** Serve `site/` to a page at http://address-plus.test/. */
+/** Serve `site/` at the configured demo origin, without a server. */
 export async function serve(page: Page) {
   if (!existsSync(join(site, "index.html")))
     throw new Error("site/ is not built: run `pnpm site` first (`pnpm test:demo` does)");
-  await page.route(/^https?:\/\/address-plus\.test\//, (route) => {
+  const { hostname, port } = new URL("/", test.info().project.use.baseURL);
+  await page.route((url) => url.hostname === hostname && url.port === port, (route) => {
     const { pathname } = new URL(route.request().url());
     const file = join(site, decodeURIComponent(pathname.endsWith("/") ? `${pathname}index.html` : pathname));
     if (!existsSync(file)) return route.fulfill({ status: 404, body: "" });
@@ -47,7 +50,9 @@ export const at = (id: string) => `[data-testid="${id}"]`;
 export async function open(page: Page, query = "", path = "", { secure = false } = {}) {
   const errors = listen(page);
   await serve(page);
-  await page.goto(`${secure ? "https" : "http"}://address-plus.test/${path}${query}`);
+  const url = new URL(`/${path}${query}`, test.info().project.use.baseURL);
+  if (secure) url.protocol = "https:";
+  await page.goto(url.href);
   if (path === "") await page.waitForSelector('main[data-ready="true"]');
   return errors;
 }

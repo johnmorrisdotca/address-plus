@@ -23,7 +23,7 @@ test("the code section is the embed panel, with every item it had and the guide,
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   await serve(page);
-  await page.goto("http://address-plus.test/builder.html?lang=en");
+  await page.goto("/builder.html?lang=en");
   await expect(page.locator("#bld-stage address-field input")).toBeVisible();
   // the nine tabs, by their names, and the code of the one chosen
   await expect(panel(page).getByRole("tab")).toHaveText(TABS);
@@ -79,7 +79,7 @@ test("the panel's tab follows the address, and Start again sets the choices back
   page,
 }) => {
   await serve(page);
-  await page.goto("http://address-plus.test/builder.html?lang=en#show=react");
+  await page.goto("/builder.html?lang=en#show=react");
   const react = panel(page).getByRole("tab", { name: "React 19", exact: true });
   await expect(react).toHaveAttribute("aria-selected", "true");
   await expect(panel(page).locator("[part=code]")).toContainText("export function Example()");
@@ -92,7 +92,7 @@ test("a page opened in Japanese gives the panel its Japanese tabs, note, buttons
   page,
 }) => {
   await serve(page);
-  await page.goto("http://address-plus.test/builder.html?lang=ja");
+  await page.goto("/builder.html?lang=ja");
   await expect(page.locator("#bld-stage address-field input")).toBeVisible();
   await expect(panel(page).getByRole("tab").first()).toHaveText("カスタム要素");
   await expect(panel(page).locator("[part=note]")).toHaveText("初期値と異なる選択だけがコードに含まれます。");

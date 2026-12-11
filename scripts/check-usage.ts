@@ -13,6 +13,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const at = (...parts: string[]) => join(root, ...parts);
 const usage = at(".usage");
+const port = Number(process.env.ADDRESS_PLUS_TEST_PORT ?? "8176");
+if (!Number.isInteger(port) || port < 8175 || port > 8199) {
+  throw new Error("ADDRESS_PLUS_TEST_PORT must be a port in the range 8175–8199.");
+}
+const pageOrigin = `https://page.test:${port}`;
+const appOrigin = `https://app.test:${port}`;
 const NAME = "@johnmorrisdotca/address-plus";
 const require = createRequire(import.meta.url);
 
@@ -209,10 +215,10 @@ await step("cdn-jsdelivr", async () => {
         ? route.fulfill({ body: readFileSync(file), contentType: TYPES[extname(file)] ?? "text/javascript" })
         : route.fulfill({ status: 404, body: "" });
     });
-    await page.route("https://page.test/**", (route) =>
+    await page.route(`${pageOrigin}/**`, (route) =>
       route.fulfill({ body: pageOf(join(examples(""), "cdn-jsdelivr.html")), contentType: "text/html" }),
     );
-    await page.goto("https://page.test/");
+    await page.goto(`${pageOrigin}/`);
     await seesField(page);
   });
 });
@@ -227,10 +233,10 @@ await step("cdn-unpkg", async () => {
         ? route.fulfill({ status: 404, body: "" })
         : route.fulfill({ body, contentType: "text/javascript" });
     });
-    await page.route("https://page.test/**", (route) =>
+    await page.route(`${pageOrigin}/**`, (route) =>
       route.fulfill({ body: pageOf(join(examples(""), "cdn-unpkg.html")), contentType: "text/html" }),
     );
-    await page.goto("https://page.test/");
+    await page.goto(`${pageOrigin}/`);
     await seesField(page);
   });
 });
@@ -240,10 +246,10 @@ await step("iframe", async () => {
     throw new Error("site/ is not built: `pnpm test:usage` builds it");
   await opened(browser, async (page) => {
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/address-plus");
-    await page.route("https://page.test/**", (route) =>
+    await page.route(`${pageOrigin}/**`, (route) =>
       route.fulfill({ body: pageOf(join(examples(""), "iframe.html")), contentType: "text/html" }),
     );
-    await page.goto("https://page.test/");
+    await page.goto(`${pageOrigin}/`);
     await seesField(page.frameLocator("iframe"), false);
   });
 });
@@ -262,8 +268,8 @@ const viteApp = async (name: string, plugins: unknown[] = []): Promise<void> => 
     configFile: false,
   });
   await opened(browser, async (page) => {
-    await serve(page, "https://app.test", out);
-    await page.goto("https://app.test/");
+    await serve(page, appOrigin, out);
+    await page.goto(`${appOrigin}/`);
     await seesField(page);
   });
 };
@@ -314,8 +320,8 @@ await step("webpack", async () => {
   const out = join(usage, "out", "webpack");
   writeFileSync(join(out, "index.html"), `<!doctype html><html><body><script src="main.js"></script></body></html>`);
   await opened(browser, async (page) => {
-    await serve(page, "https://app.test", out);
-    await page.goto("https://app.test/");
+    await serve(page, appOrigin, out);
+    await page.goto(`${appOrigin}/`);
     await seesField(page);
   });
 });
@@ -347,8 +353,8 @@ await step("angular", async () => {
   });
   writeFileSync(join(out, "index.html"), readFileSync(join(dir, "index.html")));
   await opened(browser, async (page) => {
-    await serve(page, "https://app.test", out);
-    await page.goto("https://app.test/");
+    await serve(page, appOrigin, out);
+    await page.goto(`${appOrigin}/`);
     await seesField(page);
   });
 });

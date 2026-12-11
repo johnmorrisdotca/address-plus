@@ -239,7 +239,7 @@ test("the API index keeps function anchors and leads to checked examples in both
   await page.locator("#jp-parseJapaneseAddress h3 a").click();
   await expect(page.locator("main pre[data-lang=ts]")).toContainText("東京都");
   await expect(page.locator("main .docs-output")).toContainText("1-2-3");
-  await page.goto("http://address-plus.test/api.html");
+  await page.goto("/api.html");
   await page.locator("#main-parseLocation h3 a").click();
   await expect(page.locator("main")).toContainText("parseLocation(address: string");
   await expect(page.locator("main pre").first()).toContainText("@johnmorrisdotca/address-plus");

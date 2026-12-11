@@ -27,10 +27,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Lint, typecheck, size gate, test, build, docs checks, test:types, schema:validate, test:package and test:readme (the README's examples run), in that order.
+      # Lint, typecheck, size gate, tests with coverage, build, docs checks, test:types, schema:validate, test:package and test:readme (the README's examples run), in that order.
       - run: pnpm check
   usage:
-    name: Every way to use it
+    name: Browser demo and usage examples
     runs-on: ubuntu-latest
     # In the Playwright image at the lockfile's version, which has the browsers' system libraries: no apt mirror (down on 2026-11-11).
     container:
@@ -45,5 +45,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install chromium
-      # A script tag, Vite, webpack, React, Vue, Svelte, Angular, an iframe, TypeScript and Node, from the package as npm packs it.
+      - run: pnpm test:demo --update-snapshots=none
+      # A script tag, Vite, webpack, React, Vue, Svelte, Angular, an iframe, TypeScript and Node, from the packed package.
       - run: pnpm test:usage

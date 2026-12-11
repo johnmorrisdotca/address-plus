@@ -10,7 +10,7 @@ const input = (page: Page) => page.locator("address-field input");
 for (const sample of fixtures.countries)
   test(`${sample.country} field agrees with its native parser`, async ({ page }) => {
     await serve(page);
-    await page.goto(`http://address-plus.test/embed/?country=${sample.country}&size=small`);
+    await page.goto(`/embed/?country=${sample.country}&size=small`);
     await input(page).fill(sample.address);
     const found = await page.locator("address-field").evaluate(async (field: AddressField, sample) => {
       const { parseLocation } = (await import("../lib/index.js" as string)) as typeof import("../src/index.ts");
@@ -33,7 +33,7 @@ for (const sample of fixtures.countries)
   });
 test("field submits, resets and follows disabled fieldsets through native form association", async ({ page }) => {
   await serve(page);
-  await page.goto("http://address-plus.test/embed/?country=US");
+  await page.goto("/embed/?country=US");
   const sample = fixtures.countries[0];
   const result = await page.evaluate(async (sample) => {
     const { defineField } = (await import("../lib/element.js" as string)) as typeof import("../src/element.ts");
@@ -67,7 +67,7 @@ test("field submits, resets and follows disabled fieldsets through native form a
 });
 test("required validity and all boolean off aliases preserve HTML form semantics", async ({ page }) => {
   await serve(page);
-  await page.goto("http://address-plus.test/embed/?name=shipping&required=true");
+  await page.goto("/embed/?name=shipping&required=true");
   expect(await page.locator("address-field").evaluate((field: AddressField) => field.checkValidity())).toBe(false);
   for (const sample of fixtures.off) {
     const found = await page.locator("address-field").evaluate(async (field: AddressField, off) => {
@@ -87,7 +87,7 @@ test("required validity and all boolean off aliases preserve HTML form semantics
 });
 test("language, theme and width changes preserve text and input focus", async ({ page }) => {
   await serve(page);
-  await page.goto("http://address-plus.test/embed/?country=US&size=small");
+  await page.goto("/embed/?country=US&size=small");
   await input(page).fill(fixtures.countries[0].address);
   await input(page).focus();
   const result = await page.locator("address-field").evaluate(async (field: AddressField) => {
@@ -115,7 +115,7 @@ test("language, theme and width changes preserve text and input focus", async ({
 });
 test("native host requirements and callbacks remain private while events compose through shadows", async ({ page }) => {
   await serve(page);
-  await page.goto("http://address-plus.test/embed/");
+  await page.goto("/embed/");
   const sample = fixtures.countries[0];
   const result = await page.evaluate(async (sample) => {
     const { defineField } = (await import("../lib/element.js" as string)) as typeof import("../src/element.ts");
@@ -160,7 +160,7 @@ test("builder covers all native choices and formats without putting entered addr
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await serve(page);
-  await page.goto("http://address-plus.test/builder.html?lang=ja");
+  await page.goto("/builder.html?lang=ja");
   await expect(page.locator("#bld-stage address-field input")).toBeVisible();
   await expect(page.locator("#bld-preview-title")).toHaveText("プレビュー");
   await page.locator('#bld-makers [data-maker="field"]').click();
@@ -176,21 +176,23 @@ test("builder covers all native choices and formats without putting entered addr
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= globalThis.innerWidth)).toBe(true);
 });
-test("copied iframe forwards only counts, ignores value and stores nothing", async ({ page }) => {
+test("copied iframe forwards only counts, ignores value and stores nothing", async ({ page, baseURL }) => {
   await serve(page);
-  await page.goto("http://address-plus.test/builder.html?lang=en");
+  const article = new URL("/", baseURL);
+  article.hostname = "article.test";
+  await page.goto("/builder.html?lang=en");
   await expect(page.locator("#bld-stage address-field input")).toBeVisible();
   await page.locator('[data-testid="bld-embed"] button[data-kind="iframe"]').click();
   const code = ((await page.locator('[data-testid="bld-embed"] [part="code"]').textContent()) ?? "")
-    .replaceAll("https://johnmorrisdotca.github.io/address-plus/", "http://address-plus.test/")
+    .replaceAll("https://johnmorrisdotca.github.io/address-plus/", new URL("/", baseURL).href)
     .replace('loading="lazy"', "");
-  await page.route("http://article.test/", (route) =>
+  await page.route(article.href, (route) =>
     route.fulfill({
       contentType: "text/html",
       body: `<style>body{margin:0;width:320px}</style><script>window.messages=[];addEventListener('message',e=>messages.push(e.data));</script>${code}`,
     }),
   );
-  await page.goto("http://article.test/");
+  await page.goto(article.href);
   const field = page.frameLocator("iframe").locator("address-field input");
   await field.fill(fixtures.countries[0].address);
   await expect
@@ -204,7 +206,7 @@ test("copied iframe forwards only counts, ignores value and stores nothing", asy
     .toBe(true);
   const messages = await page.evaluate(() => (window as typeof window & { messages: { type: string }[] }).messages);
   expect(JSON.stringify(messages)).not.toContain(fixtures.countries[0].address);
-  const frame = page.frames().find((frame) => frame.url().includes("address-plus.test/embed/"));
+  const frame = page.frames().find((frame) => frame.url().startsWith(new URL("/embed/", baseURL).href));
   if (!frame) throw new Error("The copied iframe did not open the embed page");
   expect(
     await frame.evaluate(
@@ -215,17 +217,19 @@ test("copied iframe forwards only counts, ignores value and stores nothing", asy
     ),
   ).toBe(true);
   await page.goto(
-    `http://address-plus.test/embed/?country=bad&width=Infinity&value=${encodeURIComponent(fixtures.countries[0].address)}&label=%3Cimg%3E`,
+    `/embed/?country=bad&width=Infinity&value=${encodeURIComponent(fixtures.countries[0].address)}&label=%3Cimg%3E`,
   );
   await expect(input(page)).toHaveValue("");
   await expect(page.locator("address-field label")).toHaveText("<img>");
   await expect(page.locator("address-field")).not.toHaveAttribute("country", /.*/);
 });
-test("published definition entry works as a plain CDN script without bare imports", async ({ page }) => {
+test("published definition entry works as a plain CDN script without bare imports", async ({ page, baseURL }) => {
+  const article = new URL("/", baseURL);
+  article.hostname = "article.test";
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await serve(page);
-  await page.route("http://address-plus.test/dist/**", (route) => {
+  await page.route("/dist/**", (route) => {
     const file = new URL(`../dist/${new URL(route.request().url()).pathname.slice(6)}`, import.meta.url);
     return route.fulfill({
       body: readFileSync(file),
@@ -233,13 +237,13 @@ test("published definition entry works as a plain CDN script without bare import
       headers: { "access-control-allow-origin": "*" },
     });
   });
-  await page.route("http://article.test/", (route) =>
+  await page.route(article.href, (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: '<script type="module" src="http://address-plus.test/dist/element-define.js"></script><form><address-field name="address" country="US"></address-field></form>',
+      body: `<script type="module" src="${new URL("/dist/element-define.js", baseURL).href}"></script><form><address-field name="address" country="US"></address-field></form>`,
     }),
   );
-  await page.goto("http://article.test/");
+  await page.goto(article.href);
   await expect(input(page)).toBeVisible();
   await input(page).fill(fixtures.countries[0].address);
   expect(await page.locator("address-field").evaluate((field: AddressField) => field.address?.country)).toBe("US");

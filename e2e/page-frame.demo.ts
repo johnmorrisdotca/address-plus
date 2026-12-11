@@ -27,7 +27,7 @@ for (const lang of ["en", "ja"] as const) {
   for (const { path, ready } of PAGES) {
     test(`${path} in ${lang} says what it is, links home, and shows its credits`, async ({ page }) => {
       await serve(page);
-      await page.goto(`http://address-plus.test/${path}?lang=${lang}`);
+      await page.goto(`/${path}?lang=${lang}`);
       await expect(page.locator(ready)).toHaveCount(1);
       const { name, what } = FRAME_TEXTS[path][lang];
       const header = page.locator("kazoku-page-header");
@@ -63,7 +63,7 @@ for (const path of EMBEDS) {
     page,
   }) => {
     await serve(page);
-    await page.goto(`http://address-plus.test/${path}?country=US`);
+    await page.goto(`/${path}?country=US`);
     const credits = page.locator("kazoku-page-credits");
     await expect(credits).toBeVisible();
     await expect(credits).toHaveAttribute("embed", "");

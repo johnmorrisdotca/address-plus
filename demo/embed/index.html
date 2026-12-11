@@ -19,12 +19,23 @@
         background: transparent;
         overflow: hidden;
       }
-      body {
+      main {
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 100%;
+        height: 100%;
         padding: 8px;
         box-sizing: border-box;
+      }
+      h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       kazoku-page-credits {
         position: fixed;
@@ -35,6 +46,10 @@
     </style>
   </head>
   <body>
+    <main>
+      <h1>Address field</h1>
+      <!--frame:credits-->
+    </main>
     <script type="module">
       import "../lib/element-define.js";
       import { ADDRESS_FIELD_COUNTRIES } from "../lib/element.js";
@@ -61,15 +76,17 @@
         const value = query.get(name);
         if (value !== null && value.length <= 200) field.setAttribute(name, value);
       }
-      if (query.get("lang") === "ja") document.documentElement.lang = "ja";
+      if (query.get("lang") === "ja") {
+        document.documentElement.lang = "ja";
+        document.querySelector("main h1").textContent = "住所の入力欄";
+      }
       for (const type of ["address-plus-load", "address-plus-change", "address-plus-error"])
         field.addEventListener(type, (event) => {
           if (parent !== window)
             parent.postMessage({ type: event.type, detail: JSON.parse(JSON.stringify(event.detail)) }, "*");
         });
-      document.body.append(field);
+      document.querySelector("main").append(field);
     </script>
-    <!--frame:credits-->
     <script type="module">
       import "../kazoku-page-frame.js";
     </script>

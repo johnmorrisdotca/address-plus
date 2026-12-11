@@ -16,7 +16,7 @@ for (const path of ["", "builder.html"]) {
     await page.locator('kazoku-language-picker button[data-v="ja"]').click();
     await page.keyboard.press("Escape");
     await docs.click();
-    await expect(page).toHaveURL("http://address-plus.test/docs/ja/index.html");
+    await expect(page).toHaveURL("/docs/ja/index.html");
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
     expect(errors).toEqual([]);
   });
