@@ -11,6 +11,7 @@ import { join } from "path";
 
 import { describe, expect, test } from "vitest";
 
+import { australia } from "../../au";
 import {
   parseAddresses,
   parseAddressesBatch,
@@ -21,7 +22,7 @@ import {
   parseLocations,
   parseLocationsBatch,
 } from "../../batch-parser";
-import type { ParsedAddress, ParsedIntersection } from "../../types";
+import type { ParsedAddress, ParsedIntersection, ParseOptions } from "../../types";
 import type { BatchParseResult } from "../../types/batch-parse";
 import type { AdvancedFunctionTestData, BatchParseFunctionTestData, BatchTestData } from "../types/batch-cases";
 
@@ -57,6 +58,31 @@ const simpleFunctionData = loadSimpleFunctionTestData();
 const advancedFunctionData = loadAdvancedFunctionTestData();
 
 describe("Batch Address Processing Tests", () => {
+  test.each([false, true])("records a country parser exception with stopOnError=%s", (stopOnError) => {
+    const valid = "3/12 Smith St, Parramatta NSW 2150";
+    const rejected = "Invalid custom delivery line";
+    const countryModule = {
+      ...australia,
+      parse(address: string, options?: ParseOptions) {
+        if (address === rejected) throw new RangeError("country parser rejected the delivery line");
+        return australia.parse(address, options);
+      },
+    };
+    const batch = parseLocationsBatch([valid, rejected, valid], {
+      country: "AU",
+      countries: [countryModule],
+      stopOnError,
+    });
+
+    expect(batch.results.map((result) => result?.zip ?? null)).toEqual(
+      stopOnError ? ["2150", null] : ["2150", null, "2150"],
+    );
+    expect(batch.errors).toEqual([
+      { index: 1, input: rejected, error: "Parsing exception: country parser rejected the delivery line" },
+    ]);
+    expect(batch.stats).toMatchObject({ total: 3, successful: stopOnError ? 1 : 2, failed: 1 });
+  });
+
   describe("Simple Batch Functions (Array Results)", () => {
     test("parseLocations should process multiple addresses", () => {
       const testCase = simpleFunctionData.parseLocations[0]; // First test case in parseLocations array

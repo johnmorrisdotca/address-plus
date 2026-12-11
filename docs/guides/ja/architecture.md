@@ -20,3 +20,5 @@ description: 国の分離、正式な生成の処理、確認を一緒に保ち�
 ## 2つの説明の確認を保つ
 
 共通のサイトは実際のimportを厳密に型の確認し、例を実行して結果を示します。元の確認も、期待する答えと公開の型に残るコメントを引き続き照合します。実行の処理はimportと最後のログの値を読み、元の期待する答えを保ちます。国の分離、スキーマ、`tsd`、インストールしたESM・CommonJS、ブラウザーの動きは別々の確認です。元の[規則](../../../AGENTS.md)、[国の設計](../../COUNTRIES.md)、[収録範囲](../../TEST_COVERAGE.md)、[テストのスキーマ](../../test-schema.md)を読めます。
+
+`pnpm check`はBiomeと厳密なTypeScriptの型検査を実行し、VitestでV8カバレッジの下限を確認します。`pnpm test:demo`はビルドしたページをPlaywrightとaxeで検査し、x64 LinuxのChromiumでスクリーンショットを照合します。`pnpm test:usage`はパッケージをインストールした状態で使用例を実行します。

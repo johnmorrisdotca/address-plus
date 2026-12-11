@@ -44,7 +44,7 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 | Repo | `johnmorrisdotca/address-plus` |
 | Board | `modules` (Modules and misc; see the one-home table in spx-stats `docs/package-work.md`) |
 | Title prefix and `--area` | `address-plus` |
-| Ports | 8175 to 8199 only: 8175 demo and dev, 8176 tests, 8177 pictures, 8178 and up worktrees and other servers. The demo tests serve `site/` to the browser through routes, with no port; any server of your own names its port from this block |
+| Ports | 8175 to 8199 only: 8175 demo and dev, 8176 tests, 8177 pictures, 8178 and up worktrees and other servers. The browser checks intercept requests at port 8176 by default and listen on no socket. Set `ADDRESS_PLUS_TEST_PORT` to choose another port in the block |
 | Checks before a push | `pnpm check`, `pnpm test:usage`, `pnpm test:demo` (or the files you touched with `pnpm exec playwright test`) |
 | Release | `release.yml` (waits for CI to be green on the commit) → `reusable-release.yml`, with the GitHub release page; trusted publisher entry: `release.yml` |
 | Hand-off project | `address-plus` |
@@ -57,10 +57,12 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 
 ### Toolchain
 
-- Node 24 (`.nvmrc`, `engines`) and pnpm 10 (`packageManager`). Always `pnpm`, never npm or yarn.
+- Node 24 (`.nvmrc`, `engines`) and pnpm 10.34.10 (`packageManager`). Always `pnpm`, never npm or yarn.
 - TypeScript 5.9, built with tsup 8.5 to ESM and CommonJS with type declarations in `dist/`.
-- Vitest 5 for unit tests, `tsd` for the published type definitions.
-- ESLint 9 with the flat config in `eslint.config.js` (typescript-eslint's recommended rules), and Prettier with `prettier-plugin-organize-imports` (`.prettierrc.json`, `.prettierignore`). Prettier orders the imports; ESLint does not.
+- Biome 2 for lint, extending the published Kazoku UI config. Repository-wide formatting is disabled to preserve the existing style and shared files.
+- Vitest 5 for unit tests, V8 coverage floors in `vitest.config.ts`, and `tsd` for the published type definitions. Coverage floors may only rise.
+- Playwright for the demo, field builder, embed and documentation. It runs axe scans and compares desktop screenshots on x64 Linux Chromium.
+- The pnpm workspace holds new dependency releases for seven days, except packages in the family's scope. Only esbuild's install scripts are allowed.
 - Style: double quotes, 120 columns, 2 spaces, `//` comments that say why, no emoji anywhere, exports gathered at the end of a file. A name starting with `_` may be unused.
 - Every public export has a TSDoc block (`/** */`) with a summary, `@param`, `@returns` and an `@example` ending in `// → <answer>`; `pnpm docs:legacy-check` holds each answer to the built package and checks the blocks reach `dist/*.d.ts`. The API reference (`docs/api.md`, `api.html`) is made from them.
 
@@ -68,13 +70,15 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 
 | Command                  | What it does                                                                                               |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `pnpm check`             | Everything CI runs, in this order: lint, typecheck, check:size, test, build, docs:check, docs:legacy-check, test:types, schema:validate, test:package, test:readme |
+| `pnpm check`             | Biome lint, strict typecheck, both size checks, Vitest coverage, build, docs checks, published type tests, schema checks, package installation and README examples |
 | `pnpm check:size`        | `scripts/check-size.mjs`, the family's copy: no source file under `src/` holds more than 500 lines of code (blank lines, comments, tests and `*.data.ts` are not counted) |
 | `pnpm test:readme`       | `scripts/check-readme-examples.ts`: builds, then runs every `ts`, `js` and `mjs` block of the README against the built package (`no-run` type-checks only, `no-check` skips an excerpt) |
 | `pnpm bench`             | Builds, then `scripts/benchmark.ts`: parse speed over each country's corpus, load time in a fresh process, and the size of every entry point; see [docs/guides/performance.md](docs/guides/performance.md) |
-| `pnpm lint`              | ESLint, then `prettier --check .`; `pnpm lint:fix` fixes what it can                                       |
+| `pnpm lint`              | Biome lint, with `pnpm lint:fix` for safe fixes                                                            |
 | `pnpm typecheck`         | `tsc -p tsconfig.check.json`: `src/**` including the tests, `scripts/**/*.ts` and `e2e/**/*.ts`                          |
-| `pnpm test`              | Vitest, once (`pnpm test:watch` to watch, `pnpm test:coverage` for coverage)                               |
+| `pnpm test`              | Vitest, once (`pnpm test:watch` to watch, `pnpm test:coverage` to enforce the V8 floors)                    |
+| `pnpm test:demo`         | Builds the demo and docs, then runs Playwright behavior, axe and screenshot checks in CI                   |
+| `pnpm test:usage`        | Builds and tests the packed installation examples in Node and Playwright, also in CI                      |
 | `pnpm build`             | tsup into `dist/`: `dist/index.*`, `dist/jp/index.*`, `dist/au/index.*`, `dist/de/index.*`, `dist/fr/index.*`, `dist/gb/index.*`, `dist/nl/index.*`, `dist/es/index.*`, `dist/it/index.*`, `dist/nz/index.*`, `dist/in/index.*`, `dist/kr/index.*` and `dist/br/index.*`              |
 | `pnpm test:types`        | `tsd` on `src/__tests__/types.test-d.ts`; needs `dist/index.d.ts`, so build first                          |
 | `pnpm schema:validate`   | Validates every JSON file in `test-data/` against the schemas in `schemas/`                                |
@@ -87,6 +91,8 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 | `pnpm release <version>` | Cuts a release (below)                                                                                     |
 
 Run `pnpm check` before every push. It must pass with nothing disabled: do not turn a lint rule off to get green unless the rule is wrong for this repository, and then say why in the commit.
+
+To refresh a screenshot, build the demo and docs and run `pnpm exec playwright test e2e/views.demo.ts --project=chromium-desk --update-snapshots` in the x64 Linux Playwright image pinned in CI. Review the changed PNGs before committing them.
 
 ### Layout
 

@@ -20,3 +20,5 @@ The root parser and utilities share types and US, Canadian and Japanese data. El
 ## Keep both documentation checks
 
 The shared site strictly typechecks real package imports and runs examples, showing their output. The native checker still compares every original expected-answer comment and verifies that comments/examples reach published declarations. Its evaluator recognizes imported bindings and the final logged value; existing expected answers are retained. Country isolation, schemas, `tsd`, installed ESM/CommonJS packages and real browser behavior remain separate gates. Read the original [source conventions](../../AGENTS.md), [country design](../COUNTRIES.md), [test coverage](../TEST_COVERAGE.md) and [test schemas](../test-schema.md).
+
+`pnpm check` runs Biome, strict TypeScript and Vitest with V8 coverage floors. `pnpm test:demo` checks the built pages with Playwright and axe, with screenshot comparisons on x64 Linux Chromium. `pnpm test:usage` runs the packed installation examples.

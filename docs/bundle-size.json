@@ -2,28 +2,28 @@
   "measured": "esbuild 0.28.2, bundled, minified, ES2020, gzip level 9",
   "entries": {
     ".": {
-      "minified": 431514,
-      "gzip": 101798
+      "minified": 431504,
+      "gzip": 101793
     },
     "./jp": {
       "minified": 242659,
       "gzip": 57501
     },
     "./au": {
-      "minified": 16746,
-      "gzip": 7247
+      "minified": 16755,
+      "gzip": 7249
     },
     "./gb": {
-      "minified": 20108,
-      "gzip": 8762
+      "minified": 20122,
+      "gzip": 8768
     },
     "./de": {
-      "minified": 27123,
-      "gzip": 12261
+      "minified": 27132,
+      "gzip": 12258
     },
     "./fr": {
-      "minified": 28293,
-      "gzip": 9357
+      "minified": 28301,
+      "gzip": 9350
     },
     "./nl": {
       "minified": 13152,
@@ -47,19 +47,19 @@
     },
     "./kr": {
       "minified": 50666,
-      "gzip": 7884
+      "gzip": 7885
     },
     "./br": {
       "minified": 13272,
-      "gzip": 5433
+      "gzip": 5432
     },
     "./element": {
-      "minified": 504630,
-      "gzip": 130373
+      "minified": 504670,
+      "gzip": 130381
     },
     "./element/define": {
-      "minified": 504635,
-      "gzip": 130366
+      "minified": 504675,
+      "gzip": 130372
     }
   }
 }

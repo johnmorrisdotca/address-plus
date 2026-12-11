@@ -8,16 +8,17 @@ applyTo: "**/*.{ts,tsx,js,jsx}"
 
 - **Use ES Modules exclusively** - no CommonJS (`require`/`module.exports`).
 - All files must use `import` and `export` statements.
-- Imports must appear at the top of the file. `prettier-plugin-organize-imports` orders them; run `pnpm lint:fix`.
+- Imports must appear at the top of the file. Run `pnpm lint:fix` to apply safe Biome fixes.
 - Exports must be placed at the end of the file.
 - Scripts run by plain `node` (`scripts/**/*.ts`) use relative imports with the `.ts` extension; everything under `src/` uses extensionless relative imports.
 
 ## Toolchain
 
-- Node 24, pnpm 10, TypeScript 5.9, tsup 8.5, Vitest 5.
-- ESLint 9 with the flat config in `eslint.config.js` (typescript-eslint recommended). Prettier formats, with `prettier-plugin-organize-imports` ordering imports.
-- `pnpm check` runs everything CI runs: lint, typecheck, test, build, test:types, schema:validate, test:package. Run it before pushing.
-- Never disable a lint rule to get green. If a rule is wrong for this repository, change it in `eslint.config.js` with a comment saying why.
+- Node 24, pnpm 10.34.10, TypeScript 5.9, tsup 8.5, Vitest 5.
+- Biome 2 lints the source using the shared Kazoku UI config. Keep the existing formatting.
+- `pnpm check` runs lint, strict type checking, V8 coverage, the build, docs, types, schema validation and the package check.
+- Playwright runs screenshots and axe scans in `pnpm test:demo`. Vitest coverage floors may only rise.
+- Never disable a lint rule to get green. If a rule is wrong for this repository, explain the override.
 - Eight entry points are built: the root, `./jp`, `./au`, `./gb`, `./fr`, `./de`, `./element` and `./element/define`. The `/jp` bundle must not carry the US street-type tables (`pnpm test:package` checks).
 - Files named `*.data.ts` are generated (`pnpm data:jp`, `pnpm data:sub-regions`, `pnpm data:countries`); never edit them by hand, change the generator in `scripts/`. The one exception is `src/constants/us-street-types.data.ts`, kept by hand from USPS Publication 28.
 - Every source file holds at most 500 lines of code (`pnpm check:size`): split by what a file does. Build a regular expression from the tables once, in `src/parsers/standard/patterns.ts` or at module level, never inside a function that runs for every address.
