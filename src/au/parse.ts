@@ -16,12 +16,12 @@ import type { AustralianStateCode } from "../types/australia";
 import type { ParseOptions } from "../types/parse-options";
 import type { ParsedAddress } from "../types/parsed-address";
 
-const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 // Longest first, so "Lower Ground Floor" is tried before "Lower Ground", and the spaces in a form match any spacing.
 const alternation = (forms: readonly string[]): string =>
   [...forms]
     .sort((a, b) => b.length - a.length)
-    .map((form) => escape(form).replace(/ /g, "\\s*"))
+    .map((form) => escapeRegex(form).replace(/ /g, "\\s*"))
     .join("|");
 
 // A form as a key: capitals, without full stops or spaces, so "P.O. Box", "PO Box" and "P O BOX" are one.
@@ -317,14 +317,14 @@ function parseAustralianAddress(text: string, options: ParseOptions = {}): Parse
     }
   }
 
-  parts.forEach((part, index) =>
+  for (const [index, part] of parts.entries()) {
     readDeliveryPart(
       part,
       result,
       index === parts.length - 1,
       parts.slice(index + 1).some((later) => /\d/.test(later)),
-    ),
-  );
+    );
+  }
 
   if (suburb) result.city = suburb;
   // Words with nothing that makes them an address (no number, postcode, state, unit, box or lot, and no Australia

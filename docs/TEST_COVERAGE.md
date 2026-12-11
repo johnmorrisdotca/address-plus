@@ -95,7 +95,8 @@ rest) are checked only when named.
   list of gaps never overstates them.
 - `src/__tests__/corpus/mark-todo.test.ts` rewrites every todo flag and note from the parser's current
   output. It runs only when asked:
-  `CORPUS_MARK=1 pnpm exec vitest run src/__tests__/corpus/mark-todo.test.ts && pnpm exec prettier --write test-data/corpus`.
+  `CORPUS_MARK=1 pnpm exec vitest run src/__tests__/corpus/mark-todo.test.ts`.
+  Then run `pnpm exec biome check --formatter-enabled=true --linter-enabled=false --write test-data/corpus`.
   Use it after a fix; read the diff, since a case leaving todo is the fix working and a case entering todo
   is a regression.
 - `src/__tests__/corpus/parse-address-parity.test.ts` is described under "Parity with parse-address".

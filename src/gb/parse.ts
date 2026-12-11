@@ -158,7 +158,7 @@ function readDelivery(parts: string[], result: ParsedAddress): void {
   }
   // A forces address or a PO Box has no street: its other lines name who it goes to ("HQ Company, BFPO 105").
   if ((result.bfpo || result.secUnitType === "PO Box") && (kept.length === 1 || kept.every(plain))) {
-    kept.forEach((text) => append(result, "building", text));
+    for (const text of kept) append(result, "building", text);
     return;
   }
   if (kept.length >= 2 && kept.every(plain)) {

@@ -1,4 +1,4 @@
-// Every way of using the package that the guides and the README show, run against the package as npm packs it: the files in examples/ are copied beside a copy of the
+// Every way of using the package that the guides and the README show, run against the package as pnpm packs it: the files in examples/ are copied beside a copy of the
 // packed package (.usage/node_modules/@johnmorrisdotca/address-plus) and each one is built, type-checked or run, and the ones with a page are opened in a browser,
 // which must show the field. The guides and the README must hold these files' text, word for word, so what a reader copies is what was tested.
 // `pnpm test:usage` (builds the package and the site first). One browser, one page at a time.
@@ -42,13 +42,11 @@ const step = async (name: string, run: () => Promise<void> | void): Promise<void
   console.log(results[results.length - 1]);
 };
 
-// 1. The package as npm packs it, installed beside the examples.
+// 1. The package as pnpm packs it, installed beside the examples.
 rmSync(usage, { recursive: true, force: true });
 mkdirSync(usage, { recursive: true });
-const packed = JSON.parse(
-  execFileSync("npm", ["pack", "--json", "--pack-destination", usage], { cwd: root, encoding: "utf8" }),
-) as { filename: string }[];
-const tarball = join(usage, packed[0]!.filename);
+const tarball = join(usage, "address-plus.tgz");
+sh("pnpm", ["pack", "--out", tarball], root);
 const installed = join(usage, "node_modules", "@johnmorrisdotca", "address-plus");
 mkdirSync(installed, { recursive: true });
 execFileSync("tar", ["-xzf", tarball, "-C", installed, "--strip-components=1"]);

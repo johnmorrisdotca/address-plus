@@ -74,15 +74,15 @@ function compareFields(
   if (!first || !second) return { isSame: false, differences: [] };
   const differences: CountryDifference[] = [];
   for (const field of fields) {
-    const one = normalize(field, valueOf(first, field));
-    const two = normalize(field, valueOf(second, field));
+    const one = normalize(field, fieldText(first, field));
+    const two = normalize(field, fieldText(second, field));
     if (one !== two) differences.push({ field, ...(one ? { first: one } : {}), ...(two ? { second: two } : {}) });
   }
 
   return { isSame: differences.length === 0, differences };
 }
 
-function valueOf(address: ParsedAddress, field: keyof ParsedAddress): string | undefined {
+function fieldText(address: ParsedAddress, field: keyof ParsedAddress): string | undefined {
   const value = address[field];
 
   return typeof value === "string" ? value : undefined;
@@ -95,12 +95,12 @@ const BASE36 = "0123456789abcdefghijklmnopqrstuvwxyz";
 function unpackPostcodes(packed: string, length: number): Set<string> {
   const found = new Set<string>();
   let number = 0;
-  for (let at = 0; at < packed.length;) {
-    const escape = packed[at] === "~" ? 3 : packed[at] === "^" ? 4 : 0;
-    const digits = escape > 0 ? packed.slice(at + 1, at + 1 + escape) : packed[at];
+  for (let at = 0; at < packed.length; ) {
+    const extraDigits = packed[at] === "~" ? 3 : packed[at] === "^" ? 4 : 0;
+    const digits = extraDigits > 0 ? packed.slice(at + 1, at + 1 + extraDigits) : packed[at];
     number += [...digits].reduce((sum, digit) => sum * 36 + BASE36.indexOf(digit), 0);
     found.add(String(number).padStart(length, "0"));
-    at += escape > 0 ? escape + 1 : 1;
+    at += extraDigits > 0 ? extraDigits + 1 : 1;
   }
 
   return found;

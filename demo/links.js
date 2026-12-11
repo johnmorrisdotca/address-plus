@@ -53,15 +53,17 @@ function chosen(id, attribute) {
 
 // The list starts with a mixed sample in it, so the table has something to show.
 $("bulk-input").value = BULK_SAMPLE;
-const valueOf = (name) => (name in BOXES ? $(BOXES[name]).value : OPTIONS[name].read());
-const FIRST = Object.fromEntries([...Object.keys(BOXES), ...Object.keys(OPTIONS)].map((name) => [name, valueOf(name)]));
+const inputValue = (name) => (name in BOXES ? $(BOXES[name]).value : OPTIONS[name].read());
+const FIRST = Object.fromEntries(
+  [...Object.keys(BOXES), ...Object.keys(OPTIONS)].map((name) => [name, inputValue(name)]),
+);
 
 /** The page's address with the given names set from what is on the page now. */
 function linkWith(names, hash = "") {
   const url = new URL(window.location.href);
   for (const name of [...Object.keys(BOXES), ...Object.keys(OPTIONS)]) url.searchParams.delete(name);
   for (const name of names) {
-    const value = valueOf(name);
+    const value = inputValue(name);
     if (value === FIRST[name]) continue;
     if (name === "list" && value.length > LONGEST_LIST_IN_A_LINK) continue;
     url.searchParams.set(name, value);

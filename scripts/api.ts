@@ -89,7 +89,7 @@ export function apiOf() {
   const config = ts.getParsedCommandLineOfConfigFile(
     join(root, "tsconfig.json"),
     {},
-    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} },
+    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined },
   );
   if (!config) throw new Error("Cannot read tsconfig.json for the API reference");
   const program = ts.createProgram(
@@ -252,25 +252,25 @@ export async function runExamples(api: Api, extra: Record<string, string> = {}) 
   return out;
 }
 
-const escape = (text: unknown) =>
+const escapeHtml = (text: unknown) =>
   String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** A comment as HTML: one paragraph, with `code` in backticks. Nothing else is read as markup. */
-const prose = (doc: string) => `<p>${escape(doc.replace(/\n/g, " ")).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`;
+const prose = (doc: string) => `<p>${escapeHtml(doc.replace(/\n/g, " ")).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`;
 const anchor = (entry: string, name: string) => `${entry === "." ? "main" : entry.slice(2)}-${name}`;
 const exampleHtml = (example: RunExample | undefined) =>
   example === undefined
     ? ""
-    : `<pre class="api-example"><code>${escape(example.code)}\n// ${escape(example.result)}</code></pre>`;
+    : `<pre class="api-example"><code>${escapeHtml(example.code)}\n// ${escapeHtml(example.result)}</code></pre>`;
 
 /** The parameters and what is returned, as a short list under the comment. */
 const tagsHtml = (one: ApiExport) => {
   const rows = [
-    ...one.params.map((param) => `<li><code>${escape(param.name)}</code> ${proseInline(param.text)}</li>`),
+    ...one.params.map((param) => `<li><code>${escapeHtml(param.name)}</code> ${proseInline(param.text)}</li>`),
     ...(one.returns ? [`<li><b>Returns</b> ${proseInline(one.returns)}</li>`] : []),
   ];
   return rows.length === 0 ? "" : `<ul class="api-tags">${rows.join("")}</ul>`;
 };
-const proseInline = (text: string) => escape(text.replace(/\n/g, " ")).replace(/`([^`]+)`/g, "<code>$1</code>");
+const proseInline = (text: string) => escapeHtml(text.replace(/\n/g, " ")).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 /** The reference as one page's body, between the family's header and footer. */
 export function apiBody(api: Api, examples: RunExamples) {
@@ -278,19 +278,19 @@ export function apiBody(api: Api, examples: RunExamples) {
   const contents = api
     .map(
       (entry) =>
-        `<li><a href="#${anchor(entry.entry, "")}"><code>${escape(entry.name)}</code></a> <span class="fam-muted">${entry.exports.length}</span></li>`,
+        `<li><a href="#${anchor(entry.entry, "")}"><code>${escapeHtml(entry.name)}</code></a> <span class="fam-muted">${entry.exports.length}</span></li>`,
     )
     .join("\n");
   const sections = api
     .map(
       (entry) => `<section class="api-entry" id="${anchor(entry.entry, "")}">
-        <h2><code>${escape(entry.name)}</code></h2>
-        <p class="api-names">${entry.exports.map((one) => `<a href="#${anchor(entry.entry, one.name)}">${escape(one.name)}</a>`).join(" ")}</p>
+        <h2><code>${escapeHtml(entry.name)}</code></h2>
+        <p class="api-names">${entry.exports.map((one) => `<a href="#${anchor(entry.entry, one.name)}">${escapeHtml(one.name)}</a>`).join(" ")}</p>
         ${entry.exports
           .map(
             (one) => `<article id="${anchor(entry.entry, one.name)}" data-kind="${one.kind}">
-          <h3><span class="fam-badge">${one.kind}</span> ${escape(one.name)}</h3>
-          <pre>${escape(one.signature)}</pre>
+          <h3><span class="fam-badge">${one.kind}</span> ${escapeHtml(one.name)}</h3>
+          <pre>${escapeHtml(one.signature)}</pre>
           ${one.doc === "" ? "" : prose(one.doc)}
           ${tagsHtml(one)}
           ${exampleHtml(examples[one.name])}

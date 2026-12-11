@@ -1,0 +1,39 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "extends": ["@johnmorrisdotca/kazoku-ui/biome.json"],
+  "files": {
+    "includes": ["**", "!test-management", "!pnpm-lock.yaml", "!**/*.data.ts"]
+  },
+  "formatter": {
+    "enabled": false,
+    "lineWidth": 120,
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!examples/**",
+      "!demo/downloads.js",
+      "!e2e/docs-site.demo.mjs",
+      "!scripts/check-standard.mjs",
+      "!scripts/family-thumbnail.mjs",
+      "!scripts/readme-lint.mjs",
+      "!scripts/readme-pictures-lib.mjs",
+      "!src/docs-site.test.js",
+      "!src/downloads.test.js",
+      "!src/family-thumbnail.test.js",
+      "!src/readme.test.js"
+    ]
+  },
+  "javascript": {
+    "formatter": { "arrowParentheses": "always" },
+    "globals": ["familyLanguage"]
+  },
+  "linter": {
+    "includes": ["**", "!examples/**", "examples/react/**/*.tsx"],
+    "domains": { "react": "recommended" },
+    "rules": {
+      "a11y": { "recommended": true },
+      "correctness": { "noUnusedFunctionParameters": "error", "noUnusedImports": "error" }
+    }
+  },
+  "assist": { "enabled": false }
+}

@@ -1,7 +1,7 @@
 // Rewrites the todo flags of every corpus case from what the parser does now. It runs only when asked
 // (CORPUS_MARK=1), after a fix, so the flags and their notes follow the parser rather than being edited
 // by hand. A case that passes loses its flag; a case that fails gets one, with a note of what came out.
-// Run prettier on test-data/corpus afterwards.
+// See docs/TEST_COVERAGE.md for the command that formats the written fixtures.
 
 import { writeFileSync } from "fs";
 import { join } from "path";

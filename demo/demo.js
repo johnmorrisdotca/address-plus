@@ -202,21 +202,23 @@ function fillExamples() {
 function press() {
   for (const [name, panel] of Object.entries(PANELS)) {
     const now = panel.inputs.map((id) => $(id).value).join("|");
-    $(`${name}-examples`)
-      .querySelectorAll("button")
-      .forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.value === now)));
+    for (const button of $(`${name}-examples`).querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.value === now));
+    }
   }
 }
 
 /** A row of choices of which exactly one is pressed: pressing one redraws its panel. */
 function choices(id, run) {
   const row = $(id);
-  row.querySelectorAll("button").forEach((button) =>
+  for (const button of row.querySelectorAll("button")) {
     button.addEventListener("click", () => {
-      row.querySelectorAll("button").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      for (const other of row.querySelectorAll("button")) {
+        other.setAttribute("aria-pressed", String(other === button));
+      }
       run();
-    }),
-  );
+    });
+  }
 }
 
 function render() {

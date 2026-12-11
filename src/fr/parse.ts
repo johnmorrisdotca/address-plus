@@ -280,7 +280,7 @@ function readDelivery(parts: string[], result: ParsedAddress): void {
   if (named >= 0) {
     result.lieuDit = plain[named];
     plain.splice(named, 1);
-    plain.forEach((text) => (result.building = result.building ? `${result.building}, ${text}` : text));
+    for (const text of plain) result.building = result.building ? `${result.building}, ${text}` : text;
   } else if (result.postalBoxType && plain.length > 0) {
     // A name above a box (a company's) is a line of the building's, not a lieu-dit.
     result.building = plain.join(", ");

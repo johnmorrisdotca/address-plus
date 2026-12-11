@@ -19,7 +19,7 @@ const WITH_MODULES =
   "{ countries: [australia, brazil, france, germany, india, italy, netherlands, newZealand, southKorea, spain, unitedKingdom] }";
 
 // The page draws itself again when the language changes; demo.js says how, once it has something to draw.
-let redraw = () => {};
+let redraw = () => undefined;
 const whenLanguageChanges = (draw) => {
   redraw = draw;
 };
@@ -28,7 +28,7 @@ const language = familyLanguage({ id: "address-plus", words: WORDS, onChange: ()
 const say = (key, values) => {
   const word = WORDS[language.lang][key];
   return typeof word === "string" && values !== undefined
-    ? word.replace(/\{(\w+)\}/g, (whole, name) => String(values[name] ?? ""))
+    ? word.replace(/\{(\w+)\}/g, (_whole, name) => String(values[name] ?? ""))
     : word;
 };
 const ja = () => language.lang === "ja";

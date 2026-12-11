@@ -23,6 +23,12 @@ main {
 .family-bld-stage address-plus-table {
   max-width: 100%;
 }
+#bld-makers {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
 .family-bld-group {
   margin: 12px 0;
 }

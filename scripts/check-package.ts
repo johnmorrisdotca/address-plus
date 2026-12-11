@@ -268,7 +268,7 @@ function main() {
       join(project, "package.json"),
       JSON.stringify({ name: "check-package", private: true, type: "module" }),
     );
-    run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", join(packs, tarball)], project);
+    run("pnpm", ["add", "--ignore-scripts", join(packs, tarball)], project);
     prove(`the packed ${tarball} installs`);
 
     checkEntry(project, ".", "parseLocation");

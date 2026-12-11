@@ -43,16 +43,16 @@ const USES = {
   useGb: `parseLocation("10 Downing St, London SW1A 2AA", { countries: [australia, brazil, france, germany, india, italy, netherlands, newZealand, southKorea, spain, unitedKingdom] })?.nation`,
 };
 
-const escape = (text: string) =>
+const escapeHtml = (text: string) =>
   String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** An option row: a label and the fields, with the help line the Help switch shows in either language. */
 const row = (help: [string, string], content: string) =>
-  `<div class="fam-row" data-help-en="${escape(help[0])}" data-help-ja="${escape(help[1])}">${content}</div>`;
+  `<div class="fam-row" data-help-en="${escapeHtml(help[0])}" data-help-ja="${escapeHtml(help[1])}">${content}</div>`;
 const field = (name: string, key: string, value: string, { pair = false } = {}) =>
-  `${pair ? `<span class="pair">` : ""}<label class="fam-label" for="${name}" data-say="${key}"></label><input id="${name}" class="fam-field" data-testid="${name}" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" value="${escape(value)}" />${pair ? "</span>" : ""}`;
+  `${pair ? `<span class="pair">` : ""}<label class="fam-label" for="${name}" data-say="${key}"></label><input id="${name}" class="fam-field" data-testid="${name}" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" value="${escapeHtml(value)}" />${pair ? "</span>" : ""}`;
 const exampleRow = (name: string, help: [string, string]) =>
-  `<div class="fam-seg" role="group" data-say-label="examples" id="${name}-examples" data-testid="${name}-examples" data-help-en="${escape(help[0])}" data-help-ja="${escape(help[1])}"></div>`;
+  `<div class="fam-seg" role="group" data-say-label="examples" id="${name}-examples" data-testid="${name}-examples" data-help-en="${escapeHtml(help[0])}" data-help-ja="${escapeHtml(help[1])}"></div>`;
 /** A row of choices, exactly one pressed: [{ say, data, value, pressed }]. */
 const choices = (
   name: string,
@@ -346,7 +346,7 @@ function page(uses: string[]) {
     lastPanels: panels.slice(6).join("\n      "),
     corpus: corpusSection,
     unreviewed: familyUnreviewed({ id }),
-    uses: uses.map((line) => `<li><code>${escape(line)}</code></li>`).join("\n          "),
+    uses: uses.map((line) => `<li><code>${escapeHtml(line)}</code></li>`).join("\n          "),
     footer: familyFooter({ id }),
     script: `<script>${FAMILY_SCRIPT}</script>\n    <script type="module" src="kazoku-parts.js"></script>`,
   };

@@ -293,16 +293,12 @@ function applyFinalFormatting(
   // 2. Apply format-specific formatting (USPS/Canada Post)
   if (opts.format && opts.format !== "standard") {
     const beforeFormat = result;
-    let formattedResult;
-
     switch (opts.format) {
       case "usps":
-        formattedResult = formatUSPS(parsedAddress);
-        result = formattedResult.lines.join(", ");
+        result = formatUSPS(parsedAddress).lines.join(", ");
         break;
       case "canada-post":
-        formattedResult = formatCanadaPost(parsedAddress);
-        result = formattedResult.lines.join(", ");
+        result = formatCanadaPost(parsedAddress).lines.join(", ");
         break;
     }
 

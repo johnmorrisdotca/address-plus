@@ -63,10 +63,11 @@ function formatRoyalMail(address: ParsedAddress, options: RoyalMailFormattingOpt
   let deliveryLine: string | undefined;
   if (address.dependentThoroughfare) {
     lines.push(joined(address.number, address.dependentThoroughfare));
-    if (street) lines.push((deliveryLine = street));
+    deliveryLine = street || undefined;
   } else if (street || address.number) {
-    lines.push((deliveryLine = joined(address.number, street)));
+    deliveryLine = joined(address.number, street);
   }
+  if (deliveryLine !== undefined) lines.push(deliveryLine);
   if (address.doubleDependentLocality) lines.push(address.doubleDependentLocality);
   if (address.locality) lines.push(address.locality);
   if (address.city) lines.push(address.city.toUpperCase());

@@ -254,10 +254,11 @@ function readDelivery(parts: string[], result: ParsedAddress): void {
   }
   for (const text of before) addBuilding(result, text);
   if (after.length > 0) {
-    if (result.locality) after.forEach((text) => addBuilding(result, text));
-    else {
+    if (result.locality) {
+      for (const text of after) addBuilding(result, text);
+    } else {
       result.locality = after[0];
-      after.slice(1).forEach((text) => addBuilding(result, text));
+      for (const text of after.slice(1)) addBuilding(result, text);
     }
   }
 }

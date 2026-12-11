@@ -12,7 +12,7 @@
       <div class="family-layout family-bld-layout">
         <div class="family-side family-bld-preview">
           <section class="fam-felt family-felt" aria-labelledby="bld-preview-title">
-            <h2 class="family-watch-title" id="bld-preview-title" data-say="previewTitle"></h2>
+            <h2 class="family-watch-title" id="bld-preview-title" data-say="previewTitle">Preview</h2>
             <div class="family-bld-stage" id="bld-stage" data-testid="bld-stage"></div>
             <p class="fam-hint" id="bld-note" data-testid="bld-note" aria-live="polite"></p>
           </section>
@@ -20,9 +20,9 @@
 
         <div class="family-bld-controls">
           <div class="fam-panel">
-            <div class="fam-seg" id="bld-makers" role="group" data-say-label="makerLabel" data-testid="bld-makers">
+            <fieldset class="fam-seg" id="bld-makers" data-say-label="makerLabel" data-testid="bld-makers">
               <button type="button" data-maker="field" data-say="makerField"></button>
-            </div>
+            </fieldset>
             <p class="fam-muted" id="bld-maker-says" data-testid="bld-maker-says"></p>
           </div>
           <div id="bld-groups" data-testid="bld-groups"></div>
@@ -30,7 +30,7 @@
       </div>
 
       <section class="more family-bld-code" aria-labelledby="bld-code-title">
-        <h2 id="bld-code-title" data-say="codeTitle"></h2>
+        <h2 id="bld-code-title" data-say="codeTitle">Put it in your page</h2>
         <p data-say="codeText"></p>
         <kazoku-embed-panel id="bld-embed" data-testid="bld-embed">
           <button
