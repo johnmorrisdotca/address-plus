@@ -44,7 +44,7 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 | Repo | `johnmorrisdotca/address-plus` |
 | Board | `modules` (Modules and misc; see the one-home table in spx-stats `docs/package-work.md`) |
 | Title prefix and `--area` | `address-plus` |
-| Ports | none: the demo tests serve `site/` to the browser through routes, with no port; a server of your own asks John for a block first |
+| Ports | 8175 to 8199 only: 8175 demo and dev, 8176 tests, 8177 pictures, 8178 and up worktrees and other servers. The demo tests serve `site/` to the browser through routes, with no port; any server of your own names its port from this block |
 | Checks before a push | `pnpm check`, `pnpm test:usage`, `pnpm test:demo` (or the files you touched with `pnpm exec playwright test`) |
 | Release | `release.yml` (waits for CI to be green on the commit) → `reusable-release.yml`, with the GitHub release page; trusted publisher entry: `release.yml` |
 | Hand-off project | `address-plus` |
