@@ -26,10 +26,18 @@ const pages = (folder = join(site, "docs")) => (existsSync(folder) ? readdirSync
  *  every page that is written by hand or sits at the top (guides, home, search, changelog, entry points), the ten largest
  *  pages, and a sample of the rest drawn with a seed (DOCS_SITE_SEED, default: the package's name), so a run is repeatable and
  *  another seed looks at other pages. DOCS_SITE_ALL=1 opens every page. The rest are read from the files in `structure`. */
-/** The header's Menu holds the language links: open it when the page has one (a page whose kazoku-ui parts are not built shows them in place). */
+/** The header's Menu holds the language links: open it when the page has one. The Menu's opener is drawn when the element upgrades, which can be after the page has loaded, so a page that has the Menu waits for the opener; a page without one, or whose kazoku-ui parts are not built and show the links in place, goes on after the wait. */
 const openMenu = async (page) => {
   const opener = page.locator("header kazoku-menu.fam-menu button.opener");
+  if ((await page.locator("header kazoku-menu.fam-menu").count()) > 0) await opener.waitFor({ state: "attached", timeout: 10_000 }).catch(() => undefined);
   if ((await opener.count()) > 0 && (await opener.getAttribute("aria-expanded")) !== "true") await opener.click();
+};
+
+/** The language links: behind the header's globe button from kazoku-ui 1.10, in the Menu (or in the header itself) before that. */
+const openLanguages = async (page) => {
+  const opener = page.locator("header .lang-opener");
+  if ((await opener.count()) > 0) await opener.click();
+  else await openMenu(page);
 };
 
 const SAMPLE = 40;
@@ -144,11 +152,11 @@ test.describe("the documentation site", () => {
     await serve(page);
     const path = pages().find((one) => /^docs\/guides\//.test(one));
     await page.goto(`${origin}/${path}`);
-    await openMenu(page);
+    await openLanguages(page);
     await page.locator('header .lang a[data-lang="ja"]').click();
     await expect(page).toHaveURL(`${origin}/${path.replace("docs/", "docs/ja/")}`);
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-    await openMenu(page);
+    await openLanguages(page);
     await page.locator('header .lang a[data-lang="en"]').click();
     await expect(page).toHaveURL(`${origin}/${path}`);
   });

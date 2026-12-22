@@ -174,7 +174,7 @@ test("in Japanese the labels, the examples and the answers are Japanese, and swi
   const errors = await open(page);
   const parseTitle = page.locator("#parse-title");
   await expect(parseTitle).toContainText("Parse");
-  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
@@ -185,7 +185,7 @@ test("in Japanese the labels, the examples and the answers are Japanese, and swi
   await expect(answer(page, "compare")).toContainText("完全一致");
   await expect(chip(page, "parse", "ローマ字")).toBeVisible();
   await expect(page.locator("#unreviewed")).toBeVisible();
-  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="en"]').click();
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -199,7 +199,7 @@ test("in Japanese the labels, the examples and the answers are Japanese, and swi
 
 test("a Japanese example parses in Japanese, and the choice of language is kept", async ({ page }, testInfo) => {
   const errors = await open(page);
-  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await page.keyboard.press("Escape");
   await tap(page, chip(page, "parse", "日本語"), testInfo);
@@ -244,7 +244,7 @@ test("the API index keeps function anchors and leads to checked examples in both
   await expect(page.locator("main")).toContainText("parseLocation(address: string");
   await expect(page.locator("main pre").first()).toContainText("@johnmorrisdotca/address-plus");
   await expect(page.locator("main .docs-output")).toContainText("number");
-  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator("header .lang-opener").click();
   await page.locator('header .lang a[data-lang="ja"]').click();
   await expect(page.getByRole("link", { name: "デモ", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "デモ", exact: true }).click();
