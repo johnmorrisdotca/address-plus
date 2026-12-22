@@ -91,7 +91,7 @@ console.log(canadianAddress);
 
 ## Node.js（CommonJS）
 
-```js
+```js no-run cjs
 const { parseLocation, parseIntersection } = require("@johnmorrisdotca/address-plus");
 
 // Parse addresses in Node.js

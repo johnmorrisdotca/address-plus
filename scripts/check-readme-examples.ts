@@ -43,12 +43,13 @@ for (const [name, block] of files.flatMap((name) =>
   if (!["ts", "js", "mjs"].includes(language) || flags.includes("no-check")) continue;
   const typescript = language === "ts";
   // A block is a module, so that its `await`s and its names are its own.
-  // A block that uses require() is a CommonJS one, as the Node.js section shows.
+  // A block that uses require() is a CommonJS one, as the Node.js section shows. The docs check runs only ES modules,
+  // so a guide marks such a block `no-run cjs` and it is run here.
   const extension = typescript ? "ts" : /\brequire\(/.test(block.body) ? "cjs" : "mjs";
   const stem = name.replace(/^.*\//, "").replace(/\.md$/, "");
   const file = join(work, `${stem}-line-${block.line}.${extension}`);
   writeFileSync(file, extension === "cjs" ? `${block.body}\n` : `${block.body}\nexport {};\n`);
-  blocks.push({ file, name, line: block.line, typescript, run: !flags.includes("no-run") });
+  blocks.push({ file, name, line: block.line, typescript, run: !flags.includes("no-run") || flags.includes("cjs") });
 }
 if (!blocks.length) {
   console.error("the README and its guides have no ts or js block to run");
