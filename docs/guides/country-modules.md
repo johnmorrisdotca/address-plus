@@ -43,4 +43,4 @@ import { parseJapaneseAddress } from "@johnmorrisdotca/address-plus/jp";
 console.log(parseJapaneseAddress("〒100-0005 東京都千代田区丸の内1丁目2番3号")?.municipalityCode);
 ```
 
-Japanese parsing uses the retained prefecture, municipality and postal tables. Normalization accepts full-width digits and documented Japanese/romaji forms. The original [country-module design](../COUNTRIES.md), [Japanese README detail](../../README.md#japanese-addresses) and [country recipes](../../README.md#australian-french-german-and-british-addresses) are preserved.
+Japanese parsing uses the retained prefecture, municipality and postal tables. Normalization accepts full-width digits and documented Japanese/romaji forms. The original [country-module design](../COUNTRIES.md), [Japanese address detail](japanese-addresses.md#reading-a-japanese-address) and [country recipes](other-countries.md#country-modules) are preserved.

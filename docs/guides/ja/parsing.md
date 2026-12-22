@@ -24,4 +24,4 @@ const result=parseLocation("東京都千代田区丸の内1-2-3",{country:"JP",u
 console.log(Reflect.get(result??{},"prefecture_code"));
 ```
 
-既定はcamel-caseで、`ParsedAddress`の型が表します。`useSnakeCase`は実際の項目名を変えますが、元の型はsnake-caseに対応した別の型にはなりません。動的な項目を明確に読むか、型付きの表示側ではcamel-caseを保ちます。nullは指定した形で解析できなかった意味で、配達の検索に失敗した意味ではありません。元の[項目の表](../../../README.md#address-components)を読めます。
+既定はcamel-caseで、`ParsedAddress`の型が表します。`useSnakeCase`は実際の項目名を変えますが、元の型はsnake-caseに対応した別の型にはなりません。動的な項目を明確に読むか、型付きの表示側ではcamel-caseを保ちます。nullは指定した形で解析できなかった意味で、配達の検索に失敗した意味ではありません。元の[項目の表](calls-and-fields.md#住所の部品)を読めます。

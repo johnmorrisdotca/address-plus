@@ -43,4 +43,4 @@ import { parseJapaneseAddress } from "@johnmorrisdotca/address-plus/jp";
 console.log(parseJapaneseAddress("〒100-0005 東京都千代田区丸の内1丁目2番3号")?.municipalityCode);
 ```
 
-日本の解析には、元の都道府県、市区町村、郵便の表を使います。全角の数字と、説明した日本語・ローマ字の形を扱えます。元の[国の設計](../../COUNTRIES.md)、[日本の詳細](../../../README.md#japanese-addresses)、[国ごとの例](../../../README.md#australian-french-german-and-british-addresses)を保っています。
+日本の解析には、元の都道府県、市区町村、郵便の表を使います。全角の数字と、説明した日本語・ローマ字の形を扱えます。元の[国の設計](../../COUNTRIES.md)、[日本の詳細](japanese-addresses.md#日本の住所を読む)、[国ごとの例](other-countries.md#国のモジュール)を保っています。

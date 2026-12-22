@@ -11,7 +11,7 @@ description: 元の解析の契約を保ち、説明のサイトを使います�
 
 ## 互換性を明確に保つ
 
-元の[parse-addressからの移行](../../MIGRATING_FROM_PARSE_ADDRESS.md)と[READMEの移行の説明](../../../README.md#migrating-from-parse-address)を読めます。解析とは別に確認と書式を加え、nullを保ち、国のモジュールを明確に選びます。書式や類似度を、登録された配達先の確認にはしません。型付きのコードではsnake-caseの項目を明確に読みます。
+元の[parse-addressからの移行](../../MIGRATING_FROM_PARSE_ADDRESS.md)と[READMEの移行の説明](../../../README.md#migrating-from-parse-address--parse-address-からの移行)を読めます。解析とは別に確認と書式を加え、nullを保ち、国のモジュールを明確に選びます。書式や類似度を、登録された配達先の確認にはしません。型付きのコードではsnake-caseの項目を明確に読みます。
 
 ## 生成する説明を更新する
 

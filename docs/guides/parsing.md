@@ -24,4 +24,4 @@ const result=parseLocation("東京都千代田区丸の内1-2-3",{country:"JP",u
 console.log(Reflect.get(result??{},"prefecture_code"));
 ```
 
-Camel-case keys are the default and are represented by `ParsedAddress`. `useSnakeCase` changes the runtime key names; the existing static interface is not a mapped snake-case type. Read those dynamic keys explicitly or retain camel-case results for typed host code. Null means the input did not parse into the requested shape, not that a delivery lookup failed. [Original component tables](../../README.md#address-components) list the existing fields.
+Camel-case keys are the default and are represented by `ParsedAddress`. `useSnakeCase` changes the runtime key names; the existing static interface is not a mapped snake-case type. Read those dynamic keys explicitly or retain camel-case results for typed host code. Null means the input did not parse into the requested shape, not that a delivery lookup failed. [Original component tables](calls-and-fields.md#address-components) list the existing fields.

@@ -11,7 +11,7 @@ The root parser and utilities share types and US, Canadian and Japanese data. El
 
 ## Keep each stage in a file of its own
 
-`src/parser.ts` reads the country and the kind of address. The US and Canadian street address is read in stages under `src/parsers/standard/` (the first comma part, the city, state and ZIP, the street line, the result), Japanese addresses by `src/jp/` in the script and romaji readers, and the demo by one module for each panel. No source file holds more than 500 lines of code (`pnpm check:size`). The [performance guide](performance.md) has what each entry point costs.
+`src/parser.ts` reads the country and the kind of address. The US and Canadian street address is read in stages under `src/parsers/standard/` (the first comma part, the city, state and ZIP, the street line, the result), Japanese addresses by `src/jp/` in the script and romaji readers (with `find-places.ts` and `place-tags.ts` there to browse places by kind), and the demo by one module for each panel. No source file holds more than 500 lines of code (`pnpm check:size`). The [performance guide](performance.md) has what each entry point costs.
 
 ## Generate tables from their source
 

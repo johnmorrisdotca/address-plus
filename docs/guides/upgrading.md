@@ -11,7 +11,7 @@ The root named exports and default `parser` object remain available. The origina
 
 ## Preserve compatibility deliberately
 
-Read the complete [parse-address migration guide](../MIGRATING_FROM_PARSE_ADDRESS.md) and [original migration note](../../README.md#migrating-from-parse-address). Add validation/formatting separately from parsing, preserve nullable results and choose country modules explicitly. Do not treat a formatting or similarity result as a delivery registry result. Dynamic snake-case keys need explicit access in typed code.
+Read the complete [parse-address migration guide](../MIGRATING_FROM_PARSE_ADDRESS.md) and [original migration note](../../README.md#migrating-from-parse-address--parse-address-からの移行). Add validation/formatting separately from parsing, preserve nullable results and choose country modules explicitly. Do not treat a formatting or similarity result as a delivery registry result. Dynamic snake-case keys need explicit access in typed code.
 
 ## Update generated references
 

@@ -37,4 +37,4 @@ console.log(parseDutchPostcode("1015cj"),parseSpanishPostcode("28014"),parseItal
 console.log(parseIndianPostcode("560 038"),parseKoreanPostcode("04524"),getStateFromBrazilianPostcode("01310-200"));
 ```
 
-Normalization and known-data checks remain country-specific. Preserve leading zeros in strings; a postal code is not a number. The original [postal reference](../../README.md#zip-code--postal-code-handling) includes format standards, validation fields and lookup tables. Public reference pages state each function’s exact null/undefined behavior.
+Normalization and known-data checks remain country-specific. Preserve leading zeros in strings; a postal code is not a number. The original [postal reference](postal-codes.md#reading-codes) includes format standards, validation fields and lookup tables. Public reference pages state each function’s exact null/undefined behavior.
