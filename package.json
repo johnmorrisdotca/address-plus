@@ -148,7 +148,15 @@
     "united-kingdom",
     "us",
     "usps",
-    "zip-code"
+    "zip-code",
+    "japanese-address",
+    "prefecture",
+    "municipality",
+    "address-validation",
+    "住所",
+    "郵便番号",
+    "都道府県",
+    "市区町村"
   ],
   "author": "John Morris",
   "license": "MIT",
