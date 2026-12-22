@@ -117,7 +117,7 @@ The two big generated tables are written as packed text, not as objects: `munici
 1. Add each change under `## Unreleased` in `CHANGELOG.md` as it lands, in Keep a Changelog style (`### Added`, `### Changed`, `### Fixed`).
 2. From a clean `main`, run `pnpm release <version>` (for example `pnpm release 1.2.0`). It refuses a dirty tree, a branch other than `main`, an empty Unreleased section, and a version that is not greater than the current one. Otherwise it sets the version in `package.json`, moves the Unreleased entries under `## <version> - <today>`, commits `chore(release): <version>`, and tags `v<version>` locally. It pushes nothing.
 3. Delete the local tag (`git tag -d v<version>`) and push the commit only: `git push origin main`. Agents never push a tag.
-4. When CI is green on that commit, John or the coordinating session runs the Release workflow from `main`. It refuses a commit CI has not passed, tags `v<version>`, publishes to npm with provenance by trusted publishing (no token: the package's Trusted Publisher setting on npmjs.com names `release.yml`), and creates the GitHub release with the changelog section as its notes.
+4. When CI is green on that commit, the owner or the coordinating session runs the Release workflow from `main`. It refuses a commit CI has not passed, tags `v<version>`, publishes to npm with provenance by trusted publishing (no token: the package's Trusted Publisher setting on npmjs.com names `release.yml`), and creates the GitHub release with the changelog section as its notes.
 
 Never change the version by hand, and never publish from a laptop.
 
