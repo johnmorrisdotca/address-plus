@@ -76,7 +76,7 @@ getNationFromUKPostcode("CH5 1AA"); // 'WLS': CH5 is in Wales, though most of CH
 parseUKAddress("12 Bath Street, St Helier JE2 4ST").country; // 'JE': Jersey uses Royal Mail's postcodes but is not the UK
 ```
 
-Royal Mail の Postcode Address File の部分を読みます。フラット（`Flat 2`、グラスゴーの `Flat 2/1`）や建物内の名前の付いた部分（`Basement Flat`）、階、建物名、番号、従属する通り、通り（種類は `St` ではなく `Street` と全部書きます）、従属する地区、郵便町、州、どこに書かれていても郵便番号を読み、`BFPO 105` と `GIR 0AA` も読みます。検証は郵便番号の文法（位置ごとに使える文字）と地域を確認し、グレートブリテンでは地区も Ordnance Survey の Code-Point Open（OGL v3。Royal Mail のデータ © Royal Mail copyright and database right 2026 を含みます）で確認します。北アイルランドの地区は公開データにないので、BT の番号は地域までの確認です。
+Royal Mail の Postcode Address File の部分を読みます。フラット（`Flat 2`、グラスゴーの `Flat 2/1`）や建物内の名前の付いた部分（`Basement Flat`）、階、建物名、番号、補助の通り名（dependent thoroughfare）、通り（種類は `St` ではなく `Street` と全部書きます）、補助の地区名（dependent locality）、郵便上の町（post town）、州、どこに書かれていても郵便番号を読み、`BFPO 105` と `GIR 0AA` も読みます。検証は郵便番号の文法（位置ごとに使える文字）と地域を確認し、グレートブリテンでは地区も Ordnance Survey の Code-Point Open（OGL v3。Royal Mail のデータ © Royal Mail copyright and database right 2026 を含みます）で確認します。北アイルランドの地区は公開データにないので、BT の番号は地域までの確認です。
 
 ## フランス
 

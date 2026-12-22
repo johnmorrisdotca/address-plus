@@ -125,7 +125,7 @@ the core and individual country imports remain separate. Read the
 [field guide](docs/embeds.md) for host options, form reset/validity and private
 frame messages. Validation checks format, not whether mail can be delivered.
 
-[埋め込みビルダー](https://johnmorrisdotca.github.io/address-plus/builder.html)で、プレビューと、フレームワークや HTML のコードを確認できます。`@johnmorrisdotca/address-plus/element/define` を読み込み、フォームの中に `<address-field country="CA" name="shipping-address" required></address-field>` を置きます。普通の入力欄と同じように入力した文字を送信し、解析結果はページの中で使えます。任意のブラウザー用の入口には7か国すべての解析が入っています。本体と国ごとの読み込みは別のままです。ホストのオプション、フォームのリセットと有効性、非公開のフレームメッセージは[入力欄の説明](docs/embeds.md)をご覧ください。検証は形を確認するもので、郵便が届くかどうかではありません。
+[埋め込みビルダー](https://johnmorrisdotca.github.io/address-plus/builder.html)で、プレビューと、フレームワークや HTML のコードを確認できます。`@johnmorrisdotca/address-plus/element/define` を読み込み、フォームの中に `<address-field country="CA" name="shipping-address" required></address-field>` を置きます。普通の入力欄と同じように入力した文字を送信し、解析結果はページの中で使えます。任意のブラウザー用の入口には7か国すべての解析が入っています。本体と国ごとの読み込みは別のままです。ページ側のオプション、フォームのリセットと入力チェック、埋め込みフレームとの非公開のメッセージは[入力欄の説明](docs/embeds.md)をご覧ください。検証は形を確認するもので、郵便が届くかどうかではありません。
 
 ### Usage / 使い方
 
@@ -317,7 +317,7 @@ Tests, corpora and measured speed and size are in [Quality and performance](docs
 
 The native field uses a labelled text input and participates in form validity, reset and disabled state. The demo's controls have visible labels, keyboard interaction and live answers. Core data/functions have no UI; a custom host must provide its own labels, focus and error announcements. The [field guide](docs/guides/form-field-and-embeds.md) explains fallback behavior.
 
-入力欄はラベルの付いたテキスト入力で、フォームの有効性の確認、リセット、無効の状態に対応します。デモの操作にはラベルがあり、キーボードで使え、結果はその場で出ます。解析のデータと関数には画面がありません。独自の画面では、ラベル、フォーカス、エラーの読み上げを自分で用意してください。代わりの動きは[入力欄のガイド](docs/guides/ja/form-field-and-embeds.md)で説明しています。
+入力欄はラベルの付いたテキスト入力で、フォームの入力チェック、リセット、無効の状態に対応します。デモの操作にはラベルがあり、キーボードで使え、結果はその場で出ます。解析のデータと関数には画面がありません。独自の画面では、ラベル、フォーカス、エラーの読み上げを自分で用意してください。代わりの動きは[入力欄のガイド](docs/guides/ja/form-field-and-embeds.md)で説明しています。
 
 ## Browser support / 対応するブラウザー
 
@@ -353,7 +353,7 @@ address-plus は、parse-address の形に、型の付いた結果、検証、�
 ## Where it comes from, and where it is used / 出典と利用先
 
 - [REST in Pieces](https://github.com/spxis/rest-in-pieces) - A fake-data REST service that uses address-plus to write invented addresses in seven countries, each in its post's own format with a postcode that exists in the right region, and to validate and format addresses sent to it
-  偽のデータを返す REST サービスです。address-plus で、7か国の架空の住所を、各国の郵便の形と、正しい地域にある郵便番号で作り、送られた住所の検証と整形もします
+  ダミーデータを返す REST サービスです。address-plus で、7か国の架空の住所を、各国の郵便の形と、正しい地域にある郵便番号で作り、送られた住所の検証と整形もします
 - [parse-address](https://github.com/scaleway/parse-address) - Original inspiration and API compatibility target
   発想の元で、API の互換を目指す相手です
 
