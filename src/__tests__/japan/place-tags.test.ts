@@ -62,6 +62,14 @@ describe("the kinds of Japanese place", () => {
     expect(japanesePlaceTags(JP_PREFECTURES[0])).toEqual(["circuit", "prefecture"]);
   });
 
+  it("finds the everyday Japanese groupings", () => {
+    const of = (...ids: string[]) => findJapanesePlaces("", { tag: ids as never });
+    expect(findJapanesePlaces("町村")).toEqual(of("town", "village"));
+    expect(findJapanesePlaces("市町村")).toEqual(of("city", "town", "village"));
+    expect(findJapanesePlaces("市区町村")).toEqual(of("city", "special-ward", "town", "village"));
+    expect(findJapanesePlaces("23区")).toHaveLength(23);
+  });
+
   it("finds a place by code, name, kana or romaji", () => {
     expect(names("13")[0]).toBe("東京都");
     expect(names("オオサカフ")[0]).toBe("大阪府");
