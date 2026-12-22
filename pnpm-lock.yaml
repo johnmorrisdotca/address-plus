@@ -31,14 +31,14 @@ importers:
         specifier: 2.6.10
         version: 2.6.10
       '@johnmorrisdotca/hikidashi':
-        specifier: ^1.0.2
-        version: 1.0.2
+        specifier: ^1.5.0
+        version: 1.5.0
       '@johnmorrisdotca/kazoku-ui':
-        specifier: ^1.4.0
-        version: 1.4.0(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.5.2)(typescript@5.9.3)
+        specifier: ^1.9.0
+        version: 1.9.0(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.5.2)(typescript@5.9.3)
       '@johnmorrisdotca/kuni':
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.22.0
+        version: 1.22.0
       '@playwright/test':
         specifier: ^1.64.0
         version: 1.64.0
@@ -578,12 +578,12 @@ packages:
     resolution: {integrity: sha512-mo5j5X+jIZmJQveBKeS/clAueipV7KgiX1vMgCxam1RNYiqE1w62n0/tJJnHtjW8ZHcQco5gY85jA3mi0L+nSA==}
     engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
 
-  '@johnmorrisdotca/hikidashi@1.0.2':
-    resolution: {integrity: sha512-mfFFba0WP6k+6F8KmcREsLUNlrfpkGm3Y2IcgL0vNxj+GfcwyQjklUbxOK2fL+uoPAGl3ZN8CJb2RofB8qboYw==}
+  '@johnmorrisdotca/hikidashi@1.5.0':
+    resolution: {integrity: sha512-K+OMq62u7CuLkZh34TWP8h0bNDy1dQZcBa6t1/+1DhUiGkHIVaug1Fb5gQTNp1h4B7qEPJTsJbNY+h+o5NgyMA==}
     engines: {node: '>=22'}
 
-  '@johnmorrisdotca/kazoku-ui@1.4.0':
-    resolution: {integrity: sha512-9CYszmT7ZZG8YLftbqF6JMLlxBcO3CfbsBIeJedWGTwxVR8exl4WbA1R4vLKgcqBTZLR8NxoRD9QCca6ydlNcA==}
+  '@johnmorrisdotca/kazoku-ui@1.9.0':
+    resolution: {integrity: sha512-Q8Ee066wvrc521uUKaQZO2li/I1c2Ql0kr2t3NvzL++9F26bqrHuojvlgBlGNGFiInHy6thgyW9WRzAlUL+qNA==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -604,8 +604,8 @@ packages:
       typescript:
         optional: true
 
-  '@johnmorrisdotca/kuni@1.1.0':
-    resolution: {integrity: sha512-5GFfOXNtd0VOSAqp43wHc9vxS1VLMReHdgRBWmcdfbrJW9dVY+0fWxOBIXeGrWQoy4ZF7IhFGJbg8PZKfMMqCw==}
+  '@johnmorrisdotca/kuni@1.22.0':
+    resolution: {integrity: sha512-AiVOLGgP9RlGWoK394Ka/+OBGz2/n1xfCK/iR5IUxz/Tc/NVByhmxsYqQu0o1esJywJBPPzpkMqbh/3nl60hwg==}
     engines: {node: '>=24'}
 
   '@jridgewell/gen-mapping@0.3.13':
@@ -2593,16 +2593,16 @@ snapshots:
     dependencies:
       '@sinclair/typebox': 0.27.12
 
-  '@johnmorrisdotca/hikidashi@1.0.2': {}
+  '@johnmorrisdotca/hikidashi@1.5.0': {}
 
-  '@johnmorrisdotca/kazoku-ui@1.4.0(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.5.2)(typescript@5.9.3)':
+  '@johnmorrisdotca/kazoku-ui@1.9.0(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.5.2)(typescript@5.9.3)':
     optionalDependencies:
       esbuild: 0.28.2
       marked: 18.1.1
       pagefind: 1.5.2
       typescript: 5.9.3
 
-  '@johnmorrisdotca/kuni@1.1.0': {}
+  '@johnmorrisdotca/kuni@1.22.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
