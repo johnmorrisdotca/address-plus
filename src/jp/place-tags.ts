@@ -76,14 +76,14 @@ const JP_TAGS = [
     id: "circuit",
     en: "Circuit",
     ja: "道",
-    fr: "Territoire (dō)",
+    fr: "Préfecture (dō)",
     de: "Präfektur (Dō)",
     reading: "どう",
     parent: "prefecture",
     search: {
       en: ["circuits"],
       ja: ["北海道"],
-      fr: ["territoires"],
+      fr: ["préfectures (dō)"],
       de: ["Dō-Präfekturen"],
     },
   },
@@ -97,7 +97,7 @@ const JP_TAGS = [
     parent: "prefecture",
     search: {
       en: ["urban prefectures"],
-      ja: ["京都府と大阪府"],
+      ja: ["二府"],
       fr: ["préfectures urbaines"],
       de: ["Stadtpräfekturen"],
     },
@@ -112,7 +112,7 @@ const JP_TAGS = [
     parent: "prefecture",
     search: {
       en: ["ken"],
-      ja: ["各県"],
+      ja: ["43県"],
       fr: ["ken"],
       de: ["Ken-Präfekturen"],
     },
@@ -126,7 +126,7 @@ const JP_TAGS = [
     reading: "し",
     search: {
       en: ["cities"],
-      ja: ["都市"],
+      ja: ["都市", "市町村", "市区町村"],
       fr: ["villes"],
       de: ["Städte"],
     },
@@ -155,7 +155,7 @@ const JP_TAGS = [
     reading: "く",
     search: {
       en: ["wards"],
-      ja: ["市と都の区"],
+      ja: ["行政区と特別区"],
       fr: ["arrondissements"],
       de: ["Stadtbezirke"],
     },
@@ -185,7 +185,7 @@ const JP_TAGS = [
     parent: "ward",
     search: {
       en: ["special wards"],
-      ja: ["東京23区"],
+      ja: ["東京23区", "23区", "市区町村"],
       fr: ["arrondissements spéciaux"],
       de: ["Sonderbezirke"],
     },
@@ -199,7 +199,7 @@ const JP_TAGS = [
     reading: "まち",
     search: {
       en: ["towns"],
-      ja: ["ちょう"],
+      ja: ["ちょう", "町村", "市町村", "市区町村"],
       fr: ["bourgs"],
       de: ["Kleinstädte"],
     },
@@ -213,7 +213,7 @@ const JP_TAGS = [
     reading: "むら",
     search: {
       en: ["villages"],
-      ja: ["そん"],
+      ja: ["そん", "町村", "市町村", "市区町村"],
       fr: ["villages"],
       de: ["Dörfer"],
     },
