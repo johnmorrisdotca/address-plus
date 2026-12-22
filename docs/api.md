@@ -3998,6 +3998,52 @@ console.log(ZIP_VALIDATION_PATTERNS.POTENTIAL_ZIP.test("98101"));
 
 ## @johnmorrisdotca/address-plus/jp
 
+### findJapanesePlaces
+
+function
+
+```ts
+findJapanesePlaces(text?: string, options?: FindJapanesePlacesOptions): (JapanesePrefecture | JapaneseMunicipality)[]
+```
+
+The prefectures, designated cities and municipalities that a code, a name, a reading, romaji or a kind finds: codes first, then whole names, then names with a word beginning so, then places of the kind the whole text names. A kind is named in English, Japanese, French or German. Places keep the table's order within a rank: prefectures, designated cities, then municipalities.
+
+- `text`: What to look for. An empty text keeps every place that passes the filters.
+- `options`: Kinds and a prefecture to keep.
+- Returns: The matching places, best first.
+
+```js
+import { findJapanesePlaces } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(findJapanesePlaces("designated cities").length);
+// → 20
+console.log(findJapanesePlaces("特別区").length);
+// 23
+```
+
+### FindJapanesePlacesOptions
+
+type
+
+```ts
+type FindJapanesePlacesOptions = {
+  /** Keep places of any of these kinds. An empty list leaves the filter open. */
+  readonly tag?: JapanesePlaceTagId | readonly JapanesePlaceTagId[];
+  /** Keep the places of one prefecture, by its JIS code. */
+  readonly prefecture?: string;
+};
+```
+
+Filters for `findJapanesePlaces`.
+
+```js
+import { findJapanesePlaces, type FindJapanesePlacesOptions } from "@johnmorrisdotca/address-plus/jp";
+
+const options: FindJapanesePlacesOptions = { prefecture: "13", tag: "village" };
+console.log(findJapanesePlaces("", options).length);
+// 7
+```
+
 ### findMunicipalitiesByName
 
 function
@@ -4276,6 +4322,78 @@ console.log(findMunicipalityByCode("13101"));
 // {"code":"13101","prefecture":"13","name":"千代田区","kana":"チヨダク","romaji":"Chiyoda-ku"}
 ```
 
+### JapanesePlaceTag
+
+type
+
+```ts
+type JapanesePlaceTag = {
+  readonly id: string;
+  readonly en: string;
+  readonly ja: string;
+  readonly fr: string;
+  readonly de: string;
+  /** The Japanese name as it is read, in hiragana. */
+  readonly reading: string;
+  /** The broader kind this one belongs to. */
+  readonly parent?: string;
+  readonly search: {
+    readonly en: readonly string[];
+    readonly ja: readonly string[];
+    readonly fr: readonly string[];
+    readonly de: readonly string[];
+  };
+};
+```
+
+A kind of prefecture or municipality, with its names, its Japanese reading and the words a search accepts for it.
+
+```js
+import { JP_TAGS, type JapanesePlaceTag } from "@johnmorrisdotca/address-plus/jp";
+
+const village: JapanesePlaceTag | undefined = JP_TAGS.find((tag) => tag.id === "village");
+console.log(village?.ja);
+// "村"
+```
+
+### JapanesePlaceTagId
+
+type
+
+```ts
+type JapanesePlaceTagId = (typeof JP_TAGS)[number]["id"];
+```
+
+The ID of one of the kinds in `JP_TAGS`.
+
+```js
+import type { JapanesePlaceTagId } from "@johnmorrisdotca/address-plus/jp";
+
+const kind: JapanesePlaceTagId = "special-ward";
+console.log(kind);
+// "special-ward"
+```
+
+### japanesePlaceTags
+
+function
+
+```ts
+japanesePlaceTags(place: JapanesePrefecture | JapaneseMunicipality): JapanesePlaceTagId[]
+```
+
+The kinds of a prefecture or municipality, broader kinds included.
+
+- `place`: A prefecture or municipality from the tables.
+- Returns: Its kind IDs, sorted.
+
+```js
+import { findPrefecture, japanesePlaceTags } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(japanesePlaceTags(findPrefecture("Osaka")!));
+// ["prefecture","urban-prefecture"]
+```
+
 ### JapanesePrefecture
 
 type
@@ -4406,6 +4524,23 @@ import { JP_PREFECTURES } from "@johnmorrisdotca/address-plus/jp";
 
 console.log(JP_PREFECTURES.length);
 // 47
+```
+
+### JP_TAGS
+
+const
+
+```ts
+JP_TAGS: readonly [{ readonly id: "prefecture"; readonly en: "Prefecture"; readonly ja: "都道府県"; readonly fr: "Préfecture"; readonly de: "Präfektur"; readonly reading: "とどうふけん"; readonly search: { readonly en: readonly ["prefectures"]; readonly ja: readonly ["とどうふけん"]; readonly fr: readonly ["préfectures"]; readonly de: readonly ["Präfekturen"]; }; }, { readonly id: "metropolis"; readonly en: "Metropolis"; readonly j…
+```
+
+The kinds `findJapanesePlaces` knows.
+
+```js
+import { JP_TAGS } from "@johnmorrisdotca/address-plus/jp";
+
+console.log(JP_TAGS.filter((tag) => "parent" in tag && tag.parent === "ward").map((tag) => tag.id));
+// ["designated-city-ward","special-ward"]
 ```
 
 ### kanjiNumeralsToDigits

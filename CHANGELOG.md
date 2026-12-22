@@ -4,6 +4,10 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 
 ## Unreleased
 
+### Added
+
+- Browse Japan's places by kind from `/jp`: `findJapanesePlaces` finds prefectures, designated cities and municipalities by name, reading, romaji, code or kind, such as "designated cities", "special wards" or "villages", in English, Japanese, French and German. `JP_TAGS` lists the 14 kinds and `japanesePlaceTags` gives a record's. The address lookups are unchanged. `/jp` grows from 242,659 to 247,919 bytes minified (57.5 to 59.1 kB gzipped); the root is unchanged. / `/jp`から日本の地名を種類で探せるようになりました。`findJapanesePlaces`は、都道府県、政令指定都市、市区町村を、名前、読み、ローマ字、コード、種類（「政令指定都市」「特別区」「村」など）で探します。種類は英語、日本語、フランス語、ドイツ語で指定できます。`JP_TAGS`に14種類があり、`japanesePlaceTags`で各データの種類を調べられます。住所の検索は変わりません。`/jp`は最小化後242,659バイトから247,919バイト（gzipで57.5 kBから59.1 kB）になります。ルートの入口は変わりません。
+
 ### Changed
 
 - Package-owned build and maintenance scripts and browser tests now use TypeScript checked by `pnpm check`. The Pages demo still serves JavaScript. / パッケージ独自のビルド・保守スクリプトとブラウザテストをTypeScriptに移行し、`pnpm check`で型を検査します。Pagesのデモは引き続きJavaScriptを配信します。

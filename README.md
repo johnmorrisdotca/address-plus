@@ -671,6 +671,18 @@ findMunicipalitiesByName("府中市"); // [Tokyo's 府中市, Hiroshima's 府中
 
 The tables are exported as `JP_PREFECTURES`, `JP_MUNICIPALITIES`, `JP_DESIGNATED_CITIES` (the twenty cities with wards, which the parser accepts without a ward), `JP_POSTAL_PREFIXES` and `JP_POSTAL_EXCEPTIONS` (the 236 codes that belong to another prefecture than the rest of their three-digit prefix).
 
+#### Places by kind
+
+`findJapanesePlaces`, from `/jp`, browses the prefectures, designated cities and municipalities by name, reading, romaji, code or kind. Kinds are named in English, Japanese, French and German (`JP_TAGS`), and `japanesePlaceTags` gives the kinds of one record. They are read from each record's code and name.
+
+```js
+import { findJapanesePlaces } from "@johnmorrisdotca/address-plus/jp";
+
+findJapanesePlaces("designated cities").length; // 20
+findJapanesePlaces("特別区").length; // 23
+findJapanesePlaces("villages", { prefecture: "13" }).length; // 7
+```
+
 #### Japan Only
 
 `@johnmorrisdotca/address-plus/jp` is the Japanese module on its own: the parser, the formatters, `validateJapaneseAddress`, the lookups and the tables, without the US and Canadian parser.
@@ -905,7 +917,7 @@ Parsing and known postal-data checks do not establish deliverability or occupanc
 ### Performance
 
 - **One small dependency**: `fast-levenshtein`, for fuzzy state and province names; hikidashi is bundled in
-- **Size**: the root is 101.8 kB minified and gzipped, `/jp` 57.5 kB, `/au` 7.2 kB, `/gb` 8.8 kB, `/de` 12.3 kB and `/fr` 9.3 kB; the optional field entries are 130.4 kB each. [The measured sizes](docs/bundle-size.json) are refreshed with `pnpm size --write`
+- **Size**: the root is 101.8 kB minified and gzipped, `/jp` 59.1 kB, `/au` 7.2 kB, `/gb` 8.8 kB, `/de` 12.3 kB and `/fr` 9.3 kB; the optional field entries are 130.4 kB each. [The measured sizes](docs/bundle-size.json) are refreshed with `pnpm size --write`
 - **Fast**: a US or Canadian address parses in about 10 microseconds. `pnpm bench` measures speed, load time and size; [the performance guide](docs/guides/performance.md) has the numbers
 
 ## Accessibility
