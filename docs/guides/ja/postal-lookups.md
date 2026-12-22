@@ -37,4 +37,4 @@ console.log(parseDutchPostcode("1015cj"),parseSpanishPostcode("28014"),parseItal
 console.log(parseIndianPostcode("560 038"),parseKoreanPostcode("04524"),getStateFromBrazilianPostcode("01310-200"));
 ```
 
-正規化と収録データの確認は国ごとです。先頭の0を文字列として保ち、郵便番号を数値にしません。元の[郵便の説明](../../../README.md#zip-code--postal-code-handling)には形式、確認の項目、地域の検索があります。個別のAPIのページで、nullとundefinedの正確な意味を読めます。
+正規化と収録データの確認は国ごとです。先頭の0を文字列として保ち、郵便番号を数値にしません。元の[郵便の説明](postal-codes.md#郵便番号の読み取り)には形式、確認の項目、地域の検索があります。個別のAPIのページで、nullとundefinedの正確な意味を読めます。

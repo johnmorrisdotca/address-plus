@@ -26,4 +26,4 @@ if(!address) throw new Error("This example did not parse.");
 console.log(formatJapanese(address,{blockStyle:"markers",multiline:false}),formatJapaneseEnglish(address,{includeCountry:false}));
 ```
 
-日本語と日本の住所の英語表記は、別の選択です。書式を整えても、不明な市区町村を修正したり配達を証明したりはしません。元の[書式の基準](../../../README.md#format-standards)と[日本の書式](../../../README.md#formatting)を読めます。
+日本語と日本の住所の英語表記は、別の選択です。書式を整えても、不明な市区町村を修正したり配達を証明したりはしません。元の[書式の基準](postal-codes.md#形式の決まり)と[日本の書式](japanese-addresses.md#書式)を読めます。

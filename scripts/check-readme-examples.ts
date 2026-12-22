@@ -2,8 +2,8 @@
 // file under .readme-examples/, which imports the package by its name exactly as a reader would (the package names itself
 // through its `exports`, so this is the built package in this checkout). TypeScript blocks are type-checked together with the
 // compiler's own strictness and then run; JavaScript blocks are run. Flags on the fence: `no-run` type-checks and does not run
-// (the block needs a browser or a server), `no-check` skips the block (an excerpt). A block that fails is named by its line in
-// README.md. The examples in the TSDoc of every export are run by `pnpm docs:check` and `pnpm docs:legacy-check`.
+// (the block needs a browser or a server), `no-check` skips the block (an excerpt). A block that fails is named by its file and
+// line. The examples in the TSDoc of every export are run by `pnpm docs:check` and `pnpm docs:legacy-check`.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,7 +12,9 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-const readme = readFileSync(join(root, "README.md"), "utf8").replace(/\r\n/g, "\n");
+// The README, and the guides its longer examples were moved to.
+const guides = ["using-the-parser", "calls-and-fields", "postal-codes", "japanese-addresses", "other-countries"];
+const files = ["README.md", ...guides.map((name) => `docs/guides/${name}.md`)];
 const work = join(root, ".readme-examples");
 rmSync(work, { recursive: true, force: true });
 mkdirSync(work, { recursive: true });
@@ -34,19 +36,22 @@ function fencedBlocks(text: string) {
 }
 
 const blocks = [];
-for (const block of fencedBlocks(readme)) {
+for (const [name, block] of files.flatMap((name) =>
+  fencedBlocks(readFileSync(join(root, name), "utf8").replace(/\r\n/g, "\n")).map((block) => [name, block] as const),
+)) {
   const [language, ...flags] = block.info.split(/\s+/);
   if (!["ts", "js", "mjs"].includes(language) || flags.includes("no-check")) continue;
   const typescript = language === "ts";
   // A block is a module, so that its `await`s and its names are its own.
   // A block that uses require() is a CommonJS one, as the Node.js section shows.
   const extension = typescript ? "ts" : /\brequire\(/.test(block.body) ? "cjs" : "mjs";
-  const file = join(work, `line-${block.line}.${extension}`);
+  const stem = name.replace(/^.*\//, "").replace(/\.md$/, "");
+  const file = join(work, `${stem}-line-${block.line}.${extension}`);
   writeFileSync(file, extension === "cjs" ? `${block.body}\n` : `${block.body}\nexport {};\n`);
-  blocks.push({ file, line: block.line, typescript, run: !flags.includes("no-run") });
+  blocks.push({ file, name, line: block.line, typescript, run: !flags.includes("no-run") });
 }
 if (!blocks.length) {
-  console.error("README.md has no ts or js block to run");
+  console.error("the README and its guides have no ts or js block to run");
   process.exit(1);
 }
 
@@ -78,9 +83,9 @@ if (typed.length) {
     failed += 1;
     const lineOf = (text: string) =>
       text.replace(
-        /\.readme-examples\/line-(\d+)\.ts\((\d+),(\d+)\)/g,
-        (_match, block: string, row: string, column: string) =>
-          `README.md:${Number(block) + Number(row)}:${column} (block at line ${block})`,
+        /\.readme-examples\/([\w-]+?)-line-(\d+)\.ts\((\d+),(\d+)\)/g,
+        (_match, stem: string, block: string, row: string, column: string) =>
+          `${files.find((name) => name.endsWith(`${stem}.md`))}:${Number(block) + Number(row)}:${column} (block at line ${block})`,
       );
     console.error(`FAIL type check of the README's TypeScript blocks:\n${lineOf(checked.stdout + checked.stderr)}`);
   } else console.log(`ok   ${typed.length} TypeScript block${typed.length === 1 ? "" : "s"} type-check`);
@@ -92,12 +97,12 @@ for (const block of blocks) {
   if (ran.status !== 0) {
     failed += 1;
     console.error(
-      `FAIL README.md line ${block.line}: the block did not run\n${(ran.stderr || ran.stdout).trim().split("\n").slice(0, 12).join("\n")}`,
+      `FAIL ${block.name} line ${block.line}: the block did not run\n${(ran.stderr || ran.stdout).trim().split("\n").slice(0, 12).join("\n")}`,
     );
   } else {
     const printed = ran.stdout.trim();
     console.log(
-      `ok   README.md line ${block.line} ran${printed ? `: ${printed.split("\n").slice(0, 4).join(" | ").slice(0, 110)}` : ""}`,
+      `ok   ${block.name} line ${block.line} ran${printed ? `: ${printed.split("\n").slice(0, 4).join(" | ").slice(0, 110)}` : ""}`,
     );
   }
 }

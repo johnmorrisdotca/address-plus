@@ -26,4 +26,4 @@ if(!address) throw new Error("This example did not parse.");
 console.log(formatJapanese(address,{blockStyle:"markers",multiline:false}),formatJapaneseEnglish(address,{includeCountry:false}));
 ```
 
-Japanese and Japanese-English formatting are separate choices. Formatting a parsed address does not repair an unknown municipality or prove delivery. The original [format standards](../../README.md#format-standards) and [Japanese formatting](../../README.md#formatting) remain available.
+Japanese and Japanese-English formatting are separate choices. Formatting a parsed address does not repair an unknown municipality or prove delivery. The original [format standards](postal-codes.md#format-standards) and [Japanese formatting](japanese-addresses.md#formatting) remain available.
