@@ -16,6 +16,6 @@ description: テスト、住所データ、サイズ、速さです。
 
 ## 性能
 
-- **小さな依存が1つ**：州名のあいまい一致の `fast-levenshtein`。hikidashi はビルドに含めています
-- **サイズ**：本体は minify と gzip で 101.8 kB、`/jp` 59.1 kB、`/au` 7.2 kB、`/gb` 8.8 kB、`/de` 12.3 kB、`/fr` 9.3 kB。任意の入力欄の入口はそれぞれ 130.4 kB です。[測定したサイズ](../../bundle-size.json)は `pnpm size --write` で更新します
+- **依存なし**：州名のあいまい一致はパッケージ自身のコードで行います。hikidashi はビルドに含めています
+- **サイズ**：本体は minify と gzip で 100.6 kB、`/jp` 59.1 kB、`/au` 7.2 kB、`/gb` 8.8 kB、`/de` 12.3 kB、`/fr` 9.3 kB。任意の入力欄の入口はそれぞれ 129.5 kB です。[測定したサイズ](../../bundle-size.json)は `pnpm size --write` で更新します
 - **速さ**：アメリカやカナダの住所1件は約 10 マイクロ秒で解析します。`pnpm bench` が速さ、読み込み時間、サイズを測ります。数値は[性能のガイド](performance.md)にあります

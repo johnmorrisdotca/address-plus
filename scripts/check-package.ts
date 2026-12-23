@@ -224,6 +224,29 @@ function checkCountryBundles(installed: string) {
   }
 }
 
+// Code built into the package is code it ships, and another author's code must travel with that author's licence
+// notice. So the package installs nothing, and the only outside modules its source maps name are the family's own.
+function checkOwnCode(installed: string) {
+  const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8")) as {
+    dependencies?: Record<string, string>;
+  };
+  const dependencies = Object.keys(manifest.dependencies ?? {});
+  if (dependencies.length > 0) fail(`the packed package has runtime dependencies: ${dependencies.join(", ")}`);
+  prove("the packed package has no runtime dependencies");
+
+  const dist = join(installed, "dist");
+  const maps = readdirSync(dist, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".map"));
+  if (maps.length === 0) fail("the packed package has no source maps to read what was built in from");
+  for (const file of maps) {
+    const { sources } = JSON.parse(readFileSync(join(dist, file), "utf8")) as { sources: string[] };
+    const outside = sources.find(
+      (source) => source.includes("node_modules/") && !source.includes("/node_modules/@johnmorrisdotca/"),
+    );
+    if (outside) fail(`dist/${file} has another author's code built in: ${outside}`);
+  }
+  prove(`the ${maps.length} built files carry no code from outside the family's own packages`);
+}
+
 function main() {
   for (const file of [
     "dist/index.js",
@@ -289,6 +312,7 @@ function main() {
     checkTypes(project);
     checkJpBundle(join(project, "node_modules", ...PACKAGE_NAME.split("/")));
     checkCountryBundles(join(project, "node_modules", ...PACKAGE_NAME.split("/")));
+    checkOwnCode(join(project, "node_modules", ...PACKAGE_NAME.split("/")));
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
