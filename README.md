@@ -1,6 +1,6 @@
-<p align="center"><a href="https://johnmorrisdotca.github.io/address-plus/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/address-plus/main/docs/images/thumbnail-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/address-plus/main/docs/images/thumbnail.png" alt="address-plus: six addresses laid out the way their post offices ask, on labels." width="1200"></picture></a></p>
+<p align="center"><a href="https://johnmorrisdotca.github.io/address-plus/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/address-plus/main/docs/images/thumbnail-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/address-plus/main/docs/images/thumbnail.png" alt="Address Plus: six addresses laid out the way their post offices ask, on labels." width="1200"></picture></a></p>
 
-<h1 align="center">address-plus <sub>アドレスプラス</sub> — US and Canadian address parser</h1>
+<h1 align="center">Address Plus <sub>アドレスプラス</sub> — US and Canadian address parser</h1>
 
 <p align="center">アメリカとカナダの住所を解析するパッケージ</p>
 
@@ -346,14 +346,14 @@ The [architecture guide](docs/guides/architecture.md) explains the root parser, 
 
 ## The name / 名前の由来
 
-address-plus extends the parse-address style with typed results, validation, formatting, comparison and country modules. アドレスプラス is the Japanese reading used by the shared family pages.
+Address Plus extends the parse-address style with typed results, validation, formatting, comparison and country modules. アドレスプラス is the Japanese reading used by the shared family pages.
 
-address-plus は、parse-address の形に、型の付いた結果、検証、書式、比較、国のモジュールを加えたものです。アドレスプラスは、シリーズのページで使う日本語の読みです。
+Address Plus は、parse-address の形に、型の付いた結果、検証、書式、比較、国のモジュールを加えたものです。アドレスプラスは、シリーズのページで使う日本語の読みです。
 
 ## Where it comes from, and where it is used / 出典と利用先
 
-- [REST in Pieces](https://github.com/spxis/rest-in-pieces) - A fake-data REST service that uses address-plus to write invented addresses in seven countries, each in its post's own format with a postcode that exists in the right region, and to validate and format addresses sent to it
-  ダミーデータを返す REST サービスです。address-plus で、7か国の架空の住所を、各国の郵便の形と、正しい地域にある郵便番号で作り、送られた住所の検証と整形もします
+- [REST in Pieces](https://github.com/spxis/rest-in-pieces) - A fake-data REST service that uses Address Plus to write invented addresses in seven countries, each in its post's own format with a postcode that exists in the right region, and to validate and format addresses sent to it
+  ダミーデータを返す REST サービスです。Address Plus で、7か国の架空の住所を、各国の郵便の形と、正しい地域にある郵便番号で作り、送られた住所の検証と整形もします
 - [parse-address](https://github.com/scaleway/parse-address) - Original inspiration and API compatibility target
   発想の元で、API の互換を目指す相手です
 

@@ -13,7 +13,7 @@ description: スクリプトを使えないページでも、デモの埋め込�
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>address-plus in an iframe</title>
+    <title>Address Plus in an iframe</title>
   </head>
   <body>
     <iframe

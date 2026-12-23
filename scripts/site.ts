@@ -21,7 +21,7 @@ import { BUILDER_DESCRIPTION, FRAME_TEXTS, framed, frameEmbed, INDEX_DESCRIPTION
 import { siteCorpus } from "./site-corpus.ts";
 
 const { id } = MEMBER;
-const ALT = "address-plus: six addresses laid out the way their post offices ask, on labels.";
+const ALT = "Address Plus: six addresses laid out the way their post offices ask, on labels.";
 
 // The lines of "Using it": each is run against the built package, and the answer it gives is written after it.
 const USES = {

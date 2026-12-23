@@ -25,7 +25,7 @@ The page.
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>address-plus with Vite</title>
+    <title>Address Plus with Vite</title>
   </head>
   <body>
     <address-field country="US" label="Shipping address" value="1600 Pennsylvania Ave NW, Washington, DC 20500" validate></address-field>
