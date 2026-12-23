@@ -12,7 +12,7 @@ The demo parses, validates, formats, compares and cleans addresses in your brows
 
 デモは、住所の解析、検証、書式の整形、比較、整理をブラウザーで行います。対応する14か国の住所の一覧を貼り付けて、結果を CSV、JSON、テキスト、Markdown、SQL で保存できます。日本の住所の各部分を調べたり、3,689 件の住所データ（既知の未対応を含みます）をすべて実行したりもできます。入力した内容は、ページの URL やコピーしたリンクに入ることがあります。
 
-<p align="center"><img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-2f5d4a"> <a href="https://johnmorrisdotca.github.io/address-plus/docs/api/main/index.html"><img alt="101.8 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-101.8%20kB-2f5d4a"></a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/address-plus#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a></p>
+<p align="center"><img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-2f5d4a"> <a href="https://johnmorrisdotca.github.io/address-plus/docs/api/main/index.html"><img alt="100.6 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-100.6%20kB-2f5d4a"></a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/address-plus#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a></p>
 
 <table align="center">
 <tr>
@@ -80,8 +80,8 @@ For forms, imports and local tools that need structured address fields, known po
   **住所の部品**：番地、通り、部屋、市、州、郵便番号
 - **Batch Processing**: Efficiently process multiple addresses with performance statistics
   **まとめて処理**：多くの住所を効率よく処理し、性能の統計も返します
-- **One Small Dependency**: `fast-levenshtein`, for fuzzy state and province names (kanji numerals are read with `@johnmorrisdotca/hikidashi`, bundled into the build)
-  **小さな依存が1つ**：州名のあいまい一致に `fast-levenshtein` を使います（漢数字はビルドに含めた `@johnmorrisdotca/hikidashi` で読みます）
+- **No Dependencies**: fuzzy state and province names are matched with the package's own code (kanji numerals are read with `@johnmorrisdotca/hikidashi`, bundled into the build)
+  **依存なし**：州名のあいまい一致はパッケージ自身のコードで行います（漢数字はビルドに含めた `@johnmorrisdotca/hikidashi` で読みます）
 - **TypeScript First**: Full type definitions included
   **TypeScript 対応**：型定義がすべて含まれます
 - **parse-address Migration**: The same parser call names, with a snake-case option and [a guide to fields and differences in results](docs/MIGRATING_FROM_PARSE_ADDRESS.md)

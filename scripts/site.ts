@@ -329,7 +329,7 @@ function page(uses: string[]) {
       description: INDEX_DESCRIPTION,
       ogTitle: "address-plus アドレスプラス — US and Canadian address parser",
       ogDescription:
-        "Parse, validate, format and compare addresses from the US, Canada, Japan, Australia, France, Germany and the UK, including Japanese script, romaji and full-width digits. One small dependency.",
+        "Parse, validate, format and compare addresses from the US, Canada, Japan, Australia, France, Germany and the UK, including Japanese script, romaji and full-width digits. No dependencies.",
     }),
     thumbnail: thumbnailHead(JSON.parse(readFileSync("package.json", "utf8")), { alt: ALT }),
     icon: ICON,
@@ -369,8 +369,8 @@ const uses = Object.entries(USES).map(([key, code]) =>
 rmSync("site", { recursive: true, force: true });
 mkdirSync("site", { recursive: true });
 cpSync("demo", "site", { recursive: true });
-// The browser gets the whole library as one ES module (fast-levenshtein, which is CommonJS, and hikidashi bundled in),
-// and each country module as one of its own.
+// The browser gets the whole library as one ES module (hikidashi bundled in), and each country module as one of
+// its own.
 await build({
   config: false,
   entry: {

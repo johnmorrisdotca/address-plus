@@ -152,7 +152,7 @@ English and Japanese, come from kuni (`@johnmorrisdotca/kuni` 1.1.0). kuni is a 
 `pnpm data:countries` copies the twelve rows into `src/constants/au/states.data.ts` and
 `src/constants/gb/nations.data.ts`. The alternative, importing kuni inside the `/au` and `/gb` entries, would have
 made it a runtime dependency for everyone who installs the package, to read twelve rows that change once a decade.
-The package keeps its one runtime dependency (`fast-levenshtein`).
+The package has no runtime dependencies.
 
 Germany's sixteen Länder, with their ISO 3166-2 codes and names in English and Japanese, are kuni's, copied like Australia's
 states. France's departments, regions and overseas collectivities are not kuni's: kuni 1.1.0 has France's regions and the

@@ -16,6 +16,6 @@ description: The tests, the corpora, the size and the speed.
 
 ## Performance
 
-- **One small dependency**: `fast-levenshtein`, for fuzzy state and province names; hikidashi is bundled in
-- **Size**: the root is 101.8 kB minified and gzipped, `/jp` 59.1 kB, `/au` 7.2 kB, `/gb` 8.8 kB, `/de` 12.3 kB and `/fr` 9.3 kB; the optional field entries are 130.4 kB each. [The measured sizes](../bundle-size.json) are refreshed with `pnpm size --write`
+- **No dependencies**: fuzzy state and province names are matched with the package's own code; hikidashi is bundled in
+- **Size**: the root is 100.6 kB minified and gzipped, `/jp` 59.1 kB, `/au` 7.2 kB, `/gb` 8.8 kB, `/de` 12.3 kB and `/fr` 9.3 kB; the optional field entries are 129.5 kB each. [The measured sizes](../bundle-size.json) are refreshed with `pnpm size --write`
 - **Fast**: a US or Canadian address parses in about 10 microseconds. `pnpm bench` measures speed, load time and size; [the performance guide](performance.md) has the numbers

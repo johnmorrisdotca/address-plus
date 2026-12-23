@@ -26,6 +26,6 @@ export default defineConfig({
   minify: false,
   target: "es2022",
   outDir: "dist",
-  // Bundle both helpers so the form field also loads directly in a browser without an import map.
-  noExternal: ["@johnmorrisdotca/hikidashi", "fast-levenshtein"],
+  // Bundle hikidashi so the form field also loads directly in a browser without an import map.
+  noExternal: ["@johnmorrisdotca/hikidashi"],
 });
