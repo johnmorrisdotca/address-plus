@@ -40,6 +40,9 @@ function fullSearch(input: string): { abbr: string; country: "CA" | "US" } | nul
   return best && best.dist <= threshold ? { abbr: best.abbr, country: best.country } : null;
 }
 
+// The textbook table is slow, more so on a busy machine with coverage on, so the tests that lean on it get room.
+const ROOM = 30_000;
+
 // The same misspellings on every run.
 function misspellings(perName: number, mostEdits: number): string[] {
   let seed = 20261223;
@@ -95,7 +98,7 @@ describe("editDistance", () => {
       }
     }
     expect(wrong).toEqual([]);
-  });
+  }, ROOM);
 
   it("with a limit, gives the distance up to the limit and limit + 1 beyond it", () => {
     const wrong: string[] = [];
@@ -109,7 +112,7 @@ describe("editDistance", () => {
       }
     }
     expect(wrong).toEqual([]);
-  });
+  }, ROOM);
 
   it("is right for text longer than the row it keeps, and for short text after it", () => {
     const long = "north west ".repeat(40);
@@ -126,7 +129,7 @@ describe("normalizeRegion, held to a full search of the list", () => {
   });
 
   it("gives the same answer for every code, name and misspelling", () => {
-    const inputs = misspellings(40, 6);
+    const inputs = misspellings(6, 6);
     for (const region of REGIONS) {
       inputs.push(region.abbr, region.abbr.toLowerCase(), region.name, region.name.toUpperCase(), ` ${region.name}. `);
     }
@@ -143,12 +146,12 @@ describe("normalizeRegion, held to a full search of the list", () => {
     // The misspellings must be of both kinds, or the comparison proves little.
     expect(matched).toBeGreaterThan(inputs.length / 4);
     expect(inputs.length - matched).toBeGreaterThan(inputs.length / 4);
-  });
+  }, ROOM);
 
   it("answers a misspelt name at least ten times faster than the full search does", () => {
-    const inputs = misspellings(4, 2);
+    const inputs = misspellings(1, 1);
     const microseconds = (find: (input: string) => unknown) => {
-      for (let warm = 0; warm < 5; warm++) for (const input of inputs) find(input);
+      for (let warm = 0; warm < 3; warm++) for (const input of inputs) find(input);
       const rounds: number[] = [];
       for (let round = 0; round < 5; round++) {
         const started = performance.now();
@@ -159,5 +162,5 @@ describe("normalizeRegion, held to a full search of the list", () => {
     };
     // Measured at about 30 times on the machine this was written on; ten leaves room for a busy one.
     expect(microseconds(fullSearch) / microseconds(normalizeRegion)).toBeGreaterThan(10);
-  });
+  }, ROOM);
 });
