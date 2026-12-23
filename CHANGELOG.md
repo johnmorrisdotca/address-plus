@@ -4,6 +4,12 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 
 ## Unreleased
 
+## 1.12.1 - 2026-12-23
+
+### Fixed
+
+- Buttons, tabs and other controls are no longer selected as text when they are pressed or dragged. / ボタンやタブなどを押したりドラッグしたりしても、文字が選択されなくなりました。
+
 ## 1.12.0 - 2026-12-23
 
 ### Added

@@ -3,3 +3,5 @@ minimumReleaseAgeExclude: ["@johnmorrisdotca/*"]
 strictDepBuilds: true
 onlyBuiltDependencies:
   - esbuild
+overrides:
+  "esbuild@<0.28.1": ^0.28.1
