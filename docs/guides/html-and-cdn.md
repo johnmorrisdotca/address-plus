@@ -17,7 +17,7 @@ jsDelivr serves the package's files as they are, so the address is the built fil
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>address-plus from jsDelivr</title>
+    <title>Address Plus from jsDelivr</title>
     <script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/address-plus@1/dist/element-define.js"></script>
   </head>
   <body>
@@ -36,7 +36,7 @@ unpkg serves the package's own files too; `?module` makes it rewrite the imports
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>address-plus from unpkg</title>
+    <title>Address Plus from unpkg</title>
     <script type="module" src="https://unpkg.com/@johnmorrisdotca/address-plus@1/dist/element-define.js?module"></script>
   </head>
   <body>
