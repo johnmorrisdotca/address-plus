@@ -89,6 +89,7 @@ const FIELD_STYLE = `
 :host([theme="dark"]) .field{--ap-surface:#1d201e;--ap-ink:#ece8dc;--ap-rule:#9c9b93;--ap-error:#ffa58f}
 label{font-weight:600}input{box-sizing:border-box;min-height:44px;min-width:0;width:100%;border:1px solid var(--ap-rule);border-radius:8px;background:var(--ap-surface);color:inherit;font:inherit;padding:10px}
 input:focus-visible{outline:3px solid var(--ap-ink);outline-offset:2px}input:disabled{opacity:.65}p{margin:0;line-height:1.4;font-size:.9em}input[aria-invalid="true"]{border-color:var(--ap-error)}
+:where(button,select,summary,label,input[type=range],input[type=checkbox],input[type=radio],[role=button],[role=tab]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 `;
 export {
   FIELD_ATTRIBUTES,
