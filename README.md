@@ -496,9 +496,9 @@ Address Plus は、同じサイトのために作られた 45 個のパッケー
 
 ## Development / 開発
 
-The project needs Node.js 24 (see `.nvmrc`) and pnpm 10.34.10. Biome lints the source, Vitest enforces V8 coverage floors, and Playwright checks the demo with screenshots and axe.
+The project needs Node.js 26 (see `.nvmrc`) and pnpm 10.34.10. Biome lints the source, Vitest enforces V8 coverage floors, and Playwright checks the demo with screenshots and axe.
 
-このプロジェクトには Node.js 24（`.nvmrc` を参照）と pnpm 10.34.10 が必要です。Biome がソースを検査し、Vitest が V8 のカバレッジの下限を守り、Playwright がデモをスクリーンショットと axe で確認します。
+このプロジェクトには Node.js 26（`.nvmrc` を参照）と pnpm 10.34.10 が必要です。Biome がソースを検査し、Vitest が V8 のカバレッジの下限を守り、Playwright がデモをスクリーンショットと axe で確認します。
 
 ```sh
 pnpm install

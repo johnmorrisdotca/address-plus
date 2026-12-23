@@ -14,7 +14,7 @@ applyTo: "**/*.{ts,tsx,js,jsx}"
 
 ## Toolchain
 
-- Node 24, pnpm 10.34.10, TypeScript 5.9, tsup 8.5, Vitest 5.
+- Node 26, pnpm 10.34.10, TypeScript 5.9, tsup 8.5, Vitest 5.
 - Biome 2 lints the source using the shared Kazoku UI config. Keep the existing formatting.
 - `pnpm check` runs lint, strict type checking, V8 coverage, the build, docs, types, schema validation and the package check.
 - Playwright runs screenshots and axe scans in `pnpm test:demo`. Vitest coverage floors may only rise.

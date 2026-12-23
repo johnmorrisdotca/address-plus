@@ -59,7 +59,7 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 
 ### Toolchain
 
-- Node 24 (`.nvmrc`, `engines`) and pnpm 10.34.10 (`packageManager`). Always `pnpm`, never npm or yarn.
+- Node 26 (`.nvmrc`; `engines` allows 24 and newer) and pnpm 10.34.10 (`packageManager`). Always `pnpm`, never npm or yarn.
 - TypeScript 5.9, built with tsup 8.5 to ESM and CommonJS with type declarations in `dist/`.
 - Biome 2 for lint, extending the published Kazoku UI config. Repository-wide formatting is disabled to preserve the existing style and shared files.
 - Vitest 5 for unit tests, V8 coverage floors in `vitest.config.ts`, and `tsd` for the published type definitions. Coverage floors may only rise.
