@@ -6,7 +6,7 @@ import { WORDS_JA_CHIPS } from "./words-ja-chips.js";
 const WORDS_JA = {
   pageBuilder: "埋め込みを作る",
   pageDocs: "ドキュメント",
-  pageApi: "API（英語）",
+  pageApi: "API",
   pitch:
     "14か国の住所を解析・検証・整形・比較できます。各パネルには結果と、その結果を得るための関数呼び出しが表示されます。",
   name: "名前はparse-addressに由来します。その解析関数をもとに、国別モジュール、検証、整形の機能を加えています。",

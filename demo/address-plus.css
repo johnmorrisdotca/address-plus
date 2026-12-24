@@ -5,3 +5,6 @@
 @import "address-plus-list.css";
 @import "address-plus-corpus.css";
 @import "address-plus-parts.css";
+/* The links sit beside the title on a wide window and take a row of their own on a narrow one, in both languages. */
+header .intro { flex: 1 1 0; }
+@media (max-width: 999px) { header .intro { flex-basis: 100%; } }

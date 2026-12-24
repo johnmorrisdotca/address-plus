@@ -28,7 +28,7 @@ const words = {
   ja: {
     ...FAMILY_EMBED_BUILDER_WORDS.ja,
     pageDocs: "ドキュメント",
-    pageApi: "API（英語）",
+    pageApi: "API",
     pitch:
       "国を選び、フォームの入力欄をプレビューで確認して、埋め込むコードをコピーできます。入力した住所は入力欄の中だけで扱います。",
     name: "Address Plusは7か国の住所を解析・確認します。",

@@ -336,9 +336,9 @@ function page(uses: string[]) {
     header: header({
       id,
       links: [
+        { href: "builder.html", say: "pageBuilder" },
         { href: "docs/index.html", say: "pageDocs" },
         { href: "api.html", say: "pageApi" },
-        { href: "builder.html", say: "pageBuilder" },
       ],
     }),
     firstPanels: panels.slice(0, 6).join("\n      "),
