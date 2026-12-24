@@ -15,6 +15,7 @@ import { standardRegexes } from "./parsers/standard/patterns";
 import { parseStandardAddress } from "./parsers/standard/standard-parser";
 import type { ParsedAddress, ParseOptions } from "./types";
 import { toSnakeCase } from "./utils/case-converter";
+import { correctMisspeltRegion, REGION_CODES } from "./utils/correct-region";
 import { prepareInput } from "./utils/prepare-input";
 import { abbreviateRegionConnectors } from "./utils/region-connectors";
 
@@ -71,9 +72,19 @@ function parseLocation(address: string, options: ParseOptions = {}): ParsedAddre
   // "Newfoundland and Labrador" is a province, not two streets meeting: names holding a connector are
   // written as their code before anything else reads the text.
   const text = abbreviateRegionConnectors(prepared.text);
+  const result = readPrepared(text, prepared.country, options);
+  if (result?.state && REGION_CODES.has(result.state)) return result;
+  // A misspelt state or province is read a second time, with its code in place
+  const corrected = correctMisspeltRegion(text);
+
+  return corrected === text ? result : readPrepared(corrected, prepared.country, options);
+}
+
+// Read a US or Canadian address whose text has been tidied.
+function readPrepared(text: string, country: "US" | "CA" | undefined, options: ParseOptions): ParsedAddress | null {
   const finish = (result: ParsedAddress | null): ParsedAddress | null => {
     if (!result) return null;
-    if (!result.country && prepared.country) result.country = prepared.country;
+    if (!result.country && country) result.country = country;
     return options.useSnakeCase ? (toSnakeCase(result) as unknown as ParsedAddress) : result;
   };
 
@@ -106,7 +117,7 @@ function parseLocation(address: string, options: ParseOptions = {}): ParsedAddre
 
   // Try standard address parsing
   return withPlace(
-    parseStandardAddress(addressText, options, prepared.country) || parseInformalAddress(addressText, options),
+    parseStandardAddress(addressText, options, country) || parseInformalAddress(addressText, options),
   );
 }
 

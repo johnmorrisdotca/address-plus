@@ -9,7 +9,7 @@ description: The tests, the corpora, the size and the speed.
 
 - **Comprehensive test suite**: Vitest runs every parsing scenario from JSON test data, for the US, Canada and each other country
 - **Multi-format support**: Tests cover the bundled Japanese prefectures and municipalities and 1,000 generated Japanese records from REST in Pieces
-- **Address corpora**: 3,689 cases across fourteen countries, with sources and known gaps documented in [the coverage report](../TEST_COVERAGE.md)
+- **Address corpora**: 3,717 cases across fourteen countries, with sources and known gaps documented in [the coverage report](../TEST_COVERAGE.md)
 - **Documented examples that run**: every export's TSDoc example is run against the built package by `pnpm docs:check`, with expected answers and declaration comments held by `pnpm docs:legacy-check`
 - **Type tests**: `tsd` checks the published type definitions
 - **Package check**: `pnpm test:package` packs the built package, installs it in a clean project, and proves that `require`, `import` and the types work for each entry point

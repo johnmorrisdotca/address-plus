@@ -1,0 +1,308 @@
+{
+  "$schema": "../../../schemas/test-file.json",
+  "name": "US Misspelled States",
+  "description": "A state or province misspelt by one or two letters, taken for one because the postal code is its own, or because a city comes before it.",
+  "tests": {
+    "oneMistake": [
+      {
+        "name": "Ilinois",
+        "description": "a letter left out",
+        "input": "123 Main St, Springfield, Ilinois 62704",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Springfield",
+          "state": "IL",
+          "zip": "62704",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Texs",
+        "description": "a letter left out of a short name",
+        "input": "123 Main St, Austin, Texs 78701",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Austin",
+          "state": "TX",
+          "zip": "78701",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Calfornia",
+        "description": "a letter left out",
+        "input": "123 Main St, Fresno, Calfornia 93721",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Fresno",
+          "state": "CA",
+          "zip": "93721",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Floridda",
+        "description": "a letter doubled",
+        "input": "123 Main St, Tampa, Floridda 33602",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Tampa",
+          "state": "FL",
+          "zip": "33602",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "New Yrok comma",
+        "description": "two letters swapped in a name of two words",
+        "input": "123 Main St, Albany, New Yrok 12207",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Albany",
+          "state": "NY",
+          "zip": "12207",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "West Virgina",
+        "description": "a letter left out of a name of two words",
+        "input": "123 Main St, Charleston, West Virgina 25301",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Charleston",
+          "state": "WV",
+          "zip": "25301",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "no commas",
+        "description": "a misspelt state with no commas",
+        "input": "123 Main St Springfield Ilinois 62704",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Springfield",
+          "state": "IL",
+          "zip": "62704",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "beside the city",
+        "description": "the city and the misspelt state in one comma part",
+        "input": "123 Main St, Springfield Ilinois 62704",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Springfield",
+          "state": "IL",
+          "zip": "62704",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "ZIP+4",
+        "description": "a misspelt state before a ZIP+4",
+        "input": "123 Main St, Denver, Colorada 80202-1234",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Denver",
+          "state": "CO",
+          "zip": "80202",
+          "country": "US",
+          "plus4": "1234"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      }
+    ],
+    "twoMistakes": [
+      {
+        "name": "Illinios",
+        "description": "two letters swapped",
+        "input": "123 Main St, Springfield, Illinios 62704",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Springfield",
+          "state": "IL",
+          "zip": "62704",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Pensylvana",
+        "description": "two letters left out",
+        "input": "123 Main St, Erie, Pensylvana 16501",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Erie",
+          "state": "PA",
+          "zip": "16501",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Massachusets",
+        "description": "a letter left out of a long name",
+        "input": "123 Main St, Boston, Masachusets 02108",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Boston",
+          "state": "MA",
+          "zip": "02108",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Conneticut",
+        "description": "two mistakes",
+        "input": "123 Main St, Hartford, Conneticutt 06103",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Hartford",
+          "state": "CT",
+          "zip": "06103",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      }
+    ],
+    "withoutCity": [
+      {
+        "name": "no ZIP",
+        "description": "a misspelt state after a city, with no ZIP",
+        "input": "123 Main St, Springfield, Ilinois",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Springfield",
+          "state": "IL",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "no city",
+        "description": "a misspelt state and a ZIP of that state, with no city",
+        "input": "123 Main St, Texs 78701",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "state": "TX",
+          "zip": "78701",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      }
+    ],
+    "leftAlone": [
+      {
+        "name": "another state's ZIP",
+        "description": "A word like a state, with a ZIP of another state, stays the city",
+        "input": "123 Main St, Ilinois 97204",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Ilinois",
+          "zip": "97204",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a word like a state that is not one"
+      },
+      {
+        "name": "a town near a state's name",
+        "description": "Arkansaw is a town in Wisconsin",
+        "input": "123 Main St, Arkansaw 54721",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Arkansaw",
+          "zip": "54721",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a word like a state that is not one"
+      },
+      {
+        "name": "a city close to a state's name",
+        "description": "A city one letter off a short state name keeps its name",
+        "input": "123 Main St, Mainz 03900",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Mainz",
+          "zip": "03900",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a word like a state that is not one"
+      },
+      {
+        "name": "a word of a city's name",
+        "description": "A word close to a short form of a state stays in the city",
+        "input": "123 Main St, Signal Hill 60000",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Signal Hill",
+          "zip": "60000",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a word like a state that is not one"
+      },
+      {
+        "name": "a street named Main",
+        "description": "A last word close to Maine stays the street",
+        "input": "12 West Main 04101",
+        "expected": {
+          "number": "12",
+          "prefix": "W",
+          "street": "Main",
+          "zip": "04101",
+          "country": "US"
+        },
+        "source": "Constructed for this corpus: a word like a state that is not one"
+      }
+    ]
+  }
+}

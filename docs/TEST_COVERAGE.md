@@ -13,8 +13,8 @@ a country module is chosen for an address is in [COUNTRIES.md](COUNTRIES.md).
 
 | | Cases | Pass today | Todo (wrong today) | Todo before the fixing pass |
 | --- | ---: | ---: | ---: | ---: |
-| United States (`test-data/corpus/us/`, 14 files) | 1,092 | 1,091 | 1 | 149 |
-| Canada (`test-data/corpus/canada/`, 10 files) | 513 | 513 | 0 | 150 |
+| United States (`test-data/corpus/us/`, 15 files) | 1,112 | 1,111 | 1 | 149 |
+| Canada (`test-data/corpus/canada/`, 11 files) | 521 | 521 | 0 | 150 |
 | Japan (`test-data/corpus/japan/`, 11 files) | 1,118 | 1,106 | 12 | 153 |
 | Australia (`test-data/corpus/au/`, 6 files) | 266 | 266 | 0 | 5 |
 | United Kingdom (`test-data/corpus/gb/`, 7 files) | 190 | 183 | 7 | 9 |
@@ -27,7 +27,7 @@ a country module is chosen for an address is in [COUNTRIES.md](COUNTRIES.md).
 | India (`test-data/corpus/in/`, 1 file) | 22 | 22 | 0 | 0 |
 | South Korea (`test-data/corpus/kr/`, 1 file) | 25 | 25 | 0 | 0 |
 | Brazil (`test-data/corpus/br/`, 1 file) | 22 | 22 | 0 | 0 |
-| Total | 3,689 | 3,669 | 20 | 479 |
+| Total | 3,717 | 3,697 | 20 | 479 |
 
 Before the corpus, `test-data/` held about 440 address inputs written by hand (the 600 test cases count
 the function tests in TypeScript too). They exercised 34 distinct street types, 13 unit designators and

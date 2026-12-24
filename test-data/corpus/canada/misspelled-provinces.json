@@ -1,0 +1,130 @@
+{
+  "$schema": "../../../schemas/test-file.json",
+  "name": "Canadian Misspelled Provinces",
+  "description": "A state or province misspelt by one or two letters, taken for one because the postal code is its own, or because a city comes before it.",
+  "tests": {
+    "oneMistake": [
+      {
+        "name": "Ontaro",
+        "description": "a letter left out",
+        "input": "123 Main St, Toronto, Ontaro M5V 1A1",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Toronto",
+          "state": "ON",
+          "zip": "M5V 1A1",
+          "country": "CA"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Qubec",
+        "description": "a letter left out",
+        "input": "123 Main St, Montreal, Qubec H2X 1K4",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Montreal",
+          "state": "QC",
+          "zip": "H2X 1K4",
+          "country": "CA"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Alberts",
+        "description": "a letter mistyped",
+        "input": "123 Main St, Calgary, Alberts T2P 1J9",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Calgary",
+          "state": "AB",
+          "zip": "T2P 1J9",
+          "country": "CA"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "beside the city",
+        "description": "the city and the misspelt province in one comma part",
+        "input": "123 Main St, Toronto Ontaro M5V1A1",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Toronto",
+          "state": "ON",
+          "zip": "M5V 1A1",
+          "country": "CA"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Manitba no postal code",
+        "description": "a misspelt province after a city, with no postal code",
+        "input": "123 Main St, Winnipeg, Manitba",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Winnipeg",
+          "state": "MB",
+          "country": "CA"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      }
+    ],
+    "twoMistakes": [
+      {
+        "name": "Britsh Columba",
+        "description": "a letter left out of each word",
+        "input": "123 Main St, Vancouver, Britsh Columba V6B 1A1",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Vancouver",
+          "state": "BC",
+          "zip": "V6B 1A1",
+          "country": "CA"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Saskachewen",
+        "description": "two mistakes",
+        "input": "123 Main St, Regina, Saskachewen S4P 3Y2",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Regina",
+          "state": "SK",
+          "zip": "S4P 3Y2",
+          "country": "CA"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      },
+      {
+        "name": "Nova Scota",
+        "description": "a letter left out",
+        "input": "123 Main St, Halifax, Nova Scota B3J 1S9",
+        "expected": {
+          "number": "123",
+          "street": "Main",
+          "type": "St",
+          "city": "Halifax",
+          "state": "NS",
+          "zip": "B3J 1S9",
+          "country": "CA"
+        },
+        "source": "Constructed for this corpus: a state or province misspelt by one or two letters"
+      }
+    ]
+  }
+}

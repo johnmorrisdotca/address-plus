@@ -8,11 +8,11 @@
 
 **試す**：[デモ](https://johnmorrisdotca.github.io/address-plus/)は、何もインストールせずにブラウザーで使えます · [ドキュメント](https://johnmorrisdotca.github.io/address-plus/docs/) · [はじめに](https://johnmorrisdotca.github.io/address-plus/docs/guides/getting-started.html) · [API リファレンス](https://johnmorrisdotca.github.io/address-plus/api.html)
 
-The demo parses, validates, formats, compares and cleans addresses in your browser. Paste a list from any of the fourteen supported countries and save the results as CSV, JSON, text, Markdown or SQL. You can also inspect the parts of a Japanese address or run all 3,689 corpus cases, including the known gaps. Tool inputs can appear in the page URL and copied tool links.
+The demo parses, validates, formats, compares and cleans addresses in your browser. Paste a list from any of the fourteen supported countries and save the results as CSV, JSON, text, Markdown or SQL. You can also inspect the parts of a Japanese address or run all 3,717 corpus cases, including the known gaps. Tool inputs can appear in the page URL and copied tool links.
 
-デモは、住所の解析、検証、書式の整形、比較、整理をブラウザーで行います。対応する14か国の住所の一覧を貼り付けて、結果を CSV、JSON、テキスト、Markdown、SQL で保存できます。日本の住所の各部分を調べたり、3,689 件の住所データ（既知の未対応を含みます）をすべて実行したりもできます。入力した内容は、ページの URL やコピーしたリンクに入ることがあります。
+デモは、住所の解析、検証、書式の整形、比較、整理をブラウザーで行います。対応する14か国の住所の一覧を貼り付けて、結果を CSV、JSON、テキスト、Markdown、SQL で保存できます。日本の住所の各部分を調べたり、3,717 件の住所データ（既知の未対応を含みます）をすべて実行したりもできます。入力した内容は、ページの URL やコピーしたリンクに入ることがあります。
 
-<p align="center"><img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-2f5d4a"> <a href="https://johnmorrisdotca.github.io/address-plus/docs/api/main/index.html"><img alt="102.2 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-102.2%20kB-2f5d4a"></a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/address-plus#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a></p>
+<p align="center"><img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-2f5d4a"> <a href="https://johnmorrisdotca.github.io/address-plus/docs/api/main/index.html"><img alt="102.7 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-102.7%20kB-2f5d4a"></a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/address-plus#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a></p>
 
 <table align="center">
 <tr>
