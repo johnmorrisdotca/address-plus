@@ -7,18 +7,18 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 ### Fixed
 
 - `isSameAddress` and `compareAddresses` now answer `false` for two different ZIP codes, postal codes or ZIP+4s. / `isSameAddress` と `compareAddresses` は、郵便番号や ZIP+4 が違うと `false` を返すようになりました。
-- A second unit is now kept in `secondary`, so two doors are no longer read as one. This covers `Building A, Suite 5`, `Bldg 2 Apt 4`, `Floor 2, Suite 5` and a unit written before the street. / 2つ目の部屋番号などを `secondary` に残すようになりました。違う部屋が同じ住所になることはありません。`Building A, Suite 5`、`Bldg 2 Apt 4`、`Floor 2, Suite 5`、通りの前に書いた部屋番号が当てはまります。
-- A first line such as `c/o Al Lee` or `Attn: Al Lee` is now read as `careOf`, and the house number after it is no longer lost. / 最初の `c/o Al Lee` や `Attn: Al Lee` は `careOf` として読むようになりました。後ろの番地が消えることもありません。
-- A unit written between a name and the street (`John Smith, Apt 5, 35 Main St`) is no longer read as the street. / 名前と通りの間に書いた部屋番号（`John Smith, Apt 5, 35 Main St`）を、通りの名前として読まなくなりました。
-- `formatAddress`, `formatUSPS`, `formatCanadaPost` and `cleanAddress` no longer leave out rural routes, military lines, sites, stations or crossing streets. / `formatAddress`、`formatUSPS`、`formatCanadaPost`、`cleanAddress` で、地方の配達ルート、軍の宛先、サイト番号、局名、交差点の通りが消えなくなりました。
+- A second unit is now kept in `secondary`, so two different units are no longer treated as the same address. This covers `Building A, Suite 5`, `Bldg 2 Apt 4`, `Floor 2, Suite 5` and a unit written before the street. / 部屋番号などが2つあるときは、2つ目を `secondary` に残すようになりました。違う部屋が同じ住所と扱われることがなくなりました。`Building A, Suite 5`、`Bldg 2 Apt 4`、`Floor 2, Suite 5`、通りより前に書いた部屋番号が対象です。
+- A first line such as `c/o Al Lee` or `Attn: Al Lee` is now read as `careOf`, and the house number after it is no longer lost. / 1行目の `c/o Al Lee` や `Attn: Al Lee` を `careOf` として読むようになりました。そのあとの番地が消えることもなくなりました。
+- A unit written between a name and the street (`John Smith, Apt 5, 35 Main St`) is no longer read as the street. / 名前と通りの間に書いた部屋番号（`John Smith, Apt 5, 35 Main St`）を、通りと読み間違えなくなりました。
+- `formatAddress`, `formatUSPS`, `formatCanadaPost` and `cleanAddress` no longer leave out rural routes, military addresses, site numbers, post office stations or crossing streets. / `formatAddress`、`formatUSPS`、`formatCanadaPost`、`cleanAddress` で、地方の配達ルート、軍の宛先、サイト番号、郵便局名、交差点の通りが抜けなくなりました。
 - `formatCanadaPost` now keeps the postal code when the city or province is missing. / `formatCanadaPost` は、市や州がなくても郵便番号を残すようになりました。
 - `cleanAddress` no longer turns `1.5` into `15` or `#4` into `4`, and writes `John's` and `APO` correctly. / `cleanAddress` は `1.5` を `15` に、`#4` を `4` に変えなくなりました。`John's` と `APO` の大文字と小文字も正しくなりました。
-- With `expandAbbreviations`, names such as `La Brea` and `St. John's` are no longer rewritten. / `expandAbbreviations` を使っても、`La Brea` や `St. John's` などの名前は書き換わりません。
-- A Canadian line with a city or province but no comma between them (`Toronto M5H 2N2`, `ON M5H 2N2`) is now read correctly. / 市と州の間にカンマがないカナダの住所（`Toronto M5H 2N2`、`ON M5H 2N2`）を正しく読むようになりました。
+- With `expandAbbreviations`, names such as `La Brea` and `St. John's` are no longer rewritten. / `expandAbbreviations` を使っても、`La Brea` や `St. John's` などの名前は書き換わらなくなりました。
+- A Canadian address with only a city or only a province before the postal code, and no comma between them (`Toronto M5H 2N2`, `ON M5H 2N2`), is now read correctly. / 市か州の片方だけを郵便番号の前にカンマなしで書いたカナダの住所（`Toronto M5H 2N2`、`ON M5H 2N2`）を、正しく読むようになりました。
 - Very long runs of spaces no longer make parsing take several seconds. / 空白がとても長く続いても、解析に何秒もかからなくなりました。
-- Words such as `constructor` in an address no longer cause errors. / 住所に `constructor` などの語があっても、エラーになりません。
+- Words such as `constructor` in an address no longer cause errors. / 住所に `constructor` などの語があっても、エラーにならなくなりました。
 - `cleanAddress`, `parseInformalAddress` and `parseIntersection` no longer throw when given something that is not text. / `cleanAddress`、`parseInformalAddress`、`parseIntersection` に文字列でない値を渡しても、例外が出なくなりました。
-- The address field now keeps a value or `options` set before it was registered. An error in your `onChange` no longer marks the address as invalid. / 住所の入力欄は、登録前に入れた値や `options` を残すようになりました。`onChange` の中でエラーが起きても、住所が無効になりません。
+- The address field now keeps a value or `options` set before it was registered. An error in your `onChange` no longer marks the address as invalid. / 住所の入力欄は、要素を登録する前に設定した値や `options` を残すようになりました。`onChange` の中でエラーが起きても、住所が無効と判定されなくなりました。
 
 ## 1.13.0 - 2026-12-24
 
