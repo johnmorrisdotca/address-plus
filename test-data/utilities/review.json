@@ -4,6 +4,11 @@
   "description": "Cases found by a code review: two places must not compare equal, and no delivery part may be lost.",
   "tests": {
     "different": [
+      { "name": "another street after a care-of line and a suite", "one": "c/o X, Suite 200, 10 Broad St, Seattle, WA 98101", "two": "c/o X, Suite 200, 99 Broad St, Seattle, WA 98101" },
+      { "name": "another number after two names", "one": "c/o A, Acme Corp, 123 Main St, Seattle, WA 98101", "two": "c/o A, Acme Corp, 456 Main St, Seattle, WA 98101" },
+      { "name": "another number after a care-of line with no comma", "one": "c/o A, Acme Corp 123 Main St, Seattle, WA 98101", "two": "c/o A, Acme Corp 456 Main St, Seattle, WA 98101" },
+      { "name": "another unit inside a care-of name", "one": "c/o Al Lee Apt 4, 10 Broad St, Seattle, WA 98101", "two": "c/o Al Lee Apt 5, 10 Broad St, Seattle, WA 98101" },
+      { "name": "another lettered building", "one": "123 Main St, Suite 5, Building A, Seattle, WA 98101", "two": "123 Main St, Suite 5, Building B, Seattle, WA 98101" },
       { "name": "another apartment after a unit at the front", "one": "Building C, 35 Main St, Apt 5, Seattle, WA 98101", "two": "Building C, 35 Main St, Apt 6, Seattle, WA 98101" },
       { "name": "another floor after a unit at the front", "one": "Apt 4, 271 Elm St, Floor 68, Seattle, WA 98101", "two": "Apt 4, 271 Elm St, Floor 69, Seattle, WA 98101" },
       { "name": "another suite written before the number", "one": "Suite 5 100 Main St Floor 2, Seattle, WA 98101", "two": "Suite 6 100 Main St Floor 2, Seattle, WA 98101" },
@@ -25,6 +30,15 @@
       { "name": "a unit of two numbers", "one": { "number": "1", "street": "Main", "secUnitNum": "1 2" }, "two": { "number": "1", "street": "Main", "secUnitNum": "12" } }
     ],
     "parsed": [
+      { "name": "a province with no city, after a street with a full stop", "input": "123 St. John's Ave, BC V3M 1A1", "expected": {"street": "St. John's", "type": "Ave", "city": null} },
+      { "name": "a direction before a province with no city", "input": "123 Queen St West, ON M5H 2N2", "expected": {"street": "Queen", "suffix": "W", "city": null} },
+      { "name": "a long street name before a province with no city", "input": "12 Lake Shore Blvd W, ON M5H 2N2", "expected": {"street": "Lake Shore", "type": "Blvd", "city": null} },
+      { "name": "a unit at the front and a province with no city", "input": "Rear, 123 5th Ave Toronto, ON M5H 2N2", "expected": {"secUnitType": "Rear", "city": null} },
+      { "name": "a unit after a care-of line", "input": "c/o X, Suite 200, 10 Broad St, Seattle, WA 98101", "expected": {"number": "10", "careOf": "X"} },
+      { "name": "a floor after an attention line", "input": "Attn: Mail Room, Floor 5, 200 W Madison, Chicago, IL 60606", "expected": {"number": "200", "careOf": "Mail Room"} },
+      { "name": "a rural route after a care-of line", "input": "c/o Al Lee, RR 2 Box 45, Town, NY 12345", "expected": {"rr": "2", "secUnitNum": "45", "careOf": "Al Lee"} },
+      { "name": "a country after a care-of line", "input": "c/o Al Lee, 123 Main St, Springfield, Canada", "expected": {"number": "123", "country": "CA"} },
+      { "name": "a PO Box with a city and no state", "input": "P.O. Box 9, Seattle 98101", "expected": {"city": "Seattle", "state": null, "zip": "98101"} },
       { "name": "care of", "input": "c/o Al Lee, 123 Main St, Seattle, WA 98101", "expected": { "careOf": "Al Lee", "number": "123", "street": "Main" } },
       { "name": "a second unit", "input": "123 Main St, Building A, Suite 5, Seattle, WA 98101", "expected": { "secUnitType": "Building", "secUnitNum": "A", "secondary": "Suite 5", "city": "Seattle" } },
       { "name": "a city before a postal code, with no province", "input": "123 Main St, Toronto M5H 2N2", "expected": { "city": "Toronto", "state": null } },
@@ -33,6 +47,9 @@
       { "name": "another such city", "input": "123 Main St, __proto__, WA 98101", "expected": { "city": "__proto__", "secUnitType": null } }
     ],
     "formatted": [
+      { "name": "a second unit after a trailer", "input": "Trlr 3, 123 1/2 5th, Bldg 2, Austin, TX 78701", "expected": "123 1/2 5th Trailer 3, Building 2, Austin TX 78701" },
+      { "name": "a rural route after a numbered street", "input": "1234 River Rd RR 2, Lakefield, ON K0L 2H0", "expected": "1234 River Rd RR 2, Lakefield ON K0L 2H0" },
+      { "name": "a lettered second unit", "input": "123 Main St, Suite 5, Building A, Seattle, WA 98101", "expected": "123 Main St Suite 5, Building A, Seattle WA 98101" },
       { "name": "rural route", "input": "RR 2 Box 152, Town, NY 12345", "expected": "RR 2 Box 152, Town NY 12345" },
       { "name": "highway contract", "input": "HC 68 Box 23A, Town, TX 75001", "expected": "HC 68 Box 23A, Town TX 75001" },
       { "name": "military", "input": "PSC 802 Box 74, APO AE 09499", "expected": "PSC 802 Box 74, APO AE 09499" },
@@ -40,7 +57,7 @@
       { "name": "station", "input": "PO Box 5 STN A, Toronto, ON M5H 2N2", "expected": "PO Box 5 Stn A, Toronto ON M5H 2N2" },
       { "name": "intersection", "input": "Main St & 2nd Ave, Seattle, WA 98101", "expected": "Main St & 2nd Ave, Seattle WA 98101" },
       { "name": "care of", "input": "c/o Al Lee, 123 Main St, Seattle, WA 98101", "expected": "c/o Al Lee, 123 Main St, Seattle WA 98101" },
-      { "name": "two units", "input": "123 Main St, Building A, Suite 5, Seattle, WA 98101", "expected": "123 Main St Building A Suite 5, Seattle WA 98101" }
+      { "name": "two units", "input": "123 Main St, Building A, Suite 5, Seattle, WA 98101", "expected": "123 Main St Building A, Suite 5, Seattle WA 98101" }
     ],
     "cleaned": [
       { "name": "a decimal road number", "input": "1.5 Mile Rd, Town, MI 48000", "expected": "1.5 Mile Rd, Town MI 48000" },

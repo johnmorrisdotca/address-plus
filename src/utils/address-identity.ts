@@ -7,8 +7,8 @@ import type { AddressComparisonOptions, ParsedAddress } from "../types";
 import { editDistance } from "./edit-distance";
 
 // identity: differs, or only one side has it. both: differs when both have it. name: the same, but for a typing
-// mistake. listed: never makes two places.
-type Rule = "identity" | "both" | "name" | "listed";
+// mistake. doors: a name, whose numbers still tell two places apart. listed: never makes two places.
+type Rule = "identity" | "both" | "name" | "doors" | "listed";
 
 const RULES: readonly (readonly [keyof ParsedAddress, Rule])[] = [
   ["number", "identity"],
@@ -43,7 +43,7 @@ const RULES: readonly (readonly [keyof ParsedAddress, Rule])[] = [
   ["dependentThoroughfare", "name"],
   ["lieuDit", "name"],
   ["locality", "name"],
-  ["careOf", "listed"],
+  ["careOf", "doors"],
   ["place", "listed"],
   ["arrondissement", "listed"],
   ["plus4", "both"],
@@ -54,6 +54,18 @@ const RULES: readonly (readonly [keyof ParsedAddress, Rule])[] = [
   ["street2" as keyof ParsedAddress, "name"],
   ["type2" as keyof ParsedAddress, "both"],
 ];
+
+// A second unit names a door when it holds a number or ends in a letter of its own ("Building B").
+const NAMES_A_DOOR = /\d|(?:^| )\p{L}$/u;
+
+// The numbers and lettered units written inside a care-of name ("Store 12", "Al Lee Apt B").
+const doorsIn = (name: string): string =>
+  (name.match(/\d+|(?:\b(?:apt|suite|ste|unit|bldg|floor|room)|#)\W*\p{L}\b/giu) ?? []).join(" ").toLowerCase();
+
+// A care-of line left in the street or the place was not taken apart, so the address behind it is not known.
+const UNREAD_CARE_OF = /^(?:c\/o|care of|attn|attention)(?![\p{L}\p{N}])/iu;
+const hasUnreadCareOf = ({ street, place }: ParsedAddress): boolean =>
+  UNREAD_CARE_OF.test(street ?? "") || UNREAD_CARE_OF.test(place ?? "");
 
 // Unit words that say no more than "#" does.
 const PLAIN_UNITS = new Set(["#", "apartment", "appartement", "flat", "suite", "unit", "unite"]);
@@ -192,7 +204,7 @@ function partKey(
   const value = field === "zip" || field === "plus4" ? postcodePart(address, field) : address[field];
   if (typeof value !== "string") return "";
   // A note with no number ("rear door") says nothing about which door.
-  if (field === "secondary") return /\d/.test(value) ? numberKey(value) : "";
+  if (field === "secondary") return NAMES_A_DOOR.test(value) ? numberKey(value) : "";
   if (field === "secUnitType") {
     const word = folded(value).toLowerCase().replace(/\./g, "");
     if (BOX_WORDS.test(word)) return "po box";
@@ -249,8 +261,8 @@ function compareParts(
     const key2 = partKey(two, field, options);
     if (key1 === key2 || (field === "secUnitType" && sameUnitType(key1, key2))) continue;
     differences.push({ field, key1, key2 });
-    if (rule === "identity") differentPlace = true;
-    else if (key1 && key2 && rule !== "listed") {
+    if (rule === "identity" || (rule === "doors" && doorsIn(key1) !== doorsIn(key2))) differentPlace = true;
+    else if (key1 && key2 && rule !== "listed" && rule !== "doors") {
       if (rule === "both" || !sameName(key1, key2, options)) differentPlace = true;
     }
   }
@@ -275,4 +287,4 @@ function streetLines(
   return [first, second];
 }
 
-export { compareParts, nameKey, streetLines };
+export { compareParts, hasUnreadCareOf, NAMES_A_DOOR, nameKey, streetLines };

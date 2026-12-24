@@ -70,7 +70,7 @@ const ZIP_VALIDATION_PATTERNS = {
  * ```
  */
 const FACILITY_DELIMITER_PATTERNS = {
-  PARENTHETICAL: /^(.*?)\s*\(([^)]+)\)\s*$/,
+  PARENTHETICAL: /^(.*?)\s*\(([^)]{1,300})\)\s*$/,
   DELIMITED: /^(.*?)\s*([:;|\u2013\u2014-])\s*(.+)$/,
   TRAILING_ISLAND: /^(.*?)(\s+)(\b.+\s+(?:Island|Isl\.?|Is\.?)\b.*)$/i,
 } as const;

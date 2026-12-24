@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import testData from "../../../test-data/utilities/review.json";
+import { looksJapanese, parseJapaneseAddress } from "../../jp/parse";
+import { parseKoreanAddress } from "../../kr";
+import { parseParenthetical } from "../../utils/parsing";
+import { parseAustralianAddress } from "../../au";
 import { parseInformalAddress, parseIntersection, parseLocation } from "../../parser";
 import { getStatesForAustralianPostcode } from "../../constants/au";
 import type { ParsedAddress } from "../../types";
@@ -39,6 +43,12 @@ describe("Every delivery part is written", () => {
       expect(formatAddress(parsed(input)).singleLine).toBe(expected);
     });
   }
+  it("Canada Post's care-of line above the street", () => {
+    expect(formatCanadaPost(parsed("c/o Al Lee, 123 Main St, Toronto, ON M5H 2N2")).lines.slice(0, 2)).toEqual([
+      "C/O AL LEE",
+      "123 MAIN ST",
+    ]);
+  });
   it("a postal code with no province", () => {
     expect(formatCanadaPost({ city: "Toronto", zip: "M5H 2N2" }).lastLine).toBe("Toronto  M5H 2N2");
   });
@@ -69,11 +79,43 @@ describe("Words every object has, and values that are not text", () => {
     const notText = 5 as unknown as string;
     expect([cleanAddress(notText), parseInformalAddress(notText), parseIntersection(notText)]).toEqual(["", null, null]);
   });
+  // Ideographic spaces, which the patterns after the first tidying do not all take for one run.
   it("reads a long run of wide spaces quickly", () => {
-    const text = `1 Main St${"\u2003".repeat(10000)}x`;
+    const text = `1 Main St${"\u3000".repeat(20_000)}x`;
     const started = performance.now();
     parseLocation(text);
     cleanAddress(text);
-    expect(performance.now() - started).toBeLessThan(2000);
+    expect(performance.now() - started).toBeLessThan(1000);
   });
+  it("reads a long run of wide spaces quickly in a country's parser", () => {
+    const started = performance.now();
+    parseAustralianAddress(`1 Main St${"\u3000".repeat(20_000)}x`);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
+
+// Each took many seconds: the time grew with the square of the run's length.
+describe("A long run from outside is read quickly", () => {
+  const runs: [string, (text: string) => unknown, string][] = [
+    ["commas in a Japanese address", parseJapaneseAddress, `東京都千代田区1${" ,".repeat(20_000)}x`],
+    ["ideographic commas", parseLocation, `東京都千代田区1${"、".repeat(40_000)}x`],
+    ["commas", parseLocation, `1 Main${" ,".repeat(20_000)}x`],
+    ["dots", parseLocation, `1 Main${".".repeat(40_000)}x`],
+    ["words with no number", parseLocation, "st ".repeat(14_000)],
+    ["spaces at a crossing", parseIntersection, `1 Main${" ".repeat(40_000)}x`],
+    ["spaces in romaji", looksJapanese, `1 Main${" ".repeat(40_000)}x`],
+    ["brackets", parseLocation, `1 Main${"( ".repeat(20_000)}x`],
+  ];
+  runs.push(
+    ["brackets taken for a note", parseParenthetical, "( ".repeat(20_000)],
+    ["digits in a Korean address", parseKoreanAddress, "1".repeat(40_000)],
+    ["brackets in a Korean address", parseKoreanAddress, `1 Main${"( ".repeat(20_000)}x`],
+  );
+  for (const [name, read, text] of runs) {
+    it(name, () => {
+      const started = performance.now();
+      read(text);
+      expect(performance.now() - started).toBeLessThan(1000);
+    });
+  }
 });

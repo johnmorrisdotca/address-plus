@@ -104,7 +104,7 @@ function standardRegexes(): StandardRegexes {
     intersection: new RegExp(patterns.intersection, "i"),
     poBoxStart: new RegExp(`^\\s*${poBox}`, "i"),
     poBoxAtStart: new RegExp(`^${poBox}`, "i"),
-    leadingPlace: new RegExp(`^([^\\d,#]*?\\p{L}[^\\d,#]*?)\\s+((?:\\d+(?:-\\d+)?[a-z]?|${poBox})\\s+.+)$`, "iu"),
+    leadingPlace: new RegExp(`^([^\\d,#]{0,120}?\\p{L}[^\\d,#]{0,120}?)\\s+((?:\\d+(?:-\\d+)?[a-z]?|${poBox})\\s+.+)$`, "iu"),
     notPlaceName: new RegExp(
       `^(?:${streetType}|${directional}|${UNIT_TYPE_KEYWORDS}|${STANDALONE_UNIT_KEYWORDS}|rr|r\\.r\\.|hc|route|rte|site|comp|box|general|delivery)\\.?$`,
       "iu",

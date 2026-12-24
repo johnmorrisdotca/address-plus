@@ -135,6 +135,11 @@ function parseStandardAddress(
     }
   }
 
+  // "123 Queen St West, ON M5H 2N2" names a province and no city.
+  const postalCodeAndNoCity =
+    commaParts.length === 2 && cityPart.toLowerCase() === statePart.toLowerCase() && /^[a-z]\d[a-z]/i.test(zipPart);
+  if (postalCodeAndNoCity) cityPart = "";
+
   // Fallback: If General Delivery and city wasn't captured, try to extract city between it and the province/state
   if (isGeneralDelivery && !cityPart) {
     // Example non-comma formats:

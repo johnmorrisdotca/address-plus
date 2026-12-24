@@ -49,7 +49,7 @@ function readStreetLine(input: StreetLineInput): StreetLine {
 
   // Extract parenthetical information first
   let secondaryInfo = "";
-  const parentheticalMatch = addressPart.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  const parentheticalMatch = addressPart.match(/^(.*?)\s*\(([^)]{1,300})\)\s*$/);
   if (parentheticalMatch) {
     addressPart = parentheticalMatch[1].trim();
     secondaryInfo = parentheticalMatch[2].trim();

@@ -60,13 +60,13 @@ const POSTAL_CODE_SHAPE = /^\d{3}-\d{4}$/;
 // Japan, at either end of the text. 日本 at the start must be followed by a space or comma, or it may
 // be the start of a name such as 日本橋.
 const LEADING_COUNTRY = /^(?:日本国|日本|japan)(?:[\s,、]+|$)/i;
-const TRAILING_COUNTRY = /[\s,、]+(?:日本国|日本|japan|jp)\.?$/i;
+const TRAILING_COUNTRY = /(?<![\s,、])[\s,、]+(?:日本国|日本|japan|jp)\.?$/i;
 
 // Punctuation and spaces between parts.
 const SEPARATORS_AT_START = /^[\s,、]+/;
 // What may sit between the block and a building: a space, a comma or a stray dash (1-4-1-レジデンス).
 const BUILDING_LEAD = /^[\s,、-]+/;
-const SEPARATORS_AT_END = /[\s,、]+$/;
+const SEPARATORS_AT_END = /(?<![\s,、])[\s,、]+$/;
 
 // A municipality not in the table but written as one: the shortest run ending in 市, 区, 町 or 村.
 const WRITTEN_MUNICIPALITY = /^([^\d\s,、]{1,10}?[市区町村])/;
@@ -119,12 +119,12 @@ const ROMAJI_MUNICIPALITY_DESIGNATOR = /-(?:ku|shi|cho|machi|mura|son)\b|\b(?:ci
 const ENGLISH_MUNICIPALITY_WORD = /\b(?:city|ward|town|village)\b/i;
 const DIGITS_ONLY = /^\d+$/;
 const ROMAJI_DESIGNATOR_WORD = /-(?:ku|shi|cho|machi|mura|son|gun|to|do|fu|ken)\b/i;
-const COMMA_SPLIT = /\s*,\s*/;
+const COMMA_SPLIT = /(?<!\s)\s*,\s*/;
 const LATIN_LETTER = /[A-Za-z]/;
 const WORD_SPLIT = /[,\s]+/;
-const PART_TRIM = /^[\s〒]+|[\s.]+$/g;
+const PART_TRIM = /^[\s〒]+|(?<![\s.])[\s.]+$/g;
 // Lines of a romaji address are parts, as commas are.
-const LINE_BREAK = /\s*[\r\n]+\s*/g;
+const LINE_BREAK = /(?<!\s)\s*[\r\n]+\s*/g;
 // A prefecture, district, city or ward designator followed by a space starts a new part: Tokyo-to Chiyoda-ku
 // Marunouchi 1-2-3 is three parts. -cho and -machi are left alone, since a town's own name often ends in them.
 const ROMAJI_PART_END = /(-(?:to|do|fu|ken|gun|shi|ku))\s+(?=\S)/gi;

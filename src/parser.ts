@@ -13,14 +13,25 @@ import { parseRuralRoute } from "./parsers/rural-route-parser";
 import { takeLeadingPlace } from "./parsers/standard/leading-place";
 import { standardRegexes } from "./parsers/standard/patterns";
 import { parseStandardAddress } from "./parsers/standard/standard-parser";
+import { UNIT_SEPARATOR, UNIT_TYPE_KEYWORDS, UNIT_VALUE } from "./patterns/address-patterns";
 import type { ParsedAddress, ParseOptions } from "./types";
 import { toSnakeCase } from "./utils/case-converter";
 import { correctMisspeltRegion, REGION_CODES } from "./utils/correct-region";
 import { prepareInput } from "./utils/prepare-input";
 import { abbreviateRegionConnectors } from "./utils/region-connectors";
 
-// "c/o Al Lee," or "Attn: Al Lee," before an address that begins with its number or its box.
-const CARE_OF_LINE = /^(?:c\/o|care of|attn|attention)(?![\p{L}\p{N}])[.:]?\s*([^,;\p{Nd}]+),\s*(?=\p{Nd}|p\.?\s?o\.?\s?box)/iu;
+// "c/o Al Lee," or "Attn: Al Lee," before an address. The address begins with a number, a route, a box, or a unit
+// with the street's number after it. A name may hold commas ("c/o A, Acme Corp") only when the street's number
+// follows, and never holds a street of its own.
+const NAME_PART = String.raw`(?:(?!\p{Nd}[\p{L}\p{Nd}/-]*\s+[\p{L}\p{Nd}])[^,;])+?`;
+const SEPARATOR = String.raw`(?:[,;]|\s-\s)\s*`;
+const CIVIC = String.raw`\p{Nd}+[\p{L}\p{Nd}/-]*\s+[\p{L}\p{Nd}]`;
+const UNIT_THEN_CIVIC = String.raw`(?:#\s*|(?:${UNIT_TYPE_KEYWORDS})${UNIT_SEPARATOR})${UNIT_VALUE}\s*[,;]?\s*${CIVIC}`;
+const BOX_OR_ROUTE = String.raw`p\.?\s?o\.?\s?box|c\.?p\.?\s|case postale|(?:rr|r\.r\.|rural route|hc|highway contract|star route|psc|cmr|site)\s*#?\s*\d`;
+const CARE_OF_LINE = new RegExp(
+  String.raw`^(?:c/o|care of|attn|attention)(?![\p{L}\p{N}])[.:]?\s*(?:(${NAME_PART})${SEPARATOR}(?=\p{Nd}|${BOX_OR_ROUTE}|${UNIT_THEN_CIVIC})|(${NAME_PART}(?:[,;]${NAME_PART}){1,3}?)${SEPARATOR}(?=${CIVIC}|${UNIT_THEN_CIVIC}))`,
+  "iu",
+);
 
 /**
  * Parses a US, Canadian or Japanese address into its parts. The country is detected from the text (a state, a
@@ -79,7 +90,11 @@ function parseLocation(address: string, options: ParseOptions = {}): ParsedAddre
   const careOf = CARE_OF_LINE.exec(text);
   if (careOf) {
     const rest = parseLocation(text.slice(careOf[0].length), options);
-    if (rest) return { ...rest, [options.useSnakeCase ? "care_of" : "careOf"]: careOf[1].trim() };
+    if (rest) {
+      // A country named after the address was taken off the whole line, so the rest no longer says it.
+      if (prepared.country) rest.country ||= prepared.country;
+      return { ...rest, [options.useSnakeCase ? "care_of" : "careOf"]: (careOf[1] ?? careOf[2]).trim() };
+    }
   }
   const result = readPrepared(text, prepared.country, options);
   if (result?.state && REGION_CODES.has(result.state)) return result;

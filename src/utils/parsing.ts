@@ -390,7 +390,7 @@ function parseFacility(text: string): { facility: string | undefined; remaining:
  * ```
  */
 function parseParenthetical(text: string): { secondary: string | undefined; remaining: string } {
-  const parenMatch = text.match(/\(([^)]+)\)/);
+  const parenMatch = text.match(/\(([^)]{1,300})\)/);
   if (parenMatch) {
     const secondary = parenMatch[1].trim();
     const remaining = text.replace(parenMatch[0], " ").replace(/\s+/g, " ").trim();

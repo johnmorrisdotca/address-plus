@@ -86,7 +86,7 @@ function composePatterns(): AddressPatterns {
     // Extend to include Canadian variants: C.P./CP, Case/Boîte postale, POBox, Box, and loose 'P.O. box'
     // We'll still capture the box number in group 2 when present
     poBox: String.raw`(p\.?\s*o\.?\s*box|post\s*office\s*box|pobox|po\s*box|pob(?=\s*\d)|c\.?p\.?|cp|case\s*postale|bo[iî]te\s*postale|boite\s*postale|box)\s*(\d+)?`,
-    intersection: String.raw`\s+(?:and|&|at|\@)\s+`,
+    intersection: String.raw`(?<!\s)\s+(?:and|&|at|\@)\s+`,
     secUnit: String.raw`(?:(${UNIT_TYPE_KEYWORDS}|#)\s+([a-z0-9-]+))`,
   };
 }

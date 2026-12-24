@@ -125,7 +125,7 @@ function readCommaLocality(start: Locality, context: LocalityContext): Locality 
         if (cityStateFullMatch) {
           cityPart = (cityStateFullMatch[1] ?? "").trim();
           statePart = cityStateFullMatch[2].trim();
-        } else if (!rx.onlyState.test(cityStateText)) {
+        } else {
           cityPart = cityStateText;
           // "Toronto M5H 2N2" names no province
           if (!parseStateProvince(cityStateText).state) statePart = "";

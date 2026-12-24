@@ -32,7 +32,7 @@ const ZIP_OR_POSTAL_AT_END = /(?:\d{5}(?:[-\s]*\d{4})?|[A-Z]\d[A-Z][-\s]*\d[A-Z]
 
 // A country written after the address: on a line of its own, after a comma, or after the ZIP or postal
 // code. "US" alone is taken only after a ZIP, where it cannot be part of a street or a city.
-const TRAILING_COUNTRY = /(?:^|[\s,]+)(u\.?\s?s\.?\s?a\.?|united\s+states(?:\s+of\s+america)?|canada)\s*$/i;
+const TRAILING_COUNTRY = /(?:^|(?<![\s,])[\s,]+)(u\.?\s?s\.?\s?a\.?|united\s+states(?:\s+of\s+america)?|canada)\s*$/i;
 const TRAILING_US_AFTER_ZIP = /(\d{5}(?:[-\s]*\d{4})?)[\s,]+(us|u\.s\.)\s*$/i;
 
 // A province or state in parentheses after the city, the traditional French form: "Montréal (Québec)".

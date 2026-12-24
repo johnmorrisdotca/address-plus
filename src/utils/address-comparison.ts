@@ -10,7 +10,7 @@ import type {
   ParsedAddress,
 } from "../types";
 
-import { compareParts, nameKey, streetLines } from "./address-identity";
+import { compareParts, hasUnreadCareOf, nameKey, streetLines } from "./address-identity";
 import { editDistance } from "./edit-distance";
 
 // Default comparison options
@@ -91,7 +91,8 @@ function compareAddresses(
   // Two places are never a strong match, and a pair with any difference is never exact
   const { differences, differentPlace } = compareParts(normalized1, normalized2, opts);
   let matchType = determineMatchType(similarity);
-  if (differentPlace && (matchType === "exact" || matchType === "strong")) matchType = "moderate";
+  const unknown = hasUnreadCareOf(address1) || hasUnreadCareOf(address2);
+  if ((differentPlace || unknown) && (matchType === "exact" || matchType === "strong")) matchType = "moderate";
   else if (differences.length > 0 && matchType === "exact") matchType = "strong";
 
   // Determine if addresses are the same

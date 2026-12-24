@@ -34,7 +34,8 @@ console.log(isSameAddress(home,neighbour)); // false: another flat
 - If only one address has a number, a unit, a floor, a lot, a box, a site or a route, the two are not treated as the same.
 - A street or city name may hold a typing mistake: one edit in a name of five letters or more, two in a name of nine or more. Shorter names, numbered streets and Japanese or Korean names must match, so `Main` and `Maine` are different streets.
 - A different street type (`St`, `Ave`), city or state is another place.
-- A different postal code, or a street type or direction that only one address has, is listed in `differences` but does not by itself make two places. Check `differences` when the postal code matters.
+- Two different postal codes or ZIP+4s are two places. A postal code, a street type or a direction that only one address has is listed in `differences` but does not by itself make two places.
+- A care-of name does not count, but a number in it does. An address whose `c/o` or `Attn` line could not be taken apart (there is no comma before the street, or the name ends in a number and a word, such as `5th Floor`) is never the same as another, not even as itself.
 
 The similarity score can be high for two different places, so use `isSame` to decide. Comparison options govern normalization, punctuation and fuzzy matching. Inspect differences when deciding whether to combine records; a similarity score is not a registry-backed identity. Keep apartment/unit and postal-region fields rather than matching only a street label. Use country comparison helpers for country-specific fields.
 

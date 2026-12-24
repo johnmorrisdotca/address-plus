@@ -11,7 +11,7 @@ import type { ParsedAddress } from "../types/parsed-address";
 const HANGUL = /[ㄱ-ㆎ가-힣]/;
 const COUNTRY_AT_END = /[,\s]*(?:대한민국|한국|south korea|republic of korea|korea)\s*$/i;
 const POSTCODE_START = /^\(?(\d{5})\)?[\s,]+/;
-const POSTCODE_END = /[\s,(]+\(?(\d{5})\)?\s*$/;
+const POSTCODE_END = /(?<![\s,(])[\s,(]+\(?(\d{5})\)?\s*$/;
 const POSTCODE_BRACKETED = /\(\s*(\d{5})\s*\)/;
 
 const PROVINCES = new Map<string, string>();
@@ -35,7 +35,7 @@ const provinceCode = (text: string): string | undefined =>
 
 // A road, in Hangul (`세종대로`, `중앙로12번길`) and in Latin letters (`Sejong-daero`, `Teheran-ro 152beon-gil`).
 const ROAD_HANGUL = /^.+(?:로|길|대로|\d+번길)$/;
-const ROAD_ROMAN = /(?:-?(?:daero|ro|gil)|\d+beon-?gil)$/i;
+const ROAD_ROMAN = /(?:-?(?:daero|ro|gil)|(?<!\d)\d+beon-?gil)$/i;
 const NUMBER = /^\d+(?:-\d+)?$/;
 const DISTRICT_HANGUL = /^.+(?:시|군|구)$/;
 const DISTRICT_ROMAN = /^.+-(?:si|gun|gu)$/i;

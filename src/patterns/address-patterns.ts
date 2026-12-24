@@ -132,7 +132,7 @@ const UNIT_TYPE_NUMBER_PATTERN = new RegExp(
  * // → "Rear"
  * ```
  */
-const PARENTHETICAL_PATTERN = /\(([^)]+)\)/g;
+const PARENTHETICAL_PATTERN = /\(([^)]{1,300})\)/g;
 
 /**
  * Words that mark a place's name as a facility (`center`, `tower`, `hospital`, `université`), in lower case.

@@ -11,6 +11,8 @@ import type {
 } from "../types";
 import { capitalize } from "../utils/capitalization";
 
+import { NAMES_A_DOOR } from "./address-identity";
+
 // Simple unit type abbreviations for formatting
 const UNIT_ABBREVIATIONS: Record<string, string> = {
   apartment: "Apt",
@@ -207,6 +209,7 @@ function formatCanadaPost(address: ParsedAddress, options: CanadaPostFormattingO
     canadaPostUnit: true,
   });
 
+  if (address.careOf) lines.push(`c/o ${address.careOf}`);
   if (includeDeliveryLine && deliveryLine) {
     lines.push(deliveryLine);
   }
@@ -215,7 +218,6 @@ function formatCanadaPost(address: ParsedAddress, options: CanadaPostFormattingO
   const place = [address.city, address.state && abbreviateProvince(address.state)].filter(Boolean).join(" ");
   const lastLine = [place, address.zip].filter(Boolean).join("  ");
 
-  if (address.careOf) lines.push(`c/o ${address.careOf}`);
   if (includeLastLine && lastLine) {
     lines.push(lastLine);
   }
@@ -279,13 +281,18 @@ function buildDeliveryLine(
     const named = (street: string, type?: string): string => [street, type].filter(Boolean).join(" ");
     return `${named(street1, type1)} & ${named(street2, type2)}`;
   }
-  if (address.site) parts.push("Site", address.site);
-  if (address.compartment) parts.push("Comp", address.compartment);
-  if (address.ruralRoute) parts.push(address.ruralRoute);
-  else if (address.rr) parts.push("RR", address.rr);
+  // A route is the delivery line's start when there is no civic number, and follows the street when there is one.
+  const route: string[] = [];
+  if (address.site) route.push("Site", address.site);
+  if (address.compartment) route.push("Comp", address.compartment);
+  if (address.ruralRoute) route.push(address.ruralRoute);
+  else if (address.rr) route.push("RR", address.rr);
+  if (!address.number) parts.push(...route);
   const hasUnit = options.includeSecondaryUnit && !!address.secUnitType;
-  // Canada Post joins the unit to the civic number, unit first: "4-123 Main St".
-  const hyphenUnit = hasUnit && options.canadaPostUnit && !!address.secUnitNum && !!address.number;
+  const second = options.includeSecondaryUnit && NAMES_A_DOOR.test(address.secondary ?? "") ? address.secondary! : "";
+  // Canada Post joins the unit to the civic number, unit first: "4-123 Main St". Beside a second unit the hyphen
+  // reads as a range of numbers, so both are then written after the street.
+  const hyphenUnit = hasUnit && options.canadaPostUnit && !second && !!address.secUnitNum && !!address.number;
 
   // Add street number
   if (address.number) {
@@ -335,10 +342,13 @@ function buildDeliveryLine(
     parts.push(address.unit);
   }
 
-  if (options.includeSecondaryUnit && /\d/.test(address.secondary ?? "")) parts.push(address.secondary!);
+  if (address.number) parts.push(...route);
   if (address.station) parts.push("Stn", address.station);
 
-  return parts.join(options.separator);
+  // A second unit is set off by a comma, or it reads back as part of the first.
+  const line = parts.join(options.separator);
+
+  return [line, second].filter(Boolean).join(", ");
 }
 
 function buildLastLine(
