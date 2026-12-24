@@ -8,6 +8,7 @@
 /* The links sit beside the title on a wide window and take a row of their own on a narrow one. The words get the
    room of the longer language, so the header is the same height in both. */
 header .intro { flex: 1 1 0; min-height: 8rem; }
+kazoku-page-header { margin-bottom: 12px; }
 @media (max-width: 999px) { header .intro { flex-basis: 100%; } }
 @media (max-width: 599px) { header .intro { min-height: 9.5rem; } }
 @media (max-width: 480px) { header .intro { min-height: 11rem; } }
