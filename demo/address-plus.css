@@ -5,6 +5,17 @@
 @import "address-plus-list.css";
 @import "address-plus-corpus.css";
 @import "address-plus-parts.css";
-/* The links sit beside the title on a wide window and take a row of their own on a narrow one, in both languages. */
-header .intro { flex: 1 1 0; }
+/* The links sit beside the title on a wide window and take a row of their own on a narrow one. The words get the
+   room of the longer language, so the header is the same height in both. */
+header .intro { flex: 1 1 0; min-height: 8rem; }
 @media (max-width: 999px) { header .intro { flex-basis: 100%; } }
+@media (max-width: 599px) { header .intro { min-height: 9.5rem; } }
+@media (max-width: 480px) { header .intro { min-height: 11rem; } }
+@media (max-width: 340px) { header .intro { min-height: 12.5rem; } }
+/* On a narrow window the links always take one row and the two buttons the next, so neither language wraps on its own. */
+@media (max-width: 599px) {
+  header nav { gap: 6px 4px; }
+  header nav a { padding: 0 2px; }
+  header nav::after { content: ""; flex-basis: 100%; order: 1; }
+  header nav kazoku-language-picker, header nav kazoku-menu { order: 2; }
+}

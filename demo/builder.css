@@ -93,3 +93,16 @@ header nav a[data-say="pageDocs"] {
   justify-content: center;
   flex: none;
 }
+
+/* The words get the room of the longer language, so the header is the same height in both. */
+header .intro { min-height: 7rem; }
+@media (max-width: 599px) { header .intro { min-height: 8.25rem; } }
+@media (max-width: 480px) { header .intro { min-height: 11rem; } }
+/* On a narrow window the links always take one row and the two buttons the next, so neither language wraps on its own. */
+@media (max-width: 599px) {
+  header nav { gap: 6px 4px; }
+  header nav a { padding: 0 2px; }
+  header nav::after { content: ""; flex-basis: 100%; order: 1; }
+  header nav kazoku-language-picker, header nav kazoku-menu { order: 2; }
+}
+@media (max-width: 339px) { header nav { min-height: 7.875rem; align-content: flex-start; } }
