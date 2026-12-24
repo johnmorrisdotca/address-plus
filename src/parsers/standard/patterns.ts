@@ -113,7 +113,7 @@ function standardRegexes(): StandardRegexes {
     streetTypeAfterNumber: new RegExp(`\\s(?:${streetType})\\.?(?![\\p{L}\\p{N}])`, "iu"),
     writtenNumberStreet: new RegExp(`^(?:${WRITTEN_NUMBERS})\\s+\\S.*\\s(?:${streetType})\\.?$`, "iu"),
     zipAtEnd: new RegExp(`\\s+(${inner(patterns.zip)})\\s*$`),
-    caPostalAtEnd: new RegExp(`\\s+(${CANADIAN_POSTAL_LIBERAL_PATTERN.source})\\s*$`),
+    caPostalAtEnd: new RegExp(`\\s+(${CANADIAN_POSTAL_LIBERAL_PATTERN.source})\\s*$`, "i"),
     stateAbbrevAtEnd: new RegExp(`\\s+(${stateAbbrev})\\s*$`, "i"),
     stateFullAtEnd: new RegExp(`\\s+(${stateFullName})\\s*$`, "i"),
     streetTypeWhole: new RegExp(`^(${streetType})$`, "i"),

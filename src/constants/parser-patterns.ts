@@ -16,11 +16,11 @@
 const PO_BOX_PATTERNS = {
   // US PO Box strict pattern: indicator + number + city + state + zip
   US_PO_BOX:
-    /^(?:p\.?\s*o\.?\s*box|post\s*office\s*box|pobox|po\s*box)\s*(\d+)\s*,?\s*([^,]+?)(?:\s*,\s*|\s+)([A-Za-z]{2})\s*(\d{5}(?:[-\s]?\d{4})?)?\s*$/i,
+    /^(?:p\.?\s*o\.?\s*box|post\s*office\s*box|pobox|po\s*box)\s*(\d+)(?![A-Za-z\d-])\s*,?\s*([^,]+?)(?:\s*,\s*|\s+)([A-Za-z]{2})\s*(\d{5}(?:[-\s]?\d{4})?)?\s*$/i,
 
   // Station/Succursale/RPO/RR pattern for Canadian addresses
   STATION_PATTERN:
-    /^(station|stn\.?|succ(?:\.|ursale)?|rpo|rr|r\.r\.)\s+([A-Za-z0-9]+(?:\s*[A-Za-z0-9-]+)*?)(?=\s+[A-Z][a-z]|\s*,|$)/i,
+    /^(station|stn\.?|succ(?:\.|ursale)?|rpo|rr|r\.r\.)\s+([A-Za-z0-9]+(?:\s*[A-Za-z0-9-]+)*?)(?=\s+[A-Z][a-z]|\s+\d{5}(?:-\d{4})?\s*$|\s+[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d\s*$|\s*,|$)/i,
 
   // Leading box number pattern
   LEADING_BOX_NUMBER: /^([0-9A-Za-z-]+)\b[,\s]*/,

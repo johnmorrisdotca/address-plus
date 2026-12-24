@@ -29,6 +29,9 @@ import { readStreetLine } from "./street-line";
 const NEXT_UNIT = new RegExp(`(?<=\\S)\\s+(?=(?:${UNIT_TYPE_KEYWORDS})${UNIT_SEPARATOR}${UNIT_VALUE}(?:\\s|$))`, "iu");
 
 // Parse standard addresses with number, street, type, city, state, zip
+// A line that opens with a house number and has more after its ZIP or postal code.
+const UNIT_AFTER_POSTCODE = /^(\d.*?\s(?:\d{5}(?:-\d{4})?|[a-z]\d[a-z] ?\d[a-z]\d))\s+(\D.*)$/i;
+
 function parseStandardAddress(
   address: string,
   options: ParseOptions = {},
@@ -44,6 +47,17 @@ function parseStandardAddress(
 
   // Split by comma to handle comma-separated components
   const commaParts = normalizedAddress.split(",").map((p) => p.trim());
+
+  // "Apt 5, 35 Elm St NY 10001": past the unit, the second part is a whole address of its own.
+  // "35 Elm St NY 10001 Apt 5": with a unit after the postcode, the rest is read as a whole address of its own.
+  const unitLast = commaParts.length === 1 ? commaParts[0].match(UNIT_AFTER_POSTCODE) : null;
+  if (unitLast && UNIT_PART_PATTERN.test(unitLast[2])) {
+    const rest = parseStandardAddress(unitLast[1], options, countryHint);
+    if (rest?.number && rest.zip && !rest.secUnitNum) {
+      applyUnit(rest, unitLast[2], true);
+      return rest;
+    }
+  }
 
   // Comma parts that are not the city: a facility's name, a unit, a rural route
   const excludedPartIndices = new Set<number>();

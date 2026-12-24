@@ -24,7 +24,7 @@
       {
         "name": "Canada Post format cleaning",
         "input": "789 maple street toronto ontario m5v 3a8",
-        "expected": "789 MAPLE STREET TORONTO ONTARIO M5V 3A8",
+        "expected": "789 MAPLE ST, TORONTO ON  M5V 3A8",
         "options": {
           "format": "canada-post"
         }
@@ -67,7 +67,7 @@
       {
         "name": "Canadian address with expansion",
         "input": "222 king st w apt 10 toronto on m5h 1k4",
-        "expected": "222 King Street West Apartment 10 Toronto Ontario M5H 1K4",
+        "expected": "222 King Street West Apartment 10, Toronto Ontario M5H 1K4",
         "options": {
           "expandAbbreviations": true,
           "standardizeCase": "title"

@@ -116,9 +116,8 @@ function losesANumber(result: ParsedAddress, line: string): boolean {
   return (line.match(/\p{Nd}+/gu) ?? []).some((number) => !kept.has(number));
 }
 
-// A care-of line the patterns above did not take off. Where the street's number was read, the name ran into it, and
-// belongs in careOf. Where none was
-// and a number of the line is in no field, it is kept whole in the street, so that no number in it is lost.
+// A care-of line the patterns above did not take off. Where the street's number was read, the name ran into it and
+// belongs in careOf. Without one, a line holding a number that is in no field is kept whole in the street.
 function settleCareOf(result: ParsedAddress, text: string): void {
   if (result.place && result.number && CARE_OF_WORDS.test(result.place)) {
     const name = result.place.replace(CARE_OF_WORDS, "");

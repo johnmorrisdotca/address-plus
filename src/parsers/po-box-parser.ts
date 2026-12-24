@@ -36,7 +36,12 @@ function parsePoBox(address: string, options: ParseOptions = {}): ParsedAddress 
     return result;
   }
 
-  const after = text.slice(poMatch[0].length).trim().replace(/^,\s*/, "");
+  // "12A" and "12-B" are boxes of their own.
+  const suffix = poMatch[2] ? (text.slice(poMatch[0].length).match(/^-?[a-z](?![\p{L}\p{N}])/iu)?.[0] ?? "") : "";
+  const after = text
+    .slice(poMatch[0].length + suffix.length)
+    .trim()
+    .replace(/^,\s*/, "");
 
   const result: ParsedAddress = {};
   const poType = normalizePoBoxType(poMatch[1]);
@@ -44,7 +49,7 @@ function parsePoBox(address: string, options: ParseOptions = {}): ParsedAddress 
 
   // Prefer number captured inside the initial poBox pattern
   if (poMatch[2]) {
-    result.secUnitNum = poMatch[2];
+    result.secUnitNum = poMatch[2] + suffix;
   }
 
   // Otherwise, capture an immediate box number if present right after the PO indicator
@@ -125,6 +130,15 @@ function fillLastLine(text: string, result: ParsedAddress, options: ParseOptions
       .slice(0, rest.length - usZip[0].length)
       .trim()
       .replace(/[,\s]+$/, "");
+  }
+
+  // A state or province alone, by its code or its name, is no city.
+  const line = rest.replace(PO_BOX_PATTERNS.TRAILING_COMMA, "").trim();
+  const isRegion = new RegExp(`^(?:${patterns.stateAbbrev}|${patterns.stateFullName})\\.?$`, "i").test(line);
+  const alone = isRegion ? parseStateProvince(line).state : undefined;
+  if (alone) {
+    result.state = alone;
+    return;
   }
 
   // Try to get trailing province/state abbreviation
