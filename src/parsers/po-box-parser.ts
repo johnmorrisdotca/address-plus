@@ -3,7 +3,7 @@ import { COMMON_PARSER_PATTERNS, PO_BOX_PATTERNS } from "../constants/parser-pat
 import { CANADIAN_POSTAL_LIBERAL_PATTERN, ZIP_CODE_PATTERN } from "../patterns/location-patterns";
 import { buildPatterns } from "../patterns/pattern-builder";
 import type { ParsedAddress, ParseOptions } from "../types";
-import { detectCountry, parseStateProvince } from "../utils";
+import { detectCountry, parseStateProvince } from "../utils/parsing";
 import { setValidatedPostalCode } from "../utils/address-validation";
 
 // Parse PO Box addresses

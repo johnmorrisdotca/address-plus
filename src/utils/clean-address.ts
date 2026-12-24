@@ -12,8 +12,8 @@ import {
   US_STATE_EXPANSIONS,
   US_STATE_NAMES as US_STATE_NAMES_TO_CODES,
 } from "../constants/index.js";
-import { parseLocation } from "../index.js";
 import { formatJapanese } from "../jp/format";
+import { parseLocation } from "../parser";
 import { UTILITY_PATTERNS } from "../patterns/parser-patterns";
 import type { CleanAddressOptions, CleanAddressResult } from "../types/clean-address.js";
 import type { ParsedAddress } from "../types/index.js";

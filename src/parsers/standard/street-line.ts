@@ -111,12 +111,6 @@ function readStreetLine(input: StreetLineInput): StreetLine {
     remaining = numberMatch[3] || "";
   }
 
-  // If no number found, try without number
-  if (!result.number && remaining) {
-    // This is a street name without number
-    // continue processing with the full text
-  }
-
   // 2. Extract prefix directional (if not already extracted with number)
   if (!result.prefix) {
     const prefixMatch = remaining.match(rx.leadingDirectional);
@@ -256,9 +250,6 @@ function readStreetLine(input: StreetLineInput): StreetLine {
 
   // 7. Extract street type from the end (English pattern) or beginning (French pattern) - if not already set
   if (!result.type) {
-    // Pattern: "Street Type + Directional" (e.g., "Main St West")
-    const streetTypeWithDirectionalMatch = remaining.match(rx.typeThenDirectional);
-
     // Pattern: "Street Type Number" (e.g., "US Hwy 101", "Route 66")
     const streetTypeNumberMatch = remaining.match(rx.typeThenNumber);
 
@@ -268,30 +259,10 @@ function readStreetLine(input: StreetLineInput): StreetLine {
     // Pattern: French pattern: "Type Street"
     const streetTypePrefixMatch = remaining.match(rx.typeAtStart);
 
-    if (streetTypeWithDirectionalMatch) {
-      // English pattern with directional: "Main St West" or "Front Street West"
-      result.street = capitalizeStreetName(streetTypeWithDirectionalMatch[1].trim());
-      result.type = normalizeStreetType(streetTypeWithDirectionalMatch[2]);
-      const dirRaw = streetTypeWithDirectionalMatch[3]
-        .toLowerCase()
-        .replace(BASIC_VALIDATION_PATTERNS.TRAILING_DOT, ""); // Remove trailing dot
-      const normalizedDirectional =
-        DIRECTIONAL_MAP[dirRaw] ||
-        DIRECTIONAL_MAP[`${dirRaw}.`] ||
-        DIRECTIONAL_MAP[streetTypeWithDirectionalMatch[3].toLowerCase()];
-      result.suffix = normalizedDirectional || streetTypeWithDirectionalMatch[3].toUpperCase();
-    } else if (streetTypeNumberMatch) {
-      if (result.number) {
-        // Fix: When a house number exists, do NOT overwrite it with the route number.
-        // Instead, keep the route number as part of the street name.
-        const streetCore = `${capitalizeStreetName(streetTypeNumberMatch[1].trim())} ${normalizeStreetType(streetTypeNumberMatch[2])} ${streetTypeNumberMatch[3]}`;
-        result.street = streetCore.trim();
-        // Leave result.type undefined to match expectations like "State Highway 116" as street
-      } else {
-        // No house number: keep the route as full street (e.g., "US Hwy 101")
-        const streetCore = `${capitalizeStreetName(streetTypeNumberMatch[1].trim())} ${normalizeStreetType(streetTypeNumberMatch[2])} ${streetTypeNumberMatch[3]}`;
-        result.street = streetCore.trim();
-      }
+    if (streetTypeNumberMatch) {
+      // The route's number stays part of the street ("State Highway 116"), with no type of its own.
+      const streetCore = `${capitalizeStreetName(streetTypeNumberMatch[1].trim())} ${normalizeStreetType(streetTypeNumberMatch[2])} ${streetTypeNumberMatch[3]}`;
+      result.street = streetCore.trim();
     } else if (streetTypeSuffixMatch) {
       // English pattern: "Main St" or "Main St."
       const rawType = streetTypeSuffixMatch[2];

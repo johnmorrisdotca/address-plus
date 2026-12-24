@@ -2,8 +2,8 @@
   "measured": "esbuild 0.28.2, bundled with splitting, minified, ES2020, gzip level 9",
   "entries": {
     ".": {
-      "minified": 437021,
-      "gzip": 103537
+      "minified": 436719,
+      "gzip": 103548
     },
     "./jp": {
       "minified": 248125,
@@ -54,12 +54,12 @@
       "gzip": 5518
     },
     "./element": {
-      "minified": 505219,
-      "gzip": 130409
+      "minified": 504908,
+      "gzip": 130139
     },
     "./element/define": {
-      "minified": 505224,
-      "gzip": 130415
+      "minified": 504913,
+      "gzip": 130152
     }
   }
 }
