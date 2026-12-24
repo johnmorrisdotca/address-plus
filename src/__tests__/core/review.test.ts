@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import testData from "../../../test-data/utilities/review.json";
@@ -8,7 +10,7 @@ import { parseAustralianAddress } from "../../au";
 import { parseInformalAddress, parseIntersection, parseLocation } from "../../parser";
 import { getStatesForAustralianPostcode } from "../../constants/au";
 import type { ParsedAddress } from "../../types";
-import { compareAddresses } from "../../utils/address-comparison";
+import { compareAddresses, isSameAddress } from "../../utils/address-comparison";
 import { formatAddress, formatCanadaPost } from "../../utils/address-formatting";
 import { cleanAddress } from "../../utils/clean-address";
 
@@ -26,6 +28,43 @@ describe("Two places", () => {
       expect(compareAddresses(pair.one, pair.two).isSame).toBe(false);
     });
   }
+});
+
+describe("Every address is itself", () => {
+  it("in all the test data", () => {
+    const texts = new Set<string>();
+    const walk = (value: unknown): void => {
+      if (typeof value === "string") {
+        if (/[,\d]/.test(value) && value.length < 300) texts.add(value);
+      } else if (value && typeof value === "object") Object.values(value).forEach(walk);
+    };
+    const root = join(import.meta.dirname, "../../../test-data");
+    for (const file of readdirSync(root, { recursive: true, encoding: "utf8" })) {
+      if (file.endsWith(".json")) walk(JSON.parse(readFileSync(join(root, file), "utf8")));
+    }
+    const unequal = [...texts].filter((text) => {
+      const address = parseLocation(text);
+      return address !== null && !isSameAddress(address, address);
+    });
+    expect(unequal).toEqual([]);
+  }, 60_000);
+
+  it("and no two numbers after a care-of line are one place", () => {
+    const { openings, names, separators, lines, ending } = tests.careOfMatrix;
+    const wrong: string[] = [];
+    for (const opening of openings) {
+      for (const name of names) {
+        for (const separator of separators) {
+          for (const line of lines) {
+            const [one, two] = ["41", "57"].map((n) => opening + name + separator + line.replace("{n}", n) + ending);
+            const [first, second] = [parsed(one), parsed(two)];
+            if (!isSameAddress(first, first) || isSameAddress(first, second)) wrong.push(one);
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  }, 60_000);
 });
 
 describe("Every part is read", () => {

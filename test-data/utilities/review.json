@@ -23,7 +23,9 @@
       { "name": "another suite in a building", "one": "123 Main St, Building A, Suite 5, Seattle, WA 98101", "two": "123 Main St, Building A, Suite 6, Seattle, WA 98101" },
       { "name": "another apartment after a building", "one": "123 Main St, Bldg 2 Apt 4, Seattle, WA 98101", "two": "123 Main St, Bldg 2 Apt 5, Seattle, WA 98101" },
       { "name": "another suite on a floor", "one": "123 Main St, Floor 2, Suite 5, Seattle, WA 98101", "two": "123 Main St, Floor 2, Suite 6, Seattle, WA 98101" },
-      { "name": "another floor for a suite", "one": "123 Main St, Suite 5, Floor 2, Seattle, WA 98101", "two": "123 Main St, Suite 5, Floor 3, Seattle, WA 98101" }
+      { "name": "another floor for a suite", "one": "123 Main St, Suite 5, Floor 2, Seattle, WA 98101", "two": "123 Main St, Suite 5, Floor 3, Seattle, WA 98101" },
+      { "name": "another number in a care-of line that cannot be split", "one": "Attn: Mail Room 5th Floor 200 W Madison St", "two": "Attn: Mail Room 5th Floor 201 W Madison St" },
+      { "name": "another number after names with no comma before it", "one": "c/o A, Acme Corp 41 Main St, Seattle, WA 98101", "two": "c/o A, Acme Corp 57 Main St, Seattle, WA 98101" }
     ],
     "objectsDifferent": [
       { "name": "a number with a decimal point", "one": { "number": "1.5", "street": "Main" }, "two": { "number": "15", "street": "Main" } },
@@ -44,7 +46,17 @@
       { "name": "a city before a postal code, with no province", "input": "123 Main St, Toronto M5H 2N2", "expected": { "city": "Toronto", "state": null } },
       { "name": "a province before a postal code, with no city", "input": "123 Main St, ON M5H 2N2", "expected": { "state": "ON", "city": null } },
       { "name": "a city that is a word every object has", "input": "123 Main St, Constructor, WA 98101", "expected": { "city": "Constructor", "secUnitType": null } },
-      { "name": "another such city", "input": "123 Main St, __proto__, WA 98101", "expected": { "city": "__proto__", "secUnitType": null } }
+      { "name": "another such city", "input": "123 Main St, __proto__, WA 98101", "expected": { "city": "__proto__", "secUnitType": null } },
+      { "name": "a saint's city with a postcode and no street", "input": "St. John's, NL A1C 1A1", "expected": { "street": null, "city": "St. John's", "state": "NL", "zip": "A1C 1A1" } },
+      { "name": "a city and province with a postcode", "input": "Toronto, ON M5H 2N2", "expected": { "street": null, "city": "Toronto", "state": "ON", "zip": "M5H 2N2" } },
+      { "name": "a city and province alone", "input": "Halifax, NS", "expected": { "street": null, "city": "Halifax", "state": "NS", "zip": null } },
+      { "name": "a town that begins with Ste.", "input": "Ste. Agathe, QC J8C 1A1", "expected": { "street": null, "city": "Ste. Agathe", "state": "QC", "zip": "J8C 1A1" } },
+      { "name": "a city with an apostrophe in the middle", "input": "Coeur d'Alene, ID 83814", "expected": { "street": null, "city": "Coeur d'Alene", "state": "ID", "zip": "83814" } },
+      { "name": "a city with a hyphen and an apostrophe", "input": "Val-d'Or, QC", "expected": { "street": null, "city": "Val-d'Or", "state": "QC", "zip": null } },
+      { "name": "a street name and a state stay a street", "input": "Elm Street, NY", "expected": { "street": "Elm Street", "city": null } },
+      { "name": "a care-of name that ran into the street number", "input": "c/o Al Lee 123 Main St, Springfield, IL 62701", "expected": { "careOf": "Al Lee", "number": "123", "street": "Main", "place": null } },
+      { "name": "a care-of line that cannot be split keeps its numbers", "input": "Attn: Mail Room 5th Floor 200 W Madison St", "expected": { "street": "Attn: Mail Room 5th Floor 200 W Madison", "type": "St", "place": null } },
+      { "name": "a rural route after two names", "input": "c/o A, Acme Corp, RR 2 Box 41, Seattle, WA 98101", "expected": { "careOf": "A, Acme Corp", "city": "Seattle" } }
     ],
     "formatted": [
       { "name": "a second unit after a trailer", "input": "Trlr 3, 123 1/2 5th, Bldg 2, Austin, TX 78701", "expected": "123 1/2 5th Trailer 3, Building 2, Austin TX 78701" },
@@ -68,6 +80,13 @@
     "expanded": [
       { "name": "a street name that looks like a state", "input": "123 La Brea Ave, Los Angeles, CA 90001", "expected": "123 La Brea Avenue, Los Angeles California 90001" },
       { "name": "a saint's name", "input": "12 St. John's Road, Halifax, NS B3H 1A1", "expected": "12 St John's Road, Halifax Nova Scotia B3H 1A1" }
-    ]
+    ],
+    "careOfMatrix": {
+      "openings": ["c/o ", "C/O: ", "care of ", "Attn: ", "Attention ", "ATTN. "],
+      "names": ["X", "Al Lee", "Mail Room", "A, Acme Corp", "A, Acme Corp, Sales", "A; Acme", "Store 12", "Dr. Lee 2", "Al Lee 5th Floor Ops", "The 3 Amigos", "Unit Nations", "O'Brien, J.", "Acme, Inc.", "Bob (Sales)", "Ann-Marie", "Al Lee Jr.", "Al, Main St", "RR Donnelley", "Suite Life Co", "PO Box Rentals", "Site Services", "Floor Masters"],
+      "separators": [", ", ",", "; ", " ", "\n", " - "],
+      "lines": ["{n} Main St", "{n} W Madison", "Suite 200, {n} Broad St", "Floor 5, {n} Oak Ave", "Apt {n}, 10 Broad St", "{n}-12 Main St", "RR 2 Box {n}", "PO Box {n}", "HC 68 Box {n}", "#{n}, 10 Elm St", "{n}B Elm Street Apt 4", "Unit 4, {n} King St", "Building 7, Suite {n}, 1 Elm St", "10 Elm St, Apt {n}"],
+      "ending": ", Seattle, WA 98101"
+    }
   }
 }

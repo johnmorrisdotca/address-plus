@@ -4,6 +4,7 @@
 
 import { pickCountryModule } from "./country/pick";
 import { looksJapanese, parseJapaneseAddress } from "./jp/parse";
+import { parseCityLine } from "./parsers/city-line";
 import { parseInformalAddress } from "./parsers/informal-address-parser";
 import { parseIntersection } from "./parsers/intersection-parser";
 import { parseMilitary } from "./parsers/military-parser";
@@ -29,7 +30,7 @@ const CIVIC = String.raw`\p{Nd}+[\p{L}\p{Nd}/-]*\s+[\p{L}\p{Nd}]`;
 const UNIT_THEN_CIVIC = String.raw`(?:#\s*|(?:${UNIT_TYPE_KEYWORDS})${UNIT_SEPARATOR})${UNIT_VALUE}\s*[,;]?\s*${CIVIC}`;
 const BOX_OR_ROUTE = String.raw`p\.?\s?o\.?\s?box|c\.?p\.?\s|case postale|(?:rr|r\.r\.|rural route|hc|highway contract|star route|psc|cmr|site)\s*#?\s*\d`;
 const CARE_OF_LINE = new RegExp(
-  String.raw`^(?:c/o|care of|attn|attention)(?![\p{L}\p{N}])[.:]?\s*(?:(${NAME_PART})${SEPARATOR}(?=\p{Nd}|${BOX_OR_ROUTE}|${UNIT_THEN_CIVIC})|(${NAME_PART}(?:[,;]${NAME_PART}){1,3}?)${SEPARATOR}(?=${CIVIC}|${UNIT_THEN_CIVIC}))`,
+  String.raw`^(?:c/o|care of|attn|attention)(?![\p{L}\p{N}])[.:]?\s*(?:(${NAME_PART})${SEPARATOR}(?=\p{Nd}|${BOX_OR_ROUTE}|${UNIT_THEN_CIVIC})|(${NAME_PART}(?:[,;]${NAME_PART}){1,3}?)${SEPARATOR}(?=${CIVIC}|${BOX_OR_ROUTE}|${UNIT_THEN_CIVIC}))`,
   "iu",
 );
 
@@ -104,13 +105,50 @@ function parseLocation(address: string, options: ParseOptions = {}): ParsedAddre
   return corrected === text ? result : readPrepared(corrected, prepared.country, options);
 }
 
+// What opens a care-of line.
+const CARE_OF_WORDS = /^(?:c\/o|care of|attn|attention)(?![\p{L}\p{N}])[.:]?\s*/iu;
+
+// Whether a number of the line is in none of the fields that hold a street.
+function losesANumber(result: ParsedAddress, line: string): boolean {
+  const { prefix, street, type, suffix, place, secUnitNum, unit, secondary, zip, plus4 } = result;
+  const kept = new Set([prefix, street, type, suffix, place, secUnitNum, unit, secondary, zip, plus4].join(" ").match(/\p{Nd}+/gu));
+
+  return (line.match(/\p{Nd}+/gu) ?? []).some((number) => !kept.has(number));
+}
+
+// A care-of line the patterns above did not take off. Where the street's number was read, the name ran into it, and
+// belongs in careOf. Where none was
+// and a number of the line is in no field, it is kept whole in the street, so that no number in it is lost.
+function settleCareOf(result: ParsedAddress, text: string): void {
+  if (result.place && result.number && CARE_OF_WORDS.test(result.place)) {
+    const name = result.place.replace(CARE_OF_WORDS, "");
+    if (!name) return;
+    result.careOf = name;
+    delete result.place;
+  } else if (!result.number && [result.street, result.place].some((part) => CARE_OF_WORDS.test(part ?? ""))) {
+    let end = result.city ? text.lastIndexOf(result.city) : result.state || result.zip ? -1 : text.length;
+    // A one-letter city is also the end of "WA".
+    while (result.city && end > 0 && /\p{L}/u.test(text[end - 1])) end = text.lastIndexOf(result.city, end - 1);
+    const line = end > 0 ? text.slice(0, end).replace(/(?<![\s,;-])[\s,;-]+$/, "") : "";
+    if (!line || !losesANumber(result, line)) return;
+    result.street = line;
+    for (const field of ["type", "place", "secUnitType", "secUnitNum", "unit", "secondary"] as const) {
+      delete result[field];
+    }
+  }
+}
+
 // Read a US or Canadian address whose text has been tidied.
 function readPrepared(text: string, country: "US" | "CA" | undefined, options: ParseOptions): ParsedAddress | null {
   const finish = (result: ParsedAddress | null): ParsedAddress | null => {
     if (!result) return null;
     if (!result.country && country) result.country = country;
+    settleCareOf(result, text);
     return options.useSnakeCase ? (toSnakeCase(result) as unknown as ParsedAddress) : result;
   };
+
+  const cityOnly = parseCityLine(text, options);
+  if (cityOnly) return finish(cityOnly);
 
   // Check for intersection first
   const regexes = standardRegexes();

@@ -62,11 +62,6 @@ const NAMES_A_DOOR = /\d|(?:^| )\p{L}$/u;
 const doorsIn = (name: string): string =>
   (name.match(/\d+|(?:\b(?:apt|suite|ste|unit|bldg|floor|room)|#)\W*\p{L}\b/giu) ?? []).join(" ").toLowerCase();
 
-// A care-of line left in the street or the place was not taken apart, so the address behind it is not known.
-const UNREAD_CARE_OF = /^(?:c\/o|care of|attn|attention)(?![\p{L}\p{N}])/iu;
-const hasUnreadCareOf = ({ street, place }: ParsedAddress): boolean =>
-  UNREAD_CARE_OF.test(street ?? "") || UNREAD_CARE_OF.test(place ?? "");
-
 // Unit words that say no more than "#" does.
 const PLAIN_UNITS = new Set(["#", "apartment", "appartement", "flat", "suite", "unit", "unite"]);
 const BOX_WORDS = /^(?:p ?o ?box|post office box|post box|box|cp|case postale)$/;
@@ -287,4 +282,4 @@ function streetLines(
   return [first, second];
 }
 
-export { compareParts, hasUnreadCareOf, NAMES_A_DOOR, nameKey, streetLines };
+export { compareParts, NAMES_A_DOOR, nameKey, streetLines };
