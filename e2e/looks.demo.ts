@@ -39,7 +39,8 @@ test("the API reference fits the page without a sideways scroll", async ({ page 
   expect(errors).toEqual([]);
 });
 
-test("every button and field is a finger tall", async ({ page }) => {
+test("every button and field is a finger tall", async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, "a mouse is given smaller controls");
   await open(page);
   const small = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("main button, main input, main textarea, nav a, nav button")]
