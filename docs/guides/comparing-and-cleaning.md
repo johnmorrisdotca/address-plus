@@ -30,8 +30,8 @@ console.log(isSameAddress(home,written)); // true: one flat, written two ways
 console.log(isSameAddress(home,neighbour)); // false: another flat
 ```
 
-- A different house number, direction, unit, PO box, site or rural route is another place, even when the rest matches. A letter or a fraction is part of the number.
-- If only one address has a unit, a number, a box or a route, the two are not treated as the same.
+- A different house number, direction, unit, floor, lot, PO box, site or rural route is another place, even when the rest matches. A letter or a fraction is part of the number.
+- If only one address has a number, a unit, a floor, a lot, a box, a site or a route, the two are not treated as the same.
 - A street or city name may hold a typing mistake: one edit in a name of five letters or more, two in a name of nine or more. Shorter names, numbered streets and Japanese or Korean names must match, so `Main` and `Maine` are different streets.
 - A different street type (`St`, `Ave`), city or state is another place.
 - A different postal code, or a street type or direction that only one address has, is listed in `differences` but does not by itself make two places. Check `differences` when the postal code matters.
