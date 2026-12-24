@@ -48,7 +48,8 @@ main {
   align-items: center;
 }
 .family-bld-number input[type="number"] {
-  max-width: 100px;
+  width: 104px;
+  flex: none;
 }
 .family-bld-number input[type="range"] {
   flex: 1;
