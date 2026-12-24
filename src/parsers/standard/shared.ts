@@ -37,11 +37,11 @@ function applyUnit(result: ParsedAddress, unitText: string, keepText: boolean): 
   } else if (unitParts) {
     if (unitParts[1] && unitParts[2]) {
       const rawType = unitParts[1].toLowerCase();
-      result.secUnitType = SECONDARY_UNIT_TYPES[rawType] || rawType;
+      result.secUnitType = Object.hasOwn(SECONDARY_UNIT_TYPES, rawType) ? SECONDARY_UNIT_TYPES[rawType] : rawType;
       result.secUnitNum = unitParts[2];
     } else if (unitParts[3] && unitParts[4]) {
       const rawType = unitParts[3].toLowerCase();
-      result.secUnitType = SECONDARY_UNIT_TYPES[rawType] || rawType;
+      result.secUnitType = Object.hasOwn(SECONDARY_UNIT_TYPES, rawType) ? SECONDARY_UNIT_TYPES[rawType] : rawType;
       result.secUnitNum = unitParts[4];
     } else if (unitParts[5]) {
       result.secUnitType = "#";
@@ -49,7 +49,7 @@ function applyUnit(result: ParsedAddress, unitText: string, keepText: boolean): 
     }
   } else {
     const rawType = unitText.trim().replace(/\.$/, "").toLowerCase();
-    if (!(rawType in SECONDARY_UNIT_TYPES)) return;
+    if (!Object.hasOwn(SECONDARY_UNIT_TYPES, rawType)) return;
     result.secUnitType = SECONDARY_UNIT_TYPES[rawType];
   }
   if (keepText) result.unit = unitText.trim();

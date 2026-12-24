@@ -49,7 +49,7 @@ function finishAddress(input: FinishInput): ParsedAddress | null {
   if (cityPart) result.city = cityPart;
 
   // Fix: If city was incorrectly assigned a secondary unit type, move it to secUnitType
-  if (result.city && !result.secUnitType && result.city.toLowerCase() in SECONDARY_UNIT_TYPES) {
+  if (result.city && !result.secUnitType && Object.hasOwn(SECONDARY_UNIT_TYPES, result.city.toLowerCase())) {
     result.secUnitType = SECONDARY_UNIT_TYPES[result.city.toLowerCase()];
     result.unit = result.city; // Store original text
     delete result.city; // Remove incorrect city assignment

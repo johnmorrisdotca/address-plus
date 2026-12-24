@@ -88,6 +88,7 @@ function formatAddress(address: ParsedAddress, options: AddressFormattingOptions
     separator,
   });
 
+  if (address.careOf) lines.push(`c/o ${address.careOf}`);
   if (deliveryLine) {
     lines.push(deliveryLine);
   }
@@ -150,6 +151,7 @@ function formatUSPS(address: ParsedAddress, options: USPSFormattingOptions = {})
     separator: " ",
   });
 
+  if (address.careOf) lines.push(`c/o ${address.careOf}`);
   if (includeDeliveryLine && deliveryLine) {
     lines.push(deliveryLine);
   }
@@ -209,16 +211,11 @@ function formatCanadaPost(address: ParsedAddress, options: CanadaPostFormattingO
     lines.push(deliveryLine);
   }
 
-  // Canada Post last line format: CITY PROVINCE POSTAL_CODE
-  let lastLine = "";
-  if (address.city && address.state && address.zip) {
-    const province = abbreviateProvince(address.state);
-    lastLine = `${address.city} ${province}  ${address.zip}`;
-  } else if (address.city && address.state) {
-    const province = abbreviateProvince(address.state);
-    lastLine = `${address.city} ${province}`;
-  }
+  // Canada Post last line format: CITY PROVINCE  POSTAL_CODE
+  const place = [address.city, address.state && abbreviateProvince(address.state)].filter(Boolean).join(" ");
+  const lastLine = [place, address.zip].filter(Boolean).join("  ");
 
+  if (address.careOf) lines.push(`c/o ${address.careOf}`);
   if (includeLastLine && lastLine) {
     lines.push(lastLine);
   }
@@ -273,7 +270,19 @@ function buildDeliveryLine(
     canadaPostUnit?: boolean; // Write the unit before the civic number with a hyphen, as Canada Post does
   },
 ): string {
+  // A military delivery line is the whole line, box and all.
+  if (address.military) return address.military;
+
   const parts: string[] = [];
+  const { street1, type1, street2, type2 } = address as Record<string, string | undefined>;
+  if (street1 && street2) {
+    const named = (street: string, type?: string): string => [street, type].filter(Boolean).join(" ");
+    return `${named(street1, type1)} & ${named(street2, type2)}`;
+  }
+  if (address.site) parts.push("Site", address.site);
+  if (address.compartment) parts.push("Comp", address.compartment);
+  if (address.ruralRoute) parts.push(address.ruralRoute);
+  else if (address.rr) parts.push("RR", address.rr);
   const hasUnit = options.includeSecondaryUnit && !!address.secUnitType;
   // Canada Post joins the unit to the civic number, unit first: "4-123 Main St".
   const hyphenUnit = hasUnit && options.canadaPostUnit && !!address.secUnitNum && !!address.number;
@@ -326,6 +335,9 @@ function buildDeliveryLine(
     parts.push(address.unit);
   }
 
+  if (options.includeSecondaryUnit && /\d/.test(address.secondary ?? "")) parts.push(address.secondary!);
+  if (address.station) parts.push("Stn", address.station);
+
   return parts.join(options.separator);
 }
 
@@ -360,28 +372,28 @@ function buildLastLine(
 
 function abbreviateStreetType(streetType: string): string {
   const normalized = streetType.toLowerCase();
-  const abbrev = US_STREET_TYPES[normalized];
+  const abbrev = Object.hasOwn(US_STREET_TYPES, normalized) && US_STREET_TYPES[normalized];
   return abbrev ? capitalize(abbrev) : streetType;
 }
 
 function abbreviateDirection(direction: string): string {
   const normalized = direction.toLowerCase();
-  return DIRECTIONAL_MAP[normalized] || direction;
+  return Object.hasOwn(DIRECTIONAL_MAP, normalized) ? DIRECTIONAL_MAP[normalized] : direction;
 }
 
 function abbreviateState(state: string): string {
   const normalized = state.toLowerCase();
-  return US_STATE_NAMES[normalized] || state;
+  return Object.hasOwn(US_STATE_NAMES, normalized) ? US_STATE_NAMES[normalized] : state;
 }
 
 function abbreviateProvince(province: string): string {
   const normalized = province.toLowerCase();
-  return CA_PROVINCE_NAMES[normalized] || province;
+  return Object.hasOwn(CA_PROVINCE_NAMES, normalized) ? CA_PROVINCE_NAMES[normalized] : province;
 }
 
 function abbreviateUnitType(unitType: string): string {
   const normalized = unitType.replace(/[^a-zA-Z]/g, "").toLowerCase();
-  return UNIT_ABBREVIATIONS[normalized] || unitType;
+  return Object.hasOwn(UNIT_ABBREVIATIONS, normalized) ? UNIT_ABBREVIATIONS[normalized] : unitType;
 }
 
 export { formatAddress, formatCanadaPost, formatUSPS, getAddressAbbreviations };

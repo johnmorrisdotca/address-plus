@@ -1,0 +1,56 @@
+{
+  "$schema": "../../schemas/test-file.json",
+  "name": "Addresses that were misread or reported as the same",
+  "description": "Cases found by a code review: two places must not compare equal, and no delivery part may be lost.",
+  "tests": {
+    "different": [
+      { "name": "another apartment after a unit at the front", "one": "Building C, 35 Main St, Apt 5, Seattle, WA 98101", "two": "Building C, 35 Main St, Apt 6, Seattle, WA 98101" },
+      { "name": "another floor after a unit at the front", "one": "Apt 4, 271 Elm St, Floor 68, Seattle, WA 98101", "two": "Apt 4, 271 Elm St, Floor 69, Seattle, WA 98101" },
+      { "name": "another suite written before the number", "one": "Suite 5 100 Main St Floor 2, Seattle, WA 98101", "two": "Suite 6 100 Main St Floor 2, Seattle, WA 98101" },
+      { "name": "another number after a name and a unit", "one": "John Smith, Apt 5, 35 Main St, Seattle, WA 98101", "two": "John Smith, Apt 5, 37 Main St, Seattle, WA 98101" },
+      { "name": "another ZIP code", "one": "123 Main St, Seattle, WA 98101", "two": "123 Main St, Seattle, WA 98102" },
+      { "name": "another postal code", "one": "123 Main St, Toronto, ON M5H 2N2", "two": "123 Main St, Toronto, ON M4B 1B3" },
+      { "name": "another ZIP+4", "one": "123 Main St, Seattle, WA 98101-1234", "two": "123 Main St, Seattle, WA 98101-5678" },
+      { "name": "another Japanese postcode", "one": "〒100-0001 東京都千代田区千代田1-1", "two": "〒100-0002 東京都千代田区千代田1-1" },
+      { "name": "a PO Box in another postcode", "one": "PO Box 5, Town, NY 12345", "two": "PO Box 5, Town, NY 12346" },
+      { "name": "another number after a care-of line", "one": "c/o Al Lee, 123 Main St, Seattle, WA 98101", "two": "c/o Al Lee, 456 Main St, Seattle, WA 98101" },
+      { "name": "another street after an attention line", "one": "Attn: Bob Lee, 123 Main St, Seattle, WA 98101", "two": "Attn: Bob Lee, 123 Oak Ave, Seattle, WA 98101" },
+      { "name": "another suite in a building", "one": "123 Main St, Building A, Suite 5, Seattle, WA 98101", "two": "123 Main St, Building A, Suite 6, Seattle, WA 98101" },
+      { "name": "another apartment after a building", "one": "123 Main St, Bldg 2 Apt 4, Seattle, WA 98101", "two": "123 Main St, Bldg 2 Apt 5, Seattle, WA 98101" },
+      { "name": "another suite on a floor", "one": "123 Main St, Floor 2, Suite 5, Seattle, WA 98101", "two": "123 Main St, Floor 2, Suite 6, Seattle, WA 98101" },
+      { "name": "another floor for a suite", "one": "123 Main St, Suite 5, Floor 2, Seattle, WA 98101", "two": "123 Main St, Suite 5, Floor 3, Seattle, WA 98101" }
+    ],
+    "objectsDifferent": [
+      { "name": "a number with a decimal point", "one": { "number": "1.5", "street": "Main" }, "two": { "number": "15", "street": "Main" } },
+      { "name": "a unit of two numbers", "one": { "number": "1", "street": "Main", "secUnitNum": "1 2" }, "two": { "number": "1", "street": "Main", "secUnitNum": "12" } }
+    ],
+    "parsed": [
+      { "name": "care of", "input": "c/o Al Lee, 123 Main St, Seattle, WA 98101", "expected": { "careOf": "Al Lee", "number": "123", "street": "Main" } },
+      { "name": "a second unit", "input": "123 Main St, Building A, Suite 5, Seattle, WA 98101", "expected": { "secUnitType": "Building", "secUnitNum": "A", "secondary": "Suite 5", "city": "Seattle" } },
+      { "name": "a city before a postal code, with no province", "input": "123 Main St, Toronto M5H 2N2", "expected": { "city": "Toronto", "state": null } },
+      { "name": "a province before a postal code, with no city", "input": "123 Main St, ON M5H 2N2", "expected": { "state": "ON", "city": null } },
+      { "name": "a city that is a word every object has", "input": "123 Main St, Constructor, WA 98101", "expected": { "city": "Constructor", "secUnitType": null } },
+      { "name": "another such city", "input": "123 Main St, __proto__, WA 98101", "expected": { "city": "__proto__", "secUnitType": null } }
+    ],
+    "formatted": [
+      { "name": "rural route", "input": "RR 2 Box 152, Town, NY 12345", "expected": "RR 2 Box 152, Town NY 12345" },
+      { "name": "highway contract", "input": "HC 68 Box 23A, Town, TX 75001", "expected": "HC 68 Box 23A, Town TX 75001" },
+      { "name": "military", "input": "PSC 802 Box 74, APO AE 09499", "expected": "PSC 802 Box 74, APO AE 09499" },
+      { "name": "site and compartment", "input": "SITE 6 COMP 10 RR 8, Calgary, AB T2P 1J9", "expected": "Site 6 Comp 10 RR 8, Calgary AB T2P 1J9" },
+      { "name": "station", "input": "PO Box 5 STN A, Toronto, ON M5H 2N2", "expected": "PO Box 5 Stn A, Toronto ON M5H 2N2" },
+      { "name": "intersection", "input": "Main St & 2nd Ave, Seattle, WA 98101", "expected": "Main St & 2nd Ave, Seattle WA 98101" },
+      { "name": "care of", "input": "c/o Al Lee, 123 Main St, Seattle, WA 98101", "expected": "c/o Al Lee, 123 Main St, Seattle WA 98101" },
+      { "name": "two units", "input": "123 Main St, Building A, Suite 5, Seattle, WA 98101", "expected": "123 Main St Building A Suite 5, Seattle WA 98101" }
+    ],
+    "cleaned": [
+      { "name": "a decimal road number", "input": "1.5 Mile Rd, Town, MI 48000", "expected": "1.5 Mile Rd, Town MI 48000" },
+      { "name": "a pound sign", "input": "123 Main St #4, Seattle, WA 98101", "expected": "123 Main St #4, Seattle WA 98101" },
+      { "name": "a possessive", "input": "12 St. John's Road, Halifax, NS B3H 1A1", "expected": "12 St John's Rd, Halifax NS B3H 1A1" },
+      { "name": "a military address", "input": "PSC 802 Box 74, APO AE 09499", "expected": "PSC 802 Box 74, APO AE 09499" }
+    ],
+    "expanded": [
+      { "name": "a street name that looks like a state", "input": "123 La Brea Ave, Los Angeles, CA 90001", "expected": "123 La Brea Avenue, Los Angeles California 90001" },
+      { "name": "a saint's name", "input": "12 St. John's Road, Halifax, NS B3H 1A1", "expected": "12 St John's Road, Halifax Nova Scotia B3H 1A1" }
+    ]
+  }
+}

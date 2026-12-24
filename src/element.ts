@@ -205,6 +205,14 @@ class AddressField extends ElementBase {
     else this.setAttribute(name, String(value));
   }
   connectedCallback(): void {
+    // A property set before the element was registered hides the accessor; hand it over.
+    for (const name of ["options", ...FIELD_ATTRIBUTES]) {
+      if (!Object.hasOwn(this, name)) continue;
+      const own = this as unknown as Record<string, unknown>;
+      const value = own[name];
+      delete own[name];
+      own[name] = value;
+    }
     if (!this.#initialRead) {
       this.#initialRead = true;
       this.#initialValue = this.getAttribute("value") ?? "";
@@ -326,7 +334,9 @@ class AddressField extends ElementBase {
     const pixels =
       this.hasAttribute("width") && width > 0 && Number.isFinite(width)
         ? Math.min(width, 2000)
-        : FIELD_SIZES[size ?? ""];
+        : Object.hasOwn(FIELD_SIZES, size ?? "")
+          ? FIELD_SIZES[size ?? ""]
+          : undefined;
     if (pixels !== undefined) {
       if (!this.#widthOwned) this.#widthBefore = this.style.width;
       this.#widthOwned = true;
@@ -336,6 +346,7 @@ class AddressField extends ElementBase {
       this.#widthOwned = false;
     }
     let message = "";
+    let changed = false;
     try {
       const country = this.#country(),
         countries = this.#options.parse?.countries ?? FIELD_MODULES;
@@ -364,6 +375,7 @@ class AddressField extends ElementBase {
       const key = JSON.stringify([value, country, invalid, this.#validation?.warnings.map((finding) => finding.code)]);
       if (key !== this.#last) {
         this.#last = key;
+        changed = true;
         this.dispatchEvent(
           new CustomEvent("address-plus-change", {
             detail: {
@@ -376,7 +388,6 @@ class AddressField extends ElementBase {
             composed: true,
           }),
         );
-        this.#options.onChange?.(this);
       }
     } catch {
       this.#address = null;
@@ -392,6 +403,13 @@ class AddressField extends ElementBase {
           composed: true,
         }),
       );
+    }
+    // Outside the try: an error in the caller's own code is not a fault in the address.
+    if (!changed) return;
+    try {
+      this.#options.onChange?.(this);
+    } catch (error) {
+      reportError(error);
     }
   }
 }

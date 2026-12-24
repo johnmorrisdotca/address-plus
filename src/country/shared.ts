@@ -9,7 +9,7 @@ import { toSnakeCase } from "../utils/case-converter";
 
 const CAMEL_CASE_CAPITAL = /[A-Z]/g;
 const LINE_BREAKS = /\s*[\r\n]+\s*/g;
-const SPACE_RUN = /[ \t\u00a0\u3000]+/g;
+const SPACE_RUN = /[^\S\r\n]+/g;
 const SPACE_BEFORE_COMMA = /\s+,/g;
 const COMMA_RUN = /,(?:\s*,)+/g;
 const EDGE_COMMAS = /^[\s,]+|[\s,]+$/g;
@@ -19,8 +19,8 @@ const HYPHEN_SPACING = /\s*-\s*/g;
 // One line of text: line breaks become commas, runs of spaces one space, doubled commas one.
 function tidyAddressText(text: string): string {
   return text
-    .replace(LINE_BREAKS, ", ")
     .replace(SPACE_RUN, " ")
+    .replace(LINE_BREAKS, ", ")
     .replace(SPACE_BEFORE_COMMA, ",")
     .replace(COMMA_RUN, ",")
     .replace(EDGE_COMMAS, "")

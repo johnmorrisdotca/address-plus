@@ -35,8 +35,9 @@ const isParsed = (address: ParsedAddress): boolean => typeof address === "object
  * Two addresses are not the same place when the house number (with its letter or fraction), the unit, the PO box, the
  * site or the rural route differs, or only one of them has it, or when the directions, street types, cities or states
  * differ. A street's or a city's name may hold a typing mistake, judged on the name alone: one edit in a name of five
- * letters or more, two in one of nine or more, none in a shorter, numbered, Japanese or Korean name. A different postal
- * code, and a street type or a direction only one address has, are listed but do not by themselves make two places.
+ * letters or more, two in one of nine or more, none in a shorter, numbered, Japanese or Korean name. Two different postal
+ * codes or ZIP+4s make two places. A postal code, a street type or a direction only one address has is listed but does
+ * not by itself make two places.
  * Every difference is listed, and a pair with a difference is never `exact`.
  *
  * @param address1 - The first address, as `parseLocation` returns it.

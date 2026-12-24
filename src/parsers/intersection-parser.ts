@@ -23,6 +23,7 @@ import { normalizeStreetType } from "../utils/street-type-normalizer";
  * ```
  */
 function parseIntersection(address: string, options: ParseOptions = {}): ParsedIntersection | null {
+  if (typeof address !== "string") return null;
   const patterns = buildPatterns();
 
   // Split on intersection indicators

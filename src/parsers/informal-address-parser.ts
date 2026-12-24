@@ -19,6 +19,7 @@ import { hasValidAddressComponents, setValidatedPostalCode } from "../utils/addr
  * ```
  */
 function parseInformalAddress(address: string, options: ParseOptions = {}): ParsedAddress | null {
+  if (typeof address !== "string") return null;
   const patterns = buildPatterns();
 
   // Check if input contains valid address components

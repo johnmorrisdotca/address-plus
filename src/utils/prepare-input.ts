@@ -56,12 +56,12 @@ const ENDS_WITH_REGION = new RegExp(String.raw`${WORD_START}(?:${REGION_CODES})\
 // Only where a state goes: before the ZIP or postal code, a comma, or the end.
 const DOTTED_CODE = /(?<![\p{L}\p{N}.])([a-z])\.\s?([a-z])\.?(?=\s*(?:,|$|\d{5}|[a-z]\d[a-z]))/giu;
 
-// Collapse runs of spaces and tabs, trim every line and drop empty ones.
+// Collapse runs of spaces of any width, trim every line and drop empty ones.
 function tidySpaces(text: string): string {
   return text
     .replace(/\r\n?/g, "\n")
     .split("\n")
-    .map((line: string) => line.replace(/[ \t\u00a0]+/g, " ").trim())
+    .map((line: string) => line.replace(/[^\S\n]+/g, " ").trim())
     .filter((line: string) => line.length > 0)
     .join("\n");
 }

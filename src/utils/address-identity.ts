@@ -16,7 +16,7 @@ const RULES: readonly (readonly [keyof ParsedAddress, Rule])[] = [
   ["type", "both"],
   ["city", "name"],
   ["state", "both"],
-  ["zip", "listed"],
+  ["zip", "both"],
   ["prefix", "listed"],
   ["suffix", "listed"],
   ["fraction", "identity"],
@@ -46,7 +46,8 @@ const RULES: readonly (readonly [keyof ParsedAddress, Rule])[] = [
   ["careOf", "listed"],
   ["place", "listed"],
   ["arrondissement", "listed"],
-  ["plus4", "listed"],
+  ["plus4", "both"],
+  ["secondary", "identity"],
   ["country", "listed"],
   ["street1" as keyof ParsedAddress, "name"],
   ["type1" as keyof ParsedAddress, "both"],
@@ -98,7 +99,7 @@ function folded(text: string): string {
 function numberKey(value: string): string {
   return folded(value)
     .toLowerCase()
-    .replace(/[.#,]/g, "")
+    .replace(/[#,]|(?<!\d)\.|\.(?!\d)/g, "")
     .replace(/-(?=\d+\/)/g, " ")
     .replace(/(\d)[\s-]+(?=\p{L}(?!\p{L}))/gu, "$1")
     .trim();
@@ -109,9 +110,10 @@ function streetParts(address: ParsedAddress, options: Required<AddressComparison
   const words = folded(address.street ?? "").split(" ");
   let type = folded(address.type ?? "");
   if (options.normalizeStreetTypes) {
-    const typeWord = (word: string): string => US_STREET_TYPES[word.toLowerCase()] ?? word;
+    const known = (word: string): boolean => Object.hasOwn(US_STREET_TYPES, word);
+    const typeWord = (word: string): string => (known(word.toLowerCase()) ? US_STREET_TYPES[word.toLowerCase()] : word);
     const last = words[words.length - 1].toLowerCase();
-    if (!type && words.length > 1 && US_STREET_TYPES[last]) {
+    if (!type && words.length > 1 && known(last)) {
       type = US_STREET_TYPES[last];
       words.pop();
     }
@@ -129,7 +131,10 @@ function nameKey(value: string, options: Required<AddressComparisonOptions>): st
 
   return text
     .split(" ")
-    .map((word) => NAME_WORDS[word.toLowerCase()] ?? word.replace(/^(\d+)(?:st|nd|rd|th)$/i, "$1"))
+    .map((word) => {
+      const lower = word.toLowerCase();
+      return Object.hasOwn(NAME_WORDS, lower) ? NAME_WORDS[lower] : word.replace(/^(\d+)(?:st|nd|rd|th)$/i, "$1");
+    })
     .join(" ")
     .replace(/(?:strasse|straat)\b/g, "str");
 }
@@ -175,22 +180,26 @@ function partKey(
   if (field === "place" && (isStation || address.place === address.building)) return "";
   if (field === "ruralRoute") return numberKey(address.ruralRoute ?? (address.rr ? `RR ${address.rr}` : ""));
   if (field === "secUnitNum") {
-    return numberKey(address.secUnitNum ?? address.unit?.split(/[\s#]+/).pop() ?? "").replace(/\s/g, "");
+    return numberKey(address.secUnitNum ?? address.unit?.split(/[\s#]+/).pop() ?? "").replace(/(?<!\d)\s|\s(?!\d)/g, "");
   }
-  const value = address[field];
+  // A ZIP+4 written whole in `zip` is the ZIP and its four digits.
+  const whole = /^(\d{5})[-\s]?(\d{4})$/.exec(address.zip?.trim() ?? "");
+  const value = field === "plus4" ? (address.plus4 ?? whole?.[2]) : field === "zip" ? (whole?.[1] ?? address.zip) : address[field];
   if (typeof value !== "string") return "";
+  // A note with no number ("rear door") says nothing about which door.
+  if (field === "secondary") return /\d/.test(value) ? numberKey(value) : "";
   if (field === "secUnitType") {
     const word = folded(value).toLowerCase().replace(/\./g, "");
     if (BOX_WORDS.test(word)) return "po box";
 
-    return folded(SECONDARY_UNIT_TYPES[word] ?? word).toLowerCase();
+    return folded(Object.hasOwn(SECONDARY_UNIT_TYPES, word) ? SECONDARY_UNIT_TYPES[word] : word).toLowerCase();
   }
   if (field === "prefix" || field === "suffix") {
     const word = folded(value).toLowerCase();
     if (!options.normalizeDirections) return word;
-    const short = (DIRECTIONAL_MAP[word] ?? word).toLowerCase().replace(/[.\-\s]/g, "");
+    const short = (Object.hasOwn(DIRECTIONAL_MAP, word) ? DIRECTIONAL_MAP[word] : word).toLowerCase().replace(/[.\-\s]/g, "");
 
-    return WEST[short] ?? short;
+    return Object.hasOwn(WEST, short) ? WEST[short] : short;
   }
   if (field === "zip") return folded(value).toUpperCase().replace(/\s/g, "");
   if (field === "number" || field === "numberExtension" || field === "fraction") return numberKey(value);

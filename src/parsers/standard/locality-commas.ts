@@ -5,6 +5,8 @@ import { SECONDARY_UNIT_TYPES } from "../../constants/index";
 import { CANADIAN_POSTAL_LIBERAL_PATTERN } from "../../patterns/location-patterns";
 import { BASIC_VALIDATION_PATTERNS, DIGIT_PATTERNS } from "../../patterns/parser-patterns";
 
+import { parseStateProvince } from "../../utils/parsing";
+
 import type { Locality, LocalityContext } from "./locality.types";
 import { COUNTY_PATTERN, standardRegexes } from "./patterns";
 
@@ -71,7 +73,7 @@ function readCommaLocality(start: Locality, context: LocalityContext): Locality 
           statePart = cityStateFullMatch[2].trim();
         } else {
           // Before assigning remaining text as city, check if it's a standalone secondary unit type
-          if (remainingText.toLowerCase() in SECONDARY_UNIT_TYPES) {
+          if (Object.hasOwn(SECONDARY_UNIT_TYPES, remainingText.toLowerCase())) {
             // The entire remaining text is just a secondary unit type (no city)
             // Don't assign it as city, let parseStandardAddress handle it
             // cityPart remains empty
@@ -123,8 +125,10 @@ function readCommaLocality(start: Locality, context: LocalityContext): Locality 
         if (cityStateFullMatch) {
           cityPart = (cityStateFullMatch[1] ?? "").trim();
           statePart = cityStateFullMatch[2].trim();
-        } else {
+        } else if (!rx.onlyState.test(cityStateText)) {
           cityPart = cityStateText;
+          // "Toronto M5H 2N2" names no province
+          if (!parseStateProvince(cityStateText).state) statePart = "";
         }
       }
     }

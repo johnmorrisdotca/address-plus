@@ -81,7 +81,7 @@ function getStateFromAustralianPostcode(postcode: string): AustralianStateCode |
  */
 function getStatesForAustralianPostcode(postcode: string): AustralianStateCode[] {
   const code = String(postcode ?? "").trim();
-  const crossing = AU_CROSS_BORDER_POSTCODES[code];
+  const crossing = Object.hasOwn(AU_CROSS_BORDER_POSTCODES, code) && AU_CROSS_BORDER_POSTCODES[code];
   if (crossing) return [...crossing];
   const state = getStateFromAustralianPostcode(code);
 

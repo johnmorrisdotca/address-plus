@@ -19,6 +19,9 @@ import { correctMisspeltRegion, REGION_CODES } from "./utils/correct-region";
 import { prepareInput } from "./utils/prepare-input";
 import { abbreviateRegionConnectors } from "./utils/region-connectors";
 
+// "c/o Al Lee," or "Attn: Al Lee," before an address that begins with its number or its box.
+const CARE_OF_LINE = /^(?:c\/o|care of|attn|attention)(?![\p{L}\p{N}])[.:]?\s*([^,;\p{Nd}]+),\s*(?=\p{Nd}|p\.?\s?o\.?\s?box)/iu;
+
 /**
  * Parses a US, Canadian or Japanese address into its parts. The country is detected from the text (a state, a
  * province, a postal code, Japanese script or romaji designators) unless `options.country` names it. A Japanese
@@ -44,7 +47,8 @@ function parseLocation(address: string, options: ParseOptions = {}): ParsedAddre
     return null;
   }
 
-  let original = address.trim();
+  // One space for each run of spaces: the patterns below take far too long over thousands of them.
+  let original = address.replace(/[^\S\r\n]+/g, " ").replace(/ ?[\r\n][\s]*/g, "\n").trim();
 
   // Strip surrounding parentheses if present
   if (original.startsWith("(") && original.endsWith(")")) {
@@ -72,6 +76,11 @@ function parseLocation(address: string, options: ParseOptions = {}): ParsedAddre
   // "Newfoundland and Labrador" is a province, not two streets meeting: names holding a connector are
   // written as their code before anything else reads the text.
   const text = abbreviateRegionConnectors(prepared.text);
+  const careOf = CARE_OF_LINE.exec(text);
+  if (careOf) {
+    const rest = parseLocation(text.slice(careOf[0].length), options);
+    if (rest) return { ...rest, [options.useSnakeCase ? "care_of" : "careOf"]: careOf[1].trim() };
+  }
   const result = readPrepared(text, prepared.country, options);
   if (result?.state && REGION_CODES.has(result.state)) return result;
   // A misspelt state or province is read a second time, with its code in place

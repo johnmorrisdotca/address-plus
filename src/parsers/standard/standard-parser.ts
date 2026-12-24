@@ -4,7 +4,12 @@
 // street line is read (street-line.ts), and the parts are written onto the result (finish.ts).
 
 import { FACILITY_PATTERNS } from "../../constants/index";
-import { UNIT_PART_PATTERN } from "../../patterns/address-patterns";
+import {
+  UNIT_PART_PATTERN,
+  UNIT_SEPARATOR,
+  UNIT_TYPE_KEYWORDS,
+  UNIT_VALUE,
+} from "../../patterns/address-patterns";
 import { GENERAL_DELIVERY_PATTERNS } from "../../patterns/core-patterns";
 import { BASIC_VALIDATION_PATTERNS } from "../../patterns/parser-patterns";
 import type { ParsedAddress, ParseOptions } from "../../types";
@@ -17,8 +22,11 @@ import { readCommaLocality } from "./locality-commas";
 import { readSingleLineLocality } from "./locality-single-line";
 import type { Locality, LocalityContext } from "./locality.types";
 import { PREFIX_UNIT_PATTERN } from "./patterns";
-import { hasValidAddressComponents, isCanadianContext } from "./shared";
+import { applyUnit, hasValidAddressComponents, isCanadianContext } from "./shared";
 import { readStreetLine } from "./street-line";
+
+// Where one unit ends and the next begins.
+const NEXT_UNIT = new RegExp(`(?<=\\S)\\s+(?=(?:${UNIT_TYPE_KEYWORDS})${UNIT_SEPARATOR}${UNIT_VALUE}(?:\\s|$))`, "iu");
 
 // Parse standard addresses with number, street, type, city, state, zip
 function parseStandardAddress(
@@ -42,20 +50,36 @@ function parseStandardAddress(
 
   // Detect facility addresses (facility name comes first, followed by actual address)
   const facility = readFacility(commaParts, excludedPartIndices);
-  const { addressStartIndex, facilityName, addressPartOverride, urbanization, generalDeliveryStation } = facility;
+  const { facilityName, addressPartOverride, urbanization, generalDeliveryStation } = facility;
+  let { addressStartIndex } = facility;
 
   // Units and rural routes written in comma parts of their own, between the street and the city: "123 Main
   // St, Unit 4, Toronto", "1234 River Rd, RR 2, Lakefield". Set aside now, so none is taken for the city.
   let secondaryUnitPart = "";
   let ruralRouteNumber = "";
+  const unitParts: string[] = [];
   const lastCommaPart = commaParts[commaParts.length - 1];
   if (commaParts.length > 1 && UNIT_PART_PATTERN.test(lastCommaPart) && !/\d{5}/.test(lastCommaPart)) {
     secondaryUnitPart = commaParts.pop()!.trim();
+    unitParts.push(secondaryUnitPart);
+  }
+  // A unit written above the street ("John Smith, Apt 5, 35 Main St, Seattle") is not the street.
+  while (
+    addressStartIndex + 2 < commaParts.length &&
+    UNIT_PART_PATTERN.test(commaParts[addressStartIndex]) &&
+    /^\d/.test(commaParts[addressStartIndex + 1])
+  ) {
+    secondaryUnitPart ||= commaParts[addressStartIndex];
+    unitParts.push(commaParts[addressStartIndex]);
+    excludedPartIndices.add(addressStartIndex++);
   }
   for (let i = addressStartIndex + 1; i < commaParts.length - 1; i++) {
     const part = commaParts[i].trim();
-    if (!secondaryUnitPart && UNIT_PART_PATTERN.test(part)) {
-      secondaryUnitPart = part;
+    // A part may be several units ("Bldg 2 Apt 4")
+    const units = part.split(NEXT_UNIT);
+    if (units.every((unit) => UNIT_PART_PATTERN.test(unit))) {
+      secondaryUnitPart ||= units[0];
+      unitParts.push(...units);
       excludedPartIndices.add(i);
       continue;
     }
@@ -152,6 +176,17 @@ function parseStandardAddress(
     countryHint,
   });
 
+  // A result names one unit; the rest are kept, so that two doors are not read as one.
+  let secondary = secondaryInfo;
+  const named = `${result.secUnitType} ${result.secUnitNum}`.toLowerCase();
+  for (const part of unitParts) {
+    const unit: ParsedAddress = {};
+    applyUnit(unit, part, false);
+    if (unit.secUnitNum && `${unit.secUnitType} ${unit.secUnitNum}`.toLowerCase() !== named) {
+      secondary = [secondary, `${unit.secUnitType} ${unit.secUnitNum}`].filter(Boolean).join(", ");
+    }
+  }
+
   return finishAddress({
     result,
     address,
@@ -162,7 +197,7 @@ function parseStandardAddress(
     facilityName,
     facilityPart,
     urbanization,
-    secondaryInfo,
+    secondaryInfo: secondary,
     isGeneralDelivery,
     generalDeliveryStation,
     options,

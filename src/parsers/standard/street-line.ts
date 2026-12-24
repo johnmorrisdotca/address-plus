@@ -159,6 +159,11 @@ function readStreetLine(input: StreetLineInput): StreetLine {
 
   // 3. A unit at the end of the street line, or else one found in a comma part of its own.
   const secUnitMatch = remaining.match(SECONDARY_UNIT_PATTERN);
+  // A unit read before the number gives way to one after the street, and is kept in secondary.
+  const unitBeforeNumber = result.secUnitNum && `${result.secUnitType} ${result.secUnitNum}`;
+  if (unitBeforeNumber && ((secUnitMatch && secUnitMatch[1].trim()) || secondaryUnitPart)) {
+    secondaryInfo = [secondaryInfo, unitBeforeNumber].filter(Boolean).join(", ");
+  }
   if (secUnitMatch && secUnitMatch[1].trim()) {
     remaining = secUnitMatch[1];
     applyUnit(result, secUnitMatch[2], true);

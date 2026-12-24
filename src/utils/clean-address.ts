@@ -67,9 +67,9 @@ function cleanAddressDetailed(addressString: string, options: CleanAddressOption
   const changes: string[] = [];
 
   // Handle empty or whitespace-only input
-  if (!addressString || !addressString.trim()) {
+  if (typeof addressString !== "string" || !addressString.trim()) {
     return {
-      cleanedAddress: addressString.trim(),
+      cleanedAddress: "",
       wasModified: false,
       changes: [],
     };
@@ -110,9 +110,9 @@ function cleanAddressDetailed(addressString: string, options: CleanAddressOption
   const formattedResult = formatAddress(parsedAddress);
   let formattedAddress = formattedResult.singleLine;
 
-  // Apply expansion of abbreviations to the formatted result if requested
-  // This is done on the string level for simplicity
-  if (opts.expandAbbreviations) {
+  // A line the parser could not take apart is all in the street, so its abbreviations are expanded where they stand. One
+  // that was read has had its parts expanded already, and "La Brea" and "St. John's" are names.
+  if (opts.expandAbbreviations && !parsedAddress.type && !parsedAddress.state) {
     formattedAddress = expandStringAbbreviations(formattedAddress);
   }
 
@@ -146,33 +146,32 @@ function hasValidAddressComponents(parsedAddress: ParsedAddress): boolean {
 function expandAddressAbbreviations(address: ParsedAddress): void {
   // Street type expansions
   if (address.type) {
-    const expanded = STREET_TYPE_EXPANSIONS[address.type.toLowerCase()];
+    const expanded = Object.hasOwn(STREET_TYPE_EXPANSIONS, address.type.toLowerCase()) && STREET_TYPE_EXPANSIONS[address.type.toLowerCase()];
     if (expanded) address.type = expanded;
   }
 
   // Direction expansions
   if (address.prefix) {
-    const expanded = DIRECTION_EXPANSIONS[address.prefix.toLowerCase()];
+    const expanded = Object.hasOwn(DIRECTION_EXPANSIONS, address.prefix.toLowerCase()) && DIRECTION_EXPANSIONS[address.prefix.toLowerCase()];
     if (expanded) address.prefix = expanded;
   }
 
   if (address.suffix) {
-    const expanded = DIRECTION_EXPANSIONS[address.suffix.toLowerCase()];
+    const expanded = Object.hasOwn(DIRECTION_EXPANSIONS, address.suffix.toLowerCase()) && DIRECTION_EXPANSIONS[address.suffix.toLowerCase()];
     if (expanded) address.suffix = expanded;
   }
 
   // State/province expansions
   if (address.state) {
     const lowerState = address.state.toLowerCase();
-    const expanded =
-      address.country === COUNTRIES.CANADA ? PROVINCE_EXPANSIONS[lowerState] : US_STATE_EXPANSIONS[lowerState];
-    if (expanded) address.state = expanded;
+    const table = address.country === COUNTRIES.CANADA ? PROVINCE_EXPANSIONS : US_STATE_EXPANSIONS;
+    if (Object.hasOwn(table, lowerState)) address.state = table[lowerState];
   }
 
   // Unit type expansions
   if (address.secUnitType) {
-    const expanded = SECONDARY_UNIT_TYPES[address.secUnitType.toLowerCase().replace(UTILITY_PATTERNS.NON_ALPHA, "")];
-    if (expanded) address.secUnitType = expanded;
+    const word = address.secUnitType.toLowerCase().replace(UTILITY_PATTERNS.NON_ALPHA, "");
+    if (Object.hasOwn(SECONDARY_UNIT_TYPES, word)) address.secUnitType = SECONDARY_UNIT_TYPES[word];
   }
 }
 
@@ -195,6 +194,10 @@ function applyCaseStandardization(text: string, caseType: "upper" | "lower" | "t
 const REGION_CODES: Set<string> = new Set([
   ...Object.values(US_STATE_NAMES_TO_CODES),
   ...Object.values(CA_PROVINCE_NAMES_TO_CODES),
+  // The armed forces' "states".
+  "AA",
+  "AE",
+  "AP",
 ]);
 
 // Directions, always in capitals.
@@ -209,9 +212,11 @@ function titleCaseWord(word: string): string {
     return word.length <= 4 ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
   }
   if (DIRECTION_CODES.has(word.toUpperCase())) return word.toUpperCase();
+  if (/^(?:APO|FPO|DPO|PSC|CMR|HC|RR)$/i.test(word)) return word.toUpperCase();
   return word
     .toLowerCase()
-    .replace(/(^|[-'’])(\p{L})/gu, (_whole: string, before: string, letter: string) => before + letter.toUpperCase());
+    // "O'Brien" and "D'Youville" start again after the apostrophe; "John's" does not.
+    .replace(/(^|-|(?<=^\p{L})['’])(\p{L})/gu, (_whole: string, before: string, letter: string) => before + letter.toUpperCase());
 }
 
 // Smart title case that keeps directions, state and province codes, postal codes, units and "PO Box" in
@@ -280,7 +285,7 @@ function applyFinalFormatting(
   if (opts.removeExtraSpaces) {
     const beforeSpaces = result;
     result = result
-      .replace(/[.!@#$%^&*]+/g, "") // Remove extra punctuation marks
+      .replace(/(?<!\d)\.|\.(?!\d)|[!@$%^*]+|#{2,}|#(?!\s*[\p{L}\p{N}])/gu, "") // Stray marks; "1.5", "#4" and "&" stay
       .replace(/,+/g, ",") // Replace multiple commas with single comma
       .replace(/\s+/g, " ") // Replace multiple spaces with single space
       .trim();
