@@ -48,7 +48,7 @@ function parseLocation(address: string, options: ParseOptions = {}): ParsedAddre
   }
 
   // One space for each run of spaces: the patterns below take far too long over thousands of them.
-  let original = address.replace(/[^\S\r\n]+/g, " ").replace(/ ?[\r\n][\s]*/g, "\n").trim();
+  let original = address.replace(/[^\S\r\n]{2,}|[^\S \r\n]/g, " ").replace(/ ?[\r\n][\s]*/g, "\n").trim();
 
   // Strip surrounding parentheses if present
   if (original.startsWith("(") && original.endsWith(")")) {

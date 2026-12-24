@@ -9,7 +9,7 @@ import { toSnakeCase } from "../utils/case-converter";
 
 const CAMEL_CASE_CAPITAL = /[A-Z]/g;
 const LINE_BREAKS = /\s*[\r\n]+\s*/g;
-const SPACE_RUN = /[^\S\r\n]+/g;
+const SPACE_RUN = /[^\S\r\n]{2,}|[^\S \r\n]/g;
 const SPACE_BEFORE_COMMA = /\s+,/g;
 const COMMA_RUN = /,(?:\s*,)+/g;
 const EDGE_COMMAS = /^[\s,]+|[\s,]+$/g;

@@ -166,6 +166,13 @@ function inOrderOf(one: ParsedAddress, two: ParsedAddress, options: Required<Add
   return agreeing(swapped) > agreeing(two) ? swapped : two;
 }
 
+// A ZIP+4 written whole in `zip` is the ZIP and its four digits.
+function postcodePart({ zip, plus4 }: ParsedAddress, field: "zip" | "plus4"): string | undefined {
+  const whole = zip && zip.length > 5 ? /^(\d{5})[-\s]?(\d{4})$/.exec(zip.trim()) : null;
+
+  return field === "zip" ? (whole?.[1] ?? zip) : (plus4 ?? whole?.[2]);
+}
+
 // The form in which a part of an address is compared.
 function partKey(
   address: ParsedAddress,
@@ -182,9 +189,7 @@ function partKey(
   if (field === "secUnitNum") {
     return numberKey(address.secUnitNum ?? address.unit?.split(/[\s#]+/).pop() ?? "").replace(/(?<!\d)\s|\s(?!\d)/g, "");
   }
-  // A ZIP+4 written whole in `zip` is the ZIP and its four digits.
-  const whole = /^(\d{5})[-\s]?(\d{4})$/.exec(address.zip?.trim() ?? "");
-  const value = field === "plus4" ? (address.plus4 ?? whole?.[2]) : field === "zip" ? (whole?.[1] ?? address.zip) : address[field];
+  const value = field === "zip" || field === "plus4" ? postcodePart(address, field) : address[field];
   if (typeof value !== "string") return "";
   // A note with no number ("rear door") says nothing about which door.
   if (field === "secondary") return /\d/.test(value) ? numberKey(value) : "";

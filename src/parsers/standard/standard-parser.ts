@@ -66,8 +66,8 @@ function parseStandardAddress(
   // A unit written above the street ("John Smith, Apt 5, 35 Main St, Seattle") is not the street.
   while (
     addressStartIndex + 2 < commaParts.length &&
-    UNIT_PART_PATTERN.test(commaParts[addressStartIndex]) &&
-    /^\d/.test(commaParts[addressStartIndex + 1])
+    /^\d/.test(commaParts[addressStartIndex + 1]) &&
+    UNIT_PART_PATTERN.test(commaParts[addressStartIndex])
   ) {
     secondaryUnitPart ||= commaParts[addressStartIndex];
     unitParts.push(commaParts[addressStartIndex]);

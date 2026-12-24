@@ -58,7 +58,7 @@ function tidySpaces(text: string): string {
   return text
     .replace(/\r\n?/g, "\n")
     .split("\n")
-    .map((line: string) => line.replace(/[^\S\n]+/g, " ").trim())
+    .map((line: string) => line.replace(/[^\S\n]{2,}|[^\S \n]/g, " ").trim())
     .filter((line: string) => line.length > 0)
     .join("\n");
 }
