@@ -8,6 +8,7 @@ import type { ParsedAddress } from "../types/parsed-address";
 import { streetTypeOf } from "./parse";
 
 const FIELDS: readonly (keyof ParsedAddress)[] = [
+  "building",
   "secUnitType",
   "secUnitNum",
   "floorType",
@@ -31,7 +32,7 @@ function normalize(field: keyof ParsedAddress, value: string | undefined): strin
 }
 
 /**
- * Compares two Australian addresses field by field: the unit, level, lot, number, street, suburb, state and postcode.
+ * Compares two Australian addresses field by field: the building, unit, level, lot, number, street, suburb, state and postcode.
  * Letter case, punctuation, a street type written out or abbreviated (`Street`, `St`) and a state by name or code are
  * not differences.
  *

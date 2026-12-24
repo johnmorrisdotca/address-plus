@@ -64,19 +64,21 @@ function comparable(value: string | undefined): string | undefined {
 }
 
 // Compare two addresses on the fields that make a delivery point, each first put in the same form by `normalize`
-// (which also turns a street type or a state written out into its code). They are the same when no field differs.
+// (which also turns a street type or a state written out into its code). They are the same when no field differs. A field
+// in `whenBoth` differs only when both addresses have it.
 function compareFields(
   first: ParsedAddress,
   second: ParsedAddress,
   fields: readonly (keyof ParsedAddress)[],
   normalize: (field: keyof ParsedAddress, value: string | undefined) => string | undefined,
+  whenBoth: readonly (keyof ParsedAddress)[] = [],
 ): CountryComparison {
   if (!first || !second) return { isSame: false, differences: [] };
   const differences: CountryDifference[] = [];
   for (const field of fields) {
     const one = normalize(field, fieldText(first, field));
     const two = normalize(field, fieldText(second, field));
-    if (one !== two) differences.push({ field, ...(one ? { first: one } : {}), ...(two ? { second: two } : {}) });
+    if (one !== two && !(whenBoth.includes(field) && !(one && two))) differences.push({ field, ...(one ? { first: one } : {}), ...(two ? { second: two } : {}) });
   }
 
   return { isSame: differences.length === 0, differences };

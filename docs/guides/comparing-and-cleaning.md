@@ -16,7 +16,27 @@ console.log(isSameAddress(first,second),compareAddresses(first,second).similarit
 console.log(cleanAddressDetailed("742 evergreen terrace,springfield , il 62704").cleanedAddress);
 ```
 
-Comparison options govern normalization, punctuation and fuzzy matching. Inspect differences when deciding whether to combine records; a similarity score is not a registry-backed identity. Keep apartment/unit and postal-region fields rather than matching only a street label. Use country comparison helpers for country-specific fields.
+## What "the same" means
+
+`isSameAddress` answers whether two addresses are one place, not whether they look alike.
+
+```ts
+import { parseLocation,isSameAddress } from "@johnmorrisdotca/address-plus";
+const home=parseLocation("123 Main Street Apt 4, Springfield, IL 62704");
+const written=parseLocation("123 Main St #4, Springfield, IL 62704");
+const neighbour=parseLocation("123 Main St Apt 5, Springfield, IL 62704");
+if(!home||!written||!neighbour) throw new Error("This example did not parse.");
+console.log(isSameAddress(home,written)); // true: one flat, written two ways
+console.log(isSameAddress(home,neighbour)); // false: another flat
+```
+
+- A different house number, direction, unit, PO box, site or rural route is another place, even when the rest matches. A letter or a fraction is part of the number.
+- If only one address has a unit, a number, a box or a route, the two are not treated as the same.
+- A street or city name may hold a typing mistake: one edit in a name of five letters or more, two in a name of nine or more. Shorter names, numbered streets and Japanese or Korean names must match, so `Main` and `Maine` are different streets.
+- A different street type (`St`, `Ave`), city or state is another place.
+- A different postal code, or a street type or direction that only one address has, is listed in `differences` but does not by itself make two places. Check `differences` when the postal code matters.
+
+The similarity score can be high for two different places, so use `isSame` to decide. Comparison options govern normalization, punctuation and fuzzy matching. Inspect differences when deciding whether to combine records; a similarity score is not a registry-backed identity. Keep apartment/unit and postal-region fields rather than matching only a street label. Use country comparison helpers for country-specific fields.
 
 ## Retain original text
 

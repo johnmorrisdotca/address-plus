@@ -283,13 +283,16 @@ const COMPARED: readonly (keyof ParsedAddress)[] = [
   "building",
   "secUnitType",
   "secUnitNum",
+  "floorType",
   "floor",
   "staircase",
   "entrance",
   "street",
   "number",
   "numberExtension",
+  "locality",
   "city",
+  "state",
   "zip",
 ];
 
@@ -302,8 +305,11 @@ function comparableForm(
   const text = comparable(value === undefined ? undefined : folded(value));
   if (text === undefined) return undefined;
   if (field === "street") return spec.streetForm ? spec.streetForm(text) : text;
-  if (field === "zip" || field === "number" || field === "numberExtension" || field === "secUnitNum") {
-    return text.replace(/[\s-]+/g, "");
+  if (field === "city" || field === "locality") return text.replace(/^MT\b/, "MOUNT").replace(/^ST\b/, "SAINT");
+  if (field === "zip") return text.replace(/[\s-]+/g, "");
+  // "4-B" and "4 B" are 4B; "12-3" is not 123
+  if (field === "number" || field === "numberExtension" || field === "secUnitNum") {
+    return text.replace(/\s+/g, "").replace(/(\d)-(?=\p{L})/gu, "$1");
   }
 
   return text;
@@ -315,7 +321,9 @@ function comparePostcodeCountry(
   second: ParsedAddress,
   spec: PostcodeCountrySpec,
 ): CountryComparison {
-  return compareFields(first, second, COMPARED, (field, value) => comparableForm(spec, field, value));
+  const form = (field: keyof ParsedAddress, value: string | undefined) => comparableForm(spec, field, value);
+
+  return compareFields(first, second, COMPARED, form, ["locality", "state"]);
 }
 
 // The module a country's entry point exports, from its spec and its formatter.

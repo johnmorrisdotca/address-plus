@@ -4,6 +4,11 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 
 ## Unreleased
 
+### Fixed
+
+- **`isSameAddress` and `compareAddresses` now answer `false` for addresses they used to call the same.** A different house number, direction, unit, PO box, site or rural route is another place, and so is a unit, number, box or route that only one address has. So are a different street name, street type, city or state: a name may hold only a typing mistake (one edit in five letters or more, two in nine or more; none in shorter, numbered, Japanese or Korean names). Every difference is listed in `differences`, a pair with a difference is never `exact`, two different places are `moderate` at best, and letters of every script are compared. Records merged with an earlier version are worth checking. / **`isSameAddress`と`compareAddresses`は、これまで同じとしていた住所の一部に`false`を返すようになりました。** 番地、方角、部屋番号、私書箱、区画、地方の配達ルートが違えば別の場所です。部屋番号、番地、私書箱、ルートが片方にしかないときも同じです。通りの名前や種類、市、州の違いも別の場所とします。名前で許すのは打ち間違いだけです（5文字以上は1か所、9文字以上は2か所。短い名前、数字の付く名前、日本語や韓国語の名前は許しません）。違いはすべて`differences`に出し、違いがある組は`exact`にせず、別の場所は高くても`moderate`です。どの文字体系の文字も比べます。以前の版でまとめた記録は、確認することをおすすめします。
+- The comparers of the country modules now tell apart two buildings in Australia, two floors in the United Kingdom, two Korean provinces or neighbourhoods, two localities in India and Brazil, and a number with a hyphen (`12-3`) from one without. / 国別モジュールの比較で、次の違いを区別するようになりました。オーストラリアの建物、イギリスの階、韓国の道・広域市や洞、インドとブラジルの地区、ハイフンのある番地（`12-3`）とない番地です。
+
 ## 1.12.2 - 2026-12-23
 
 ### Changed

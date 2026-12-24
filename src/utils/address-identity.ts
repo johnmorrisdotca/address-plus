@@ -1,0 +1,264 @@
+// Which parts of two addresses differ, and whether a difference makes them two places. A number, a unit or a box is
+// an identity; a street's or a city's name may hold a typing mistake; a few parts are only listed.
+
+import { DIRECTIONAL_MAP, SECONDARY_UNIT_TYPES, US_STREET_TYPES } from "../constants";
+import type { AddressComparisonOptions, ParsedAddress } from "../types";
+
+import { editDistance } from "./edit-distance";
+
+// identity: differs, or only one side has it. both: differs when both have it. name: the same, but for a typing
+// mistake. listed: never makes two places.
+type Rule = "identity" | "both" | "name" | "listed";
+
+const RULES: readonly (readonly [keyof ParsedAddress, Rule])[] = [
+  ["number", "identity"],
+  ["street", "name"],
+  ["type", "both"],
+  ["city", "name"],
+  ["state", "both"],
+  ["zip", "listed"],
+  ["prefix", "listed"],
+  ["suffix", "listed"],
+  ["fraction", "identity"],
+  ["numberExtension", "identity"],
+  ["secUnitType", "identity"],
+  ["secUnitNum", "identity"],
+  ["subBuilding", "identity"],
+  ["staircase", "identity"],
+  ["entrance", "identity"],
+  ["floorType", "identity"],
+  ["floor", "identity"],
+  ["room", "identity"],
+  ["lot", "identity"],
+  ["postalBoxType", "identity"],
+  ["postalBoxNum", "identity"],
+  ["ruralRoute", "identity"],
+  ["site", "identity"],
+  ["compartment", "identity"],
+  ["military", "identity"],
+  ["bfpo", "identity"],
+  ["station", "both"],
+  ["rpo", "both"],
+  ["building", "name"],
+  ["dependentThoroughfare", "name"],
+  ["lieuDit", "name"],
+  ["locality", "name"],
+  ["careOf", "listed"],
+  ["place", "listed"],
+  ["arrondissement", "listed"],
+  ["plus4", "listed"],
+  ["country", "listed"],
+  ["street1" as keyof ParsedAddress, "name"],
+  ["type1" as keyof ParsedAddress, "both"],
+  ["street2" as keyof ParsedAddress, "name"],
+  ["type2" as keyof ParsedAddress, "both"],
+];
+
+// Unit words that say no more than "#" does.
+const PLAIN_UNITS = new Set(["#", "apartment", "appartement", "flat", "suite", "unit", "unite"]);
+const BOX_WORDS = /^(?:p ?o ?box|post office box|post box|box|cp|case postale)$/;
+
+const NAME_WORDS: Record<string, string> = {
+  saint: "st",
+  sainte: "ste",
+  mount: "mt",
+  fort: "ft",
+  first: "1",
+  second: "2",
+  third: "3",
+  fourth: "4",
+  fifth: "5",
+  sixth: "6",
+  seventh: "7",
+  eighth: "8",
+  ninth: "9",
+  tenth: "10",
+};
+
+// French Canada writes west as O.
+const WEST: Record<string, string> = { o: "w", no: "nw", so: "sw" };
+
+// Names in these scripts are short, and one character changes the place.
+const NO_TYPOS = /[\d\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+// One form for a text in any script: full width as half width, no accents (Japanese voicing marks stay), ß as ss.
+function folded(text: string): string {
+  return text
+    .replace(/[¼½¾⅓⅔]/g, " $&")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFC")
+    .replace(/⁄/g, "/")
+    .replace(/ß/g, "ss")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// A number or a code: "12 A", "12-A" and "12a" are one, "12-1" and "121" are two.
+function numberKey(value: string): string {
+  return folded(value)
+    .toLowerCase()
+    .replace(/[.#,]/g, "")
+    .replace(/-(?=\d+\/)/g, " ")
+    .replace(/(\d)[\s-]+(?=\p{L}(?!\p{L}))/gu, "$1")
+    .trim();
+}
+
+// A street's name and type. A type still in the name ("Queen Street" from a country module) is taken out of it.
+function streetParts(address: ParsedAddress, options: Required<AddressComparisonOptions>): [string, string] {
+  const words = folded(address.street ?? "").split(" ");
+  let type = folded(address.type ?? "");
+  if (options.normalizeStreetTypes) {
+    const typeWord = (word: string): string => US_STREET_TYPES[word.toLowerCase()] ?? word;
+    const last = words[words.length - 1].toLowerCase();
+    if (!type && words.length > 1 && US_STREET_TYPES[last]) {
+      type = US_STREET_TYPES[last];
+      words.pop();
+    }
+    type = typeWord(type);
+    // "County Road 12" and "County Rd 12"
+    if (words.some((word) => /\d/.test(word))) words.splice(0, words.length, ...words.map(typeWord));
+  }
+
+  return [nameKey(words.join(" "), options), type.toLowerCase()];
+}
+
+function nameKey(value: string, options: Required<AddressComparisonOptions>): string {
+  let text = folded(value);
+  if (options.ignoreCase) text = text.toLowerCase();
+
+  return text
+    .split(" ")
+    .map((word) => NAME_WORDS[word.toLowerCase()] ?? word.replace(/^(\d+)(?:st|nd|rd|th)$/i, "$1"))
+    .join(" ")
+    .replace(/(?:strasse|straat)\b/g, "str");
+}
+
+// One edit for names of five letters or more, two for nine or more; none for shorter or numbered ones.
+function sameName(one: string, two: string, options: Required<AddressComparisonOptions>): boolean {
+  const first = one.replace(/[\s-]/g, "");
+  const second = two.replace(/[\s-]/g, "");
+  if (first === second) return true;
+  // "Tower A" and "Tower B", "Avenue C" and "Avenue D"
+  const exactOnly = (name: string): boolean => NO_TYPOS.test(name) || /(?:^| )\p{L}(?: |$)/u.test(name);
+  if (!options.fuzzyMatching || exactOnly(one) || exactOnly(two)) return false;
+  const length = Math.min(first.length, second.length);
+  const allowed = length >= 9 ? 2 : length >= 5 ? 1 : 0;
+
+  return allowed > 0 && editDistance(first, second, allowed) <= allowed;
+}
+
+// An intersection written the other way round is the same one: the second address's streets in the first's order.
+function inOrderOf(one: ParsedAddress, two: ParsedAddress, options: Required<AddressComparisonOptions>): ParsedAddress {
+  const { street1, type1, street2, type2 } = two as Record<string, string | undefined>;
+  if (!street1 || !street2) return two;
+  const swapped = { ...two, street1: street2, type1: type2, street2: street1, type2: type1 } as ParsedAddress;
+  const agreeing = (other: ParsedAddress): number =>
+    (["street1", "street2"] as unknown as (keyof ParsedAddress)[]).filter(
+      (field) => partKey(one, field, options) === partKey(other, field, options),
+    ).length;
+
+  return agreeing(swapped) > agreeing(two) ? swapped : two;
+}
+
+// The form in which a part of an address is compared.
+function partKey(
+  address: ParsedAddress,
+  field: keyof ParsedAddress,
+  options: Required<AddressComparisonOptions>,
+): string {
+  if (field === "street") return streetParts(address, options)[0];
+  if (field === "type") return streetParts(address, options)[1];
+  // Station A is a place in some results and a station in others.
+  const isStation = /^(?:station|stn|succ)\b/i.test(address.place ?? "");
+  if (field === "station") return numberKey(address.station ?? (isStation ? (address.place ?? "") : ""));
+  if (field === "place" && (isStation || address.place === address.building)) return "";
+  if (field === "ruralRoute") return numberKey(address.ruralRoute ?? (address.rr ? `RR ${address.rr}` : ""));
+  if (field === "secUnitNum") {
+    return numberKey(address.secUnitNum ?? address.unit?.split(/[\s#]+/).pop() ?? "").replace(/\s/g, "");
+  }
+  const value = address[field];
+  if (typeof value !== "string") return "";
+  if (field === "secUnitType") {
+    const word = folded(value).toLowerCase().replace(/\./g, "");
+    if (BOX_WORDS.test(word)) return "po box";
+
+    return folded(SECONDARY_UNIT_TYPES[word] ?? word).toLowerCase();
+  }
+  if (field === "prefix" || field === "suffix") {
+    const word = folded(value).toLowerCase();
+    if (!options.normalizeDirections) return word;
+    const short = (DIRECTIONAL_MAP[word] ?? word).toLowerCase().replace(/[.\-\s]/g, "");
+
+    return WEST[short] ?? short;
+  }
+  if (field === "zip") return folded(value).toUpperCase().replace(/\s/g, "");
+  if (field === "number" || field === "numberExtension" || field === "fraction") return numberKey(value);
+  if (field === "city" || field === ("street1" as string) || field === ("street2" as string)) return nameKey(value, options);
+
+  return nameKey(value, { ...options, ignoreCase: true });
+}
+
+// A unit's word differs only when it says something else: a floor, a lot or a box is not a flat.
+function sameUnitType(one: string, two: string): boolean {
+  if (!one || !two) return false;
+  if (one === "#" || two === "#") return one !== "po box" && two !== "po box";
+
+  return one === two || (PLAIN_UNITS.has(one) && PLAIN_UNITS.has(two));
+}
+
+// Two directions disagree when each side has one the other lacks: "N Main St" and "Main St N" do not.
+function otherDirections(one: ParsedAddress, two: ParsedAddress, options: Required<AddressComparisonOptions>): boolean {
+  const [first, second] = [one, two].map((address) => [
+    partKey(address, "prefix", options),
+    partKey(address, "suffix", options),
+  ]);
+  if ((first[0] && second[0] && first[0] !== second[0]) || (first[1] && second[1] && first[1] !== second[1])) {
+    return true;
+  }
+  const missing = (from: string[], other: string[]): boolean => from.some((word) => word && !other.includes(word));
+
+  return missing(first, second) && missing(second, first);
+}
+
+// The differences between two normalized addresses, and whether any of them makes them two places.
+function compareParts(
+  one: ParsedAddress,
+  other: ParsedAddress,
+  options: Required<AddressComparisonOptions>,
+): { differences: { field: keyof ParsedAddress; key1: string; key2: string }[]; differentPlace: boolean } {
+  const two = inOrderOf(one, other, options);
+  const differences: { field: keyof ParsedAddress; key1: string; key2: string }[] = [];
+  let differentPlace = otherDirections(one, two, options);
+  for (const [field, rule] of RULES) {
+    const key1 = partKey(one, field, options);
+    const key2 = partKey(two, field, options);
+    if (key1 === key2 || (field === "secUnitType" && sameUnitType(key1, key2))) continue;
+    differences.push({ field, key1, key2 });
+    if (rule === "identity") differentPlace = true;
+    else if (key1 && key2 && rule !== "listed") {
+      if (rule === "both" || !sameName(key1, key2, options)) differentPlace = true;
+    }
+  }
+
+  return { differences, differentPlace };
+}
+
+// The street line of each address as it is scored. A type or a direction only one side has is left out: it is
+// listed, and does not count against the two.
+function streetLines(
+  one: ParsedAddress,
+  two: ParsedAddress,
+  options: Required<AddressComparisonOptions>,
+): [string, string] {
+  const fields = ["number", "prefix", "street", "type", "suffix", "secUnitNum", "street1", "street2"] as (keyof ParsedAddress)[];
+  const keys = [one, inOrderOf(one, two, options)].map((address) => fields.map((field) => partKey(address, field, options)));
+  const optional = new Set<keyof ParsedAddress>(["prefix", "type", "suffix"]);
+  const [first, second] = keys.map((own) =>
+    own.filter((key, at) => key && !(optional.has(fields[at]) && !(keys[0][at] && keys[1][at]))).join(" "),
+  );
+
+  return [first, second];
+}
+
+export { compareParts, nameKey, streetLines };

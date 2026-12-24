@@ -12,7 +12,7 @@ The demo parses, validates, formats, compares and cleans addresses in your brows
 
 デモは、住所の解析、検証、書式の整形、比較、整理をブラウザーで行います。対応する14か国の住所の一覧を貼り付けて、結果を CSV、JSON、テキスト、Markdown、SQL で保存できます。日本の住所の各部分を調べたり、3,689 件の住所データ（既知の未対応を含みます）をすべて実行したりもできます。入力した内容は、ページの URL やコピーしたリンクに入ることがあります。
 
-<p align="center"><img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-2f5d4a"> <a href="https://johnmorrisdotca.github.io/address-plus/docs/api/main/index.html"><img alt="100.6 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-100.6%20kB-2f5d4a"></a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/address-plus#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a></p>
+<p align="center"><img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-2f5d4a"> <a href="https://johnmorrisdotca.github.io/address-plus/docs/api/main/index.html"><img alt="102.2 kB minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-102.2%20kB-2f5d4a"></a> <a href="https://www.npmjs.com/package/@johnmorrisdotca/address-plus#provenance"><img alt="Published with npm provenance" src="https://img.shields.io/badge/npm-provenance-2f5d4a"></a></p>
 
 <table align="center">
 <tr>

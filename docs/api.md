@@ -39,7 +39,7 @@ interface AddressComparisonOptions {
   normalizeStreetTypes?: boolean; // Whether to normalize street type abbreviations
   normalizeDirections?: boolean; // Whether to normalize directional abbreviations
   normalizeStates?: boolean; // Whether to normalize state/province names
-  fuzzyMatching?: boolean; // Whether to use fuzzy string matching
+  fuzzyMatching?: boolean; // Whether a street's or a city's name may hold a typing mistake
   strictPostalCode?: boolean; // Whether postal codes must match exactly
   requireExactMatch?: boolean; // Whether all fields must match exactly
 }
@@ -285,7 +285,7 @@ type
 ```ts
 interface AddressSimilarityResult {
   score: number; // 0-1 similarity score
-  isMatch: boolean; // Whether addresses are considered a match
+  isMatch: boolean; // Whether the score is high and nothing makes them two places
   confidence: number; // 0-1 confidence in the match
   details: {
     streetScore: number; // Street name similarity score
@@ -990,12 +990,12 @@ function
 compareAddresses(address1: ParsedAddress, address2: ParsedAddress, options?: AddressComparisonOptions): AddressComparisonResult
 ```
 
-Compares two parsed addresses field by field, allowing for abbreviations (Street and St), state names and codes, letter case and small typos.
+Compares two parsed addresses field by field, allowing for abbreviations (Street and St), state names and codes, letter case, accents, ways of writing a unit (`Apt 4`, `#4`, `Unit 4`) and small typos.  Two addresses are not the same place when the house number (with its letter or fraction), the unit, the PO box, the site or the rural route differs, or only one of them has it, or when the directions, street types, cities or states differ. A street's or a city's name may hold a typing mistake, judged on the name alone: one edit in a name of five letters or more, two in one of nine or more, none in a shorter, numbered, Japanese or Korean name. A different postal code, and a street type or a direction only one address has, are listed but do not by themselves make two places. Every difference is listed, and a pair with a difference is never `exact`.
 
 - `address1`: The first address, as `parseLocation` returns it.
 - `address2`: The second address.
 - `options`: How to compare: which parts to ignore and how close a fuzzy match must be (see `AddressComparisonOptions`).
-- Returns: Whether they are the same place, how strong the match is (`exact` to `none`), the similarity score from 0 to 1 and every difference found.
+- Returns: Whether they are the same place, how strong the match is (`exact` to `none`; `moderate` at best for two places), the similarity score from 0 to 1, which can be high for two places, and every difference found.
 
 ```js
 import { compareAddresses, parseLocation } from "@johnmorrisdotca/address-plus";
@@ -5053,7 +5053,7 @@ function
 compareAustralianAddresses(first: ParsedAddress, second: ParsedAddress): CountryComparison
 ```
 
-Compares two Australian addresses field by field: the unit, level, lot, number, street, suburb, state and postcode. Letter case, punctuation, a street type written out or abbreviated (`Street`, `St`) and a state by name or code are not differences.
+Compares two Australian addresses field by field: the building, unit, level, lot, number, street, suburb, state and postcode. Letter case, punctuation, a street type written out or abbreviated (`Street`, `St`) and a state by name or code are not differences.
 
 - `first`: The first address, as `parseAustralianAddress` returns it.
 - `second`: The second address.
@@ -5572,7 +5572,7 @@ function
 compareUKAddresses(first: ParsedAddress, second: ParsedAddress): CountryComparison
 ```
 
-Compares two addresses in the United Kingdom field by field: the flat, the building, the number, the thoroughfare, the post town and the postcode. Letter case, punctuation, a descriptor abbreviated (`St`, `Rd`) and the postcode's space are not differences. The localities and the county are left out, since Royal Mail needs neither when the postcode is given.
+Compares two addresses in the United Kingdom field by field: the flat, the floor, the building, the number, the thoroughfare, the post town and the postcode. Letter case, punctuation, a descriptor abbreviated (`St`, `Rd`) and the postcode's space are not differences. The localities and the county are left out, since Royal Mail needs neither when the postcode is given.
 
 - `first`: The first address, as `parseUKAddress` returns it.
 - `second`: The second address.

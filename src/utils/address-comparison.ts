@@ -10,6 +10,7 @@ import type {
   ParsedAddress,
 } from "../types";
 
+import { compareParts, nameKey, streetLines } from "./address-identity";
 import { editDistance } from "./edit-distance";
 
 // Default comparison options
@@ -26,14 +27,21 @@ const DEFAULT_COMPARISON_OPTIONS: Required<AddressComparisonOptions> = {
 
 /**
  * Compares two parsed addresses field by field, allowing for abbreviations (Street and St), state names and codes,
- * letter case and small typos.
+ * letter case, accents, ways of writing a unit (`Apt 4`, `#4`, `Unit 4`) and small typos.
+ *
+ * Two addresses are not the same place when the house number (with its letter or fraction), the unit, the PO box, the
+ * site or the rural route differs, or only one of them has it, or when the directions, street types, cities or states
+ * differ. A street's or a city's name may hold a typing mistake, judged on the name alone: one edit in a name of five
+ * letters or more, two in one of nine or more, none in a shorter, numbered, Japanese or Korean name. A different postal
+ * code, and a street type or a direction only one address has, are listed but do not by themselves make two places.
+ * Every difference is listed, and a pair with a difference is never `exact`.
  *
  * @param address1 - The first address, as `parseLocation` returns it.
  * @param address2 - The second address.
  * @param options - How to compare: which parts to ignore and how close a fuzzy match must be (see
  * `AddressComparisonOptions`).
- * @returns Whether they are the same place, how strong the match is (`exact` to `none`), the similarity score from 0
- * to 1 and every difference found.
+ * @returns Whether they are the same place, how strong the match is (`exact` to `none`; `moderate` at best for two
+ * places), the similarity score from 0 to 1, which can be high for two places, and every difference found.
  * @example
  * ```ts
  * import { compareAddresses, parseLocation } from "@johnmorrisdotca/address-plus";
@@ -77,8 +85,11 @@ function compareAddresses(
   // Calculate similarity
   const similarity = getAddressSimilarity(normalized1, normalized2, opts);
 
-  // Determine match type
-  const matchType = determineMatchType(similarity);
+  // Two places are never a strong match, and a pair with any difference is never exact
+  const { differences, differentPlace } = compareParts(normalized1, normalized2, opts);
+  let matchType = determineMatchType(similarity);
+  if (differentPlace && (matchType === "exact" || matchType === "strong")) matchType = "moderate";
+  else if (differences.length > 0 && matchType === "exact") matchType = "strong";
 
   // Determine if addresses are the same
   const isSame = opts.requireExactMatch ? matchType === "exact" : matchType === "exact" || matchType === "strong";
@@ -163,9 +174,13 @@ function getAddressSimilarity(
   const normalized2 = normalizeAddressForComparison(address2, opts);
 
   // Calculate individual field scores
-  const streetScore = calculateFieldSimilarity(buildStreetString(normalized1), buildStreetString(normalized2), opts);
+  const streetScore = calculateFieldSimilarity(...streetLines(normalized1, normalized2, opts), opts);
 
-  const cityScore = calculateFieldSimilarity(normalized1.city || "", normalized2.city || "", opts);
+  const cityScore = calculateFieldSimilarity(
+    nameKey(normalized1.city || "", opts),
+    nameKey(normalized2.city || "", opts),
+    opts,
+  );
 
   const stateScore = calculateFieldSimilarity(normalized1.state || "", normalized2.state || "", opts);
 
@@ -180,10 +195,11 @@ function getAddressSimilarity(
   });
 
   // Generate differences
-  const differences = findDifferences(normalized1, normalized2);
+  const { differences: parts, differentPlace } = compareParts(normalized1, normalized2, opts);
+  const differences = parts.map((part) => describeDifference(normalized1, normalized2, part));
 
   // Determine if it's a match
-  const isMatch = overallScore >= 0.8;
+  const isMatch = overallScore >= 0.8 && !differentPlace;
 
   // Calculate confidence based on completeness and agreement
   const confidence = calculateConfidence(
@@ -234,7 +250,11 @@ function normalizeAddressForComparison(
 
   // Remove punctuation
   if (options.ignorePunctuation) {
-    const removePunctuation = (str: string): string => str.replace(/[^\w\s]/g, "").trim();
+    const removePunctuation = (str: string): string =>
+      str
+        .replace(/(?<=\p{L})-(?=\p{L})/gu, " ")
+        .replace(/[^\p{L}\p{M}\p{N}\s]/gu, "")
+        .trim();
     if (normalized.street) normalized.street = removePunctuation(normalized.street);
     if (normalized.city) normalized.city = removePunctuation(normalized.city);
   }
@@ -271,19 +291,6 @@ function normalizeAddressForComparison(
   }
 
   return normalized;
-}
-
-function buildStreetString(address: ParsedAddress): string {
-  const parts: string[] = [];
-
-  if (address.number) parts.push(address.number);
-  if (address.prefix) parts.push(address.prefix);
-  if (address.street) parts.push(address.street);
-  if (address.type) parts.push(address.type);
-  if (address.suffix) parts.push(address.suffix);
-  if (address.unit) parts.push(address.unit);
-
-  return parts.join(" ").trim();
 }
 
 function calculateFieldSimilarity(field1: string, field2: string, options: Required<AddressComparisonOptions>): number {
@@ -397,39 +404,30 @@ function calculateAddressCompleteness(address: ParsedAddress): number {
   return presentFields / fields.length;
 }
 
-function findDifferences(address1: ParsedAddress, address2: ParsedAddress): AddressDifference[] {
-  const differences: AddressDifference[] = [];
-  const fields: (keyof ParsedAddress)[] = ["number", "street", "type", "city", "state", "zip", "prefix", "suffix"];
+function describeDifference(
+  address1: ParsedAddress,
+  address2: ParsedAddress,
+  { field, key1, key2 }: { field: keyof ParsedAddress; key1: string; key2: string },
+): AddressDifference {
+  // A part found under another name (a route in rr, a type still in the street) is given in its compared form
+  // An intersection's streets may have been put in the other's order, so their values are the compared ones
+  const given = !/^(?:street|type)[12]$/.test(field);
+  const value1 = (given ? (address1[field] as string | undefined) : undefined) ?? (key1 || undefined);
+  const value2 = (given ? (address2[field] as string | undefined) : undefined) ?? (key2 || undefined);
+  let type: AddressDifference["type"] = "different";
+  let confidence = 1.0;
 
-  for (const field of fields) {
-    const value1 = address1[field] as string | undefined;
-    const value2 = address2[field] as string | undefined;
-
-    if (value1 !== value2) {
-      let type: AddressDifference["type"] = "different";
-      let confidence = 1.0;
-
-      if (!value1 || !value2) {
-        type = "missing";
-      } else if (calculateStringSimilarity(value1, value2) > 0.8) {
-        type = "similar";
-        confidence = 0.8;
-      } else if (calculateStringSimilarity(value1, value2) > 0.6) {
-        type = "typo";
-        confidence = 0.6;
-      }
-
-      differences.push({
-        field,
-        value1,
-        value2,
-        type,
-        confidence,
-      });
-    }
+  if (!key1 || !key2) {
+    type = "missing";
+  } else if (calculateStringSimilarity(key1, key2) > 0.8) {
+    type = "similar";
+    confidence = 0.8;
+  } else if (calculateStringSimilarity(key1, key2) > 0.6) {
+    type = "typo";
+    confidence = 0.6;
   }
 
-  return differences;
+  return { field, value1, value2, type, confidence };
 }
 
 function generateSuggestions(differences: AddressDifference[]): string[] {

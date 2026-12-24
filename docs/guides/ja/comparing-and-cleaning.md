@@ -16,7 +16,27 @@ console.log(isSameAddress(first,second),compareAddresses(first,second).similarit
 console.log(cleanAddressDetailed("742 evergreen terrace,springfield , il 62704").cleanedAddress);
 ```
 
-比較の設定は、正規化、句読点、曖昧な一致を決めます。記録をまとめるときは違いを読み、類似度を登録された同一の配達先の証明にしません。通りの名前だけでなく、部屋や郵便の地域を保ちます。国ごとの項目には、その国の比較を使います。
+## 「同じ住所」の意味
+
+`isSameAddress`は、見た目が似ているかではなく、同じ場所かどうかを答えます。
+
+```ts
+import { parseLocation,isSameAddress } from "@johnmorrisdotca/address-plus";
+const home=parseLocation("123 Main Street Apt 4, Springfield, IL 62704");
+const written=parseLocation("123 Main St #4, Springfield, IL 62704");
+const neighbour=parseLocation("123 Main St Apt 5, Springfield, IL 62704");
+if(!home||!written||!neighbour) throw new Error("This example did not parse.");
+console.log(isSameAddress(home,written)); // true: 同じ部屋を2通りに書いたもの
+console.log(isSameAddress(home,neighbour)); // false: 別の部屋
+```
+
+- 番地、方角、部屋番号、私書箱、区画、地方の配達ルートが違えば、ほかが同じでも別の場所です。番地に付く文字や分数も番地の一部です。
+- 部屋番号、番地、私書箱、ルートが片方の住所にしかないときは、同じ住所とはしません。
+- 通りや市の名前は、打ち間違いを許します。5文字以上の名前は1か所、9文字以上は2か所までです。短い名前、数字の付く通り、日本語や韓国語の名前は一致が必要です。そのため`Main`と`Maine`は別の通りです。
+- 通りの種類（`St`、`Ave`）、市、州が違えば別の場所です。
+- 郵便番号の違いや、片方にしかない通りの種類や方角は`differences`に出ますが、それだけでは別の場所にしません。郵便番号が大事なときは`differences`を確認してください。
+
+違う場所でも類似度が高くなることがあるので、判断には`isSame`を使います。比較の設定は、正規化、句読点、曖昧な一致を決めます。記録をまとめるときは違いを読み、類似度を登録された同一の配達先の証明にしません。通りの名前だけでなく、部屋や郵便の地域を保ちます。国ごとの項目には、その国の比較を使います。
 
 ## 元の文章を保つ
 

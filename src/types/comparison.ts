@@ -25,7 +25,7 @@ interface AddressComparisonOptions {
   normalizeStreetTypes?: boolean; // Whether to normalize street type abbreviations
   normalizeDirections?: boolean; // Whether to normalize directional abbreviations
   normalizeStates?: boolean; // Whether to normalize state/province names
-  fuzzyMatching?: boolean; // Whether to use fuzzy string matching
+  fuzzyMatching?: boolean; // Whether a street's or a city's name may hold a typing mistake
   strictPostalCode?: boolean; // Whether postal codes must match exactly
   requireExactMatch?: boolean; // Whether all fields must match exactly
 }
@@ -48,7 +48,7 @@ interface AddressComparisonOptions {
  */
 interface AddressSimilarityResult {
   score: number; // 0-1 similarity score
-  isMatch: boolean; // Whether addresses are considered a match
+  isMatch: boolean; // Whether the score is high and nothing makes them two places
   confidence: number; // 0-1 confidence in the match
   details: {
     streetScore: number; // Street name similarity score

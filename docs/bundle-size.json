@@ -2,64 +2,64 @@
   "measured": "esbuild 0.28.2, bundled with splitting, minified, ES2020, gzip level 9",
   "entries": {
     ".": {
-      "minified": 429155,
-      "gzip": 100553
+      "minified": 433599,
+      "gzip": 102214
     },
     "./jp": {
       "minified": 248125,
       "gzip": 59129
     },
     "./au": {
-      "minified": 16755,
-      "gzip": 7249
+      "minified": 16798,
+      "gzip": 7265
     },
     "./gb": {
-      "minified": 20122,
-      "gzip": 8768
+      "minified": 20174,
+      "gzip": 8790
     },
     "./de": {
-      "minified": 27132,
-      "gzip": 12258
+      "minified": 27164,
+      "gzip": 12286
     },
     "./fr": {
-      "minified": 28301,
-      "gzip": 9350
+      "minified": 28333,
+      "gzip": 9376
     },
     "./nl": {
-      "minified": 13152,
-      "gzip": 5422
+      "minified": 13368,
+      "gzip": 5507
     },
     "./es": {
-      "minified": 27911,
-      "gzip": 10152
+      "minified": 28127,
+      "gzip": 10236
     },
     "./it": {
-      "minified": 26658,
-      "gzip": 8815
+      "minified": 26874,
+      "gzip": 8902
     },
     "./nz": {
-      "minified": 14717,
-      "gzip": 6342
+      "minified": 14933,
+      "gzip": 6416
     },
     "./in": {
-      "minified": 39721,
-      "gzip": 14642
+      "minified": 39937,
+      "gzip": 14742
     },
     "./kr": {
-      "minified": 50666,
-      "gzip": 7885
+      "minified": 50882,
+      "gzip": 7976
     },
     "./br": {
-      "minified": 13272,
-      "gzip": 5432
+      "minified": 13488,
+      "gzip": 5521
     },
     "./element": {
-      "minified": 502829,
-      "gzip": 129471
+      "minified": 502892,
+      "gzip": 129489
     },
     "./element/define": {
-      "minified": 502834,
-      "gzip": 129479
+      "minified": 502897,
+      "gzip": 129497
     }
   }
 }

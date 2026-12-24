@@ -17,6 +17,8 @@ const FIELDS: readonly (keyof ParsedAddress)[] = [
   "subBuilding",
   "secUnitType",
   "secUnitNum",
+  "floorType",
+  "floor",
   "building",
   "number",
   "dependentThoroughfare",
@@ -37,7 +39,7 @@ function normalize(field: keyof ParsedAddress, value: string | undefined): strin
 }
 
 /**
- * Compares two addresses in the United Kingdom field by field: the flat, the building, the number, the thoroughfare,
+ * Compares two addresses in the United Kingdom field by field: the flat, the floor, the building, the number, the thoroughfare,
  * the post town and the postcode. Letter case, punctuation, a descriptor abbreviated (`St`, `Rd`) and the postcode's
  * space are not differences. The localities and the county are left out, since Royal Mail needs neither when the
  * postcode is given.

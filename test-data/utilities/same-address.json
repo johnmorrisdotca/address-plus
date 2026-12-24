@@ -1,0 +1,667 @@
+{
+  "$schema": "../../schemas/test-file.json",
+  "name": "Same Address",
+  "description": "Pairs of addresses that are one place, and pairs that are two, for every country",
+  "tests": {
+    "same": [
+      {
+        "name": "unit written three ways",
+        "country": "US",
+        "one": "123 Main St Apt 4, Springfield, IL 62704",
+        "two": "123 Main St #4, Springfield, IL 62704"
+      },
+      {
+        "name": "apartment and unit",
+        "country": "US",
+        "one": "123 Main St Unit 4, Springfield, IL 62704",
+        "two": "123 Main Street Apartment 4, Springfield, IL 62704"
+      },
+      {
+        "name": "direction abbreviated or written",
+        "country": "US",
+        "one": "123 N Main St, Springfield, IL 62704",
+        "two": "123 North Main Street, Springfield, IL 62704"
+      },
+      {
+        "name": "a typing mistake in a long street name",
+        "country": "US",
+        "one": "123 Washington Ave, Springfield, IL 62704",
+        "two": "123 Washingtn Ave, Springfield, IL 62704"
+      },
+      {
+        "name": "ordinal written out",
+        "country": "US",
+        "one": "123 First St, Springfield, IL 62704",
+        "two": "123 1st St, Springfield, IL 62704"
+      },
+      {
+        "name": "PO box written two ways",
+        "country": "US",
+        "one": "PO Box 12, Springfield, IL 62704",
+        "two": "P.O. Box 12, Springfield, IL 62704"
+      },
+      {
+        "name": "Saint abbreviated in the city",
+        "country": "US",
+        "one": "5 Oak St, St. Louis, MO 63101",
+        "two": "5 Oak St, Saint Louis, MO 63101"
+      },
+      {
+        "name": "civic number with its unit",
+        "country": "CA",
+        "one": "4-123 Main St, Toronto, ON M5V 1A1",
+        "two": "123 Main St Unit 4, Toronto, Ontario M5V1A1"
+      },
+      {
+        "name": "accents",
+        "country": "CA",
+        "one": "100 rue Sainte-Catherine Ouest, Montréal, QC H2X 1K4",
+        "two": "100 RUE SAINTE CATHERINE O, Montreal, QC H2X 1K4"
+      },
+      {
+        "name": "a site and compartment",
+        "country": "CA",
+        "one": "SITE 6 COMP 10 RR 8, Calgary, AB T2P 1J9",
+        "two": "Site 6, Comp 10, R.R. 8, Calgary, Alberta T2P 1J9"
+      },
+      {
+        "name": "chome, ban and go or hyphens",
+        "country": "JP",
+        "one": "東京都千代田区丸の内1丁目2番3号",
+        "two": "東京都千代田区丸の内1-2-3"
+      },
+      {
+        "name": "full width digits",
+        "country": "JP",
+        "one": "東京都千代田区丸の内１－２－３",
+        "two": "東京都千代田区丸の内1-2-3"
+      },
+      {
+        "name": "with the postal code",
+        "country": "JP",
+        "one": "東京都新宿区西新宿2丁目8番1号",
+        "two": "東京都新宿区西新宿2-8-1"
+      },
+      {
+        "name": "a slash or the word Unit",
+        "country": "AU",
+        "one": "3/12 Smith St, Parramatta NSW 2150",
+        "two": "Unit 3, 12 Smith Street, Parramatta New South Wales 2150"
+      },
+      {
+        "name": "PO box",
+        "country": "AU",
+        "one": "PO Box 12, Parramatta NSW 2150",
+        "two": "P.O. BOX 12, PARRAMATTA NSW 2150"
+      },
+      {
+        "name": "descriptor and postcode spacing",
+        "country": "GB",
+        "one": "10 Downing Street, London SW1A 2AA",
+        "two": "10 DOWNING ST, LONDON, SW1A2AA"
+      },
+      {
+        "name": "flat",
+        "country": "GB",
+        "one": "Flat 2, 10 Downing Street, London SW1A 2AA",
+        "two": "Flat 2, 10 Downing St, London SW1A 2AA"
+      },
+      {
+        "name": "accents and capitals",
+        "country": "FR",
+        "one": "12 rue de l'Église, 38000 Saint-Étienne",
+        "two": "12 RUE DE L EGLISE, 38000 ST ETIENNE"
+      },
+      {
+        "name": "box",
+        "country": "FR",
+        "one": "BP 12, 38000 Grenoble",
+        "two": "BP 12, 38000 GRENOBLE"
+      },
+      {
+        "name": "umlauts and Str.",
+        "country": "DE",
+        "one": "Müllerstraße 5, 13353 Berlin",
+        "two": "MUELLERSTR. 5, 13353 BERLIN"
+      },
+      {
+        "name": "number with a letter",
+        "country": "DE",
+        "one": "Hauptstraße 12a, 10115 Berlin",
+        "two": "Hauptstr. 12 A, 10115 Berlin"
+      },
+      {
+        "name": "capitals and the postcode's space",
+        "country": "NL",
+        "one": "Hoofdstraat 5, 9711 LM Groningen",
+        "two": "HOOFDSTR. 5, 9711LM GRONINGEN"
+      },
+      {
+        "name": "a box",
+        "country": "NL",
+        "one": "Postbus 12, 9700 AB Groningen",
+        "two": "POSTBUS 12, 9700AB GRONINGEN"
+      },
+      {
+        "name": "accents",
+        "country": "ES",
+        "one": "Calle de Alcalá, 42, 28014 Madrid",
+        "two": "CALLE DE ALCALA 42, 28014 MADRID"
+      },
+      {
+        "name": "floor and door",
+        "country": "ES",
+        "one": "Calle Mayor 1, 3º B, 28013 Madrid",
+        "two": "CALLE MAYOR 1, 3º B, 28013 MADRID"
+      },
+      {
+        "name": "capitals",
+        "country": "IT",
+        "one": "Via del Corso 1, 00186 Roma",
+        "two": "VIA DEL CORSO, 1, 00186 ROMA"
+      },
+      {
+        "name": "flat",
+        "country": "IT",
+        "one": "Via Roma 1, scala B, interno 4, 00184 Roma",
+        "two": "VIA ROMA 1, SCALA B, INTERNO 4, 00184 ROMA"
+      },
+      {
+        "name": "street type abbreviated",
+        "country": "NZ",
+        "one": "12 Queen Street, Auckland 1010",
+        "two": "12 QUEEN ST, AUCKLAND 1010"
+      },
+      {
+        "name": "a box",
+        "country": "NZ",
+        "one": "PO Box 12, Auckland 1140",
+        "two": "P O Box 12, Auckland 1140"
+      },
+      {
+        "name": "PIN code spacing",
+        "country": "IN",
+        "one": "12 MG Road, Bengaluru 560038",
+        "two": "12 MG RD, BENGALURU 560 038"
+      },
+      {
+        "name": "flat",
+        "country": "IN",
+        "one": "Flat 4, 12 MG Road, Indiranagar, Bengaluru 560038",
+        "two": "FLAT 4, 12 MG ROAD, INDIRANAGAR, BENGALURU 560038"
+      },
+      {
+        "name": "the province in short or full",
+        "country": "KR",
+        "one": "서울특별시 중구 세종대로 110",
+        "two": "서울 중구 세종대로 110"
+      },
+      {
+        "name": "with and without a comma",
+        "country": "KR",
+        "one": "서울특별시 중구 세종대로 110",
+        "two": "서울특별시 중구, 세종대로 110"
+      },
+      {
+        "name": "accents",
+        "country": "BR",
+        "one": "Rua das Flores, 123, São Paulo - SP, 01000-000",
+        "two": "RUA DAS FLORES 123, SAO PAULO - SP, 01000000"
+      },
+      {
+        "name": "flat",
+        "country": "BR",
+        "one": "Rua das Flores, 123, apto 4, Centro, São Paulo - SP, 01000-000",
+        "two": "Rua das Flores, 123, apto. 4, Centro, São Paulo - SP, 01000-000"
+      },
+      {
+        "name": "an intersection written either way round",
+        "country": "US",
+        "one": "Main St and 1st Ave, Springfield, IL 62704",
+        "two": "1st Ave and Main St, Springfield, IL 62704"
+      },
+      {
+        "name": "a highway abbreviated",
+        "country": "US",
+        "one": "123 Hwy 5, Springfield, IL 62704",
+        "two": "123 Highway 5, Springfield, IL 62704"
+      }
+    ],
+    "different": [
+      {
+        "name": "another street",
+        "country": "US",
+        "one": "123 Oak St, Springfield, IL 62704",
+        "two": "123 Elm St, Springfield, IL 62704",
+        "differs": [
+          "street"
+        ]
+      },
+      {
+        "name": "another number",
+        "country": "US",
+        "one": "123 Main St, Springfield, IL 62704",
+        "two": "125 Main St, Springfield, IL 62704",
+        "differs": [
+          "number"
+        ]
+      },
+      {
+        "name": "another numbered street",
+        "country": "US",
+        "one": "123 1st St, Springfield, IL 62704",
+        "two": "123 2nd St, Springfield, IL 62704",
+        "differs": [
+          "street"
+        ]
+      },
+      {
+        "name": "another direction",
+        "country": "US",
+        "one": "123 N Main St, Springfield, IL 62704",
+        "two": "123 S Main St, Springfield, IL 62704",
+        "differs": [
+          "prefix"
+        ]
+      },
+      {
+        "name": "another apartment",
+        "country": "US",
+        "one": "123 Main St Apt 4, Springfield, IL 62704",
+        "two": "123 Main St Apt 5, Springfield, IL 62704",
+        "differs": [
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "a unit on one side only",
+        "country": "US",
+        "one": "123 Main St, Springfield, IL 62704",
+        "two": "123 Main St Apt 4, Springfield, IL 62704",
+        "differs": [
+          "secUnitType",
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "another PO box",
+        "country": "US",
+        "one": "PO Box 12, Springfield, IL 62704",
+        "two": "PO Box 99, Springfield, IL 62704",
+        "differs": [
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "another street type",
+        "country": "US",
+        "one": "123 Main St, Springfield, IL 62704",
+        "two": "123 Main Ave, Springfield, IL 62704",
+        "differs": [
+          "type"
+        ]
+      },
+      {
+        "name": "a short name one letter longer",
+        "country": "US",
+        "one": "123 Main St, Springfield, IL 62704",
+        "two": "123 Maine St, Springfield, IL 62704",
+        "differs": [
+          "street"
+        ]
+      },
+      {
+        "name": "a letter is part of the number",
+        "country": "US",
+        "one": "123 Main St, Springfield, IL 62704",
+        "two": "123A Main St, Springfield, IL 62704",
+        "differs": [
+          "number"
+        ]
+      },
+      {
+        "name": "a fraction is part of the number",
+        "country": "US",
+        "one": "123 Main St, Springfield, IL 62704",
+        "two": "123 1/2 Main St, Springfield, IL 62704",
+        "differs": [
+          "number"
+        ]
+      },
+      {
+        "name": "another city",
+        "country": "US",
+        "one": "123 Main St, Salem, OR",
+        "two": "123 Main St, Selma, OR",
+        "differs": [
+          "city"
+        ]
+      },
+      {
+        "name": "another rural route",
+        "country": "US",
+        "one": "RR 2 Box 152, Springfield, IL",
+        "two": "RR 3 Box 152, Springfield, IL",
+        "differs": [
+          "ruralRoute"
+        ]
+      },
+      {
+        "name": "another unit before the number",
+        "country": "CA",
+        "one": "4-123 Main St, Toronto, ON M5V 1A1",
+        "two": "9-123 Main St, Toronto, ON M5V 1A1",
+        "differs": [
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "another site",
+        "country": "CA",
+        "one": "SITE 6 COMP 10 RR 8, Calgary, AB T2P 1J9",
+        "two": "SITE 7 COMP 10 RR 8, Calgary, AB T2P 1J9",
+        "differs": [
+          "site"
+        ]
+      },
+      {
+        "name": "East and West",
+        "country": "CA",
+        "one": "123 King St E, Hamilton, ON",
+        "two": "123 King St W, Hamilton, ON",
+        "differs": [
+          "suffix"
+        ]
+      },
+      {
+        "name": "another ward",
+        "country": "JP",
+        "one": "東京都千代田区丸の内1-2-3",
+        "two": "東京都新宿区西新宿1-2-3",
+        "differs": [
+          "street",
+          "city"
+        ]
+      },
+      {
+        "name": "another block number",
+        "country": "JP",
+        "one": "東京都千代田区丸の内1-2-3",
+        "two": "東京都千代田区丸の内1-2-4",
+        "differs": [
+          "number"
+        ]
+      },
+      {
+        "name": "another room",
+        "country": "JP",
+        "one": "東京都千代田区丸の内1-2-3-405",
+        "two": "東京都千代田区丸の内1-2-3-406",
+        "differs": [
+          "room"
+        ]
+      },
+      {
+        "name": "another town",
+        "country": "JP",
+        "one": "大阪府大阪市北区梅田1-1-1",
+        "two": "大阪府大阪市北区芝田1-1-1",
+        "differs": [
+          "street"
+        ]
+      },
+      {
+        "name": "another PO box",
+        "country": "AU",
+        "one": "PO Box 12, Parramatta NSW 2150",
+        "two": "PO Box 99, Parramatta NSW 2150",
+        "differs": [
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "another building",
+        "country": "AU",
+        "one": "Tower A, 12 Smith St, Parramatta NSW 2150",
+        "two": "Tower B, 12 Smith St, Parramatta NSW 2150",
+        "differs": [
+          "building"
+        ]
+      },
+      {
+        "name": "another level",
+        "country": "AU",
+        "one": "Level 3, 12 Smith St, Parramatta NSW 2150",
+        "two": "Level 4, 12 Smith St, Parramatta NSW 2150",
+        "differs": [
+          "floor"
+        ]
+      },
+      {
+        "name": "another flat",
+        "country": "GB",
+        "one": "Flat 2, 10 Downing Street, London SW1A 2AA",
+        "two": "Flat 3, 10 Downing Street, London SW1A 2AA",
+        "differs": [
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "a letter after the number",
+        "country": "GB",
+        "one": "10 Downing Street, London SW1A 2AA",
+        "two": "10A Downing Street, London SW1A 2AA",
+        "differs": [
+          "number"
+        ]
+      },
+      {
+        "name": "a floor on one side only",
+        "country": "GB",
+        "one": "10 Downing Street, London SW1A 2AA",
+        "two": "Ground Floor, 10 Downing Street, London SW1A 2AA",
+        "differs": [
+          "floorType"
+        ]
+      },
+      {
+        "name": "bis is part of the number",
+        "country": "FR",
+        "one": "12 rue de la Paix, 75002 Paris",
+        "two": "12 bis rue de la Paix, 75002 Paris",
+        "differs": [
+          "numberExtension"
+        ]
+      },
+      {
+        "name": "another box",
+        "country": "FR",
+        "one": "BP 12, 38000 Grenoble",
+        "two": "BP 13, 38000 Grenoble",
+        "differs": [
+          "postalBoxNum"
+        ]
+      },
+      {
+        "name": "another building",
+        "country": "FR",
+        "one": "Bâtiment B, 12 rue de la Paix, 75002 Paris",
+        "two": "Bâtiment C, 12 rue de la Paix, 75002 Paris",
+        "differs": [
+          "building"
+        ]
+      },
+      {
+        "name": "another number",
+        "country": "DE",
+        "one": "Hauptstraße 12, 10115 Berlin",
+        "two": "Hauptstraße 14, 10115 Berlin",
+        "differs": [
+          "number"
+        ]
+      },
+      {
+        "name": "another Postfach",
+        "country": "DE",
+        "one": "Postfach 12, 10115 Berlin",
+        "two": "Postfach 13, 10115 Berlin",
+        "differs": [
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "another addition",
+        "country": "NL",
+        "one": "Hoofdstraat 5-1, 9711 LM Groningen",
+        "two": "Hoofdstraat 5-2, 9711 LM Groningen",
+        "differs": [
+          "numberExtension"
+        ]
+      },
+      {
+        "name": "another box",
+        "country": "NL",
+        "one": "Postbus 12, 9700 AB Groningen",
+        "two": "Postbus 21, 9700 AB Groningen",
+        "differs": [
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "another floor",
+        "country": "ES",
+        "one": "Calle Mayor 1, 3º B, 28013 Madrid",
+        "two": "Calle Mayor 1, 4º B, 28013 Madrid",
+        "differs": [
+          "floor"
+        ]
+      },
+      {
+        "name": "a street and a square",
+        "country": "ES",
+        "one": "Calle Mayor 1, 28013 Madrid",
+        "two": "Plaza Mayor 1, 28013 Madrid",
+        "differs": [
+          "street"
+        ]
+      },
+      {
+        "name": "another flat",
+        "country": "IT",
+        "one": "Via Roma 1, interno 4, 00184 Roma",
+        "two": "Via Roma 1, interno 5, 00184 Roma",
+        "differs": [
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "a street and a square",
+        "country": "IT",
+        "one": "Via Roma 1, 00184 Roma",
+        "two": "Piazza Roma 1, 00184 Roma",
+        "differs": [
+          "street"
+        ]
+      },
+      {
+        "name": "another street type",
+        "country": "NZ",
+        "one": "12 Queen Street, Auckland 1010",
+        "two": "12 Queen Road, Auckland 1010",
+        "differs": [
+          "type"
+        ]
+      },
+      {
+        "name": "a private bag is not a PO box",
+        "country": "NZ",
+        "one": "PO Box 12, Auckland 1140",
+        "two": "Private Bag 12, Auckland 1140",
+        "differs": [
+          "secUnitType"
+        ]
+      },
+      {
+        "name": "another flat",
+        "country": "IN",
+        "one": "Flat 4, 12 MG Road, Bengaluru 560038",
+        "two": "Flat 5, 12 MG Road, Bengaluru 560038",
+        "differs": [
+          "secUnitNum"
+        ]
+      },
+      {
+        "name": "another locality",
+        "country": "IN",
+        "one": "12 MG Road, Indiranagar, Bengaluru 560038",
+        "two": "12 MG Road, Koramangala, Bengaluru 560038",
+        "differs": [
+          "locality"
+        ]
+      },
+      {
+        "name": "another district",
+        "country": "KR",
+        "one": "서울특별시 중구 세종대로 110",
+        "two": "서울특별시 종로구 세종대로 110",
+        "differs": [
+          "city"
+        ]
+      },
+      {
+        "name": "the same district name in another city",
+        "country": "KR",
+        "one": "서울특별시 중구 세종대로 110",
+        "two": "부산광역시 중구 세종대로 110",
+        "differs": [
+          "state"
+        ]
+      },
+      {
+        "name": "another neighbourhood",
+        "country": "KR",
+        "one": "서울특별시 중구 태평로1가 31",
+        "two": "서울특별시 중구 을지로1가 31",
+        "differs": [
+          "locality"
+        ]
+      },
+      {
+        "name": "a street and an avenue",
+        "country": "BR",
+        "one": "Rua das Flores, 123, São Paulo - SP, 01000-000",
+        "two": "Avenida das Flores, 123, São Paulo - SP, 01000-000",
+        "differs": [
+          "street"
+        ]
+      },
+      {
+        "name": "another district",
+        "country": "BR",
+        "one": "Rua das Flores, 123, Centro, São Paulo - SP, 01000-000",
+        "two": "Rua das Flores, 123, Jardim, São Paulo - SP, 01000-000",
+        "differs": [
+          "locality"
+        ]
+      },
+      {
+        "name": "another intersection",
+        "country": "US",
+        "one": "Main St and 1st Ave, Springfield, IL 62704",
+        "two": "Main St and 2nd Ave, Springfield, IL 62704",
+        "differs": [
+          "street2"
+        ]
+      },
+      {
+        "name": "avenues named by letters",
+        "country": "US",
+        "one": "123 Avenue C, Springfield, IL 62704",
+        "two": "123 Avenue D, Springfield, IL 62704",
+        "differs": [
+          "street"
+        ]
+      }
+    ]
+  }
+}
