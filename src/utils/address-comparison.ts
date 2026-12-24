@@ -25,6 +25,9 @@ const DEFAULT_COMPARISON_OPTIONS: Required<AddressComparisonOptions> = {
   requireExactMatch: false,
 };
 
+// Not null, and not a text that nobody parsed: that has no parts, so it would agree with any other on all of them.
+const isParsed = (address: ParsedAddress): boolean => typeof address === "object" && address !== null;
+
 /**
  * Compares two parsed addresses field by field, allowing for abbreviations (Street and St), state names and codes,
  * letter case, accents, ways of writing a unit (`Apt 4`, `#4`, `Unit 4`) and small typos.
@@ -59,8 +62,7 @@ function compareAddresses(
   address2: ParsedAddress,
   options: AddressComparisonOptions = {},
 ): AddressComparisonResult {
-  // Handle null/undefined addresses
-  if (!address1 || !address2) {
+  if (!isParsed(address1) || !isParsed(address2)) {
     return {
       isSame: false,
       matchType: "none",
@@ -157,8 +159,7 @@ function getAddressSimilarity(
   address2: ParsedAddress,
   options: AddressComparisonOptions = {},
 ): AddressSimilarityResult {
-  // Handle null/undefined addresses
-  if (!address1 || !address2) {
+  if (!isParsed(address1) || !isParsed(address2)) {
     return {
       score: 0,
       isMatch: false,

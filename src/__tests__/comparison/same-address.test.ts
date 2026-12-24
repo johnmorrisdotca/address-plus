@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import testData from "../../../test-data/utilities/same-address.json";
 import { parseLocation } from "../../parser";
 import type { CountryModule, ParsedAddress, ParseOptions } from "../../types";
-import { compareAddresses } from "../../utils/address-comparison";
+import { compareAddresses, getAddressSimilarity } from "../../utils/address-comparison";
 import { editDistance } from "../../utils/edit-distance";
 import { allCases, COUNTRY_MODULES, parseCase } from "../corpus/corpus-support";
 
@@ -53,6 +53,12 @@ describe("Two places", () => {
       expect(ownComparer(pair.country)?.(one, two).isSame ?? false).toBe(false);
     });
   }
+});
+
+it("texts that were not parsed are never the same", () => {
+  const [one, two] = ["1 Oak St, Boston, MA", "99 Elm St, Austin, TX"] as unknown as ParsedAddress[];
+  expect(compareAddresses(one, two).isSame).toBe(false);
+  expect(getAddressSimilarity(one, two).score).toBe(0);
 });
 
 describe("The corpus", () => {
