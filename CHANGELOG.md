@@ -4,6 +4,8 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 
 ## Unreleased
 
+## 1.14.0 - 2026-12-25
+
 ### Changed
 
 - `formatAddress`, `formatUSPS` and `formatCanadaPost` now write a `c/o` line from `careOf`, above the street. / `formatAddress`、`formatUSPS`、`formatCanadaPost` は、`careOf` があれば通りの行の上に `c/o` の行を書くようになりました。
