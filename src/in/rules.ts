@@ -140,7 +140,7 @@ function regionFromName(text: string, previous?: string): string | undefined {
   if (!state) return undefined;
   if (!CITY_STATES.has(state.code)) return state.code;
 
-  return previous !== undefined && previous.toLowerCase().includes(text.toLowerCase()) ? state.code : undefined;
+  return previous?.toLowerCase().includes(text.toLowerCase()) ? state.code : undefined;
 }
 
 const indianSpec: PostcodeCountrySpec = {

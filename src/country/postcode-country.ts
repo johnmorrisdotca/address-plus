@@ -166,7 +166,7 @@ function parsePostcodeCountry(
         .slice(cut + 1)
         .replace(/[\s\-–:]+$/, "")
         .trim();
-      work = tidyAddressText(before.slice(0, cut < 0 ? 0 : cut));
+      work = tidyAddressText(before.slice(0, Math.max(cut, 0)));
       // With nothing between the last comma and the postcode, the part before is the place.
       if (placeText === "") {
         const parts = partsOf(work);

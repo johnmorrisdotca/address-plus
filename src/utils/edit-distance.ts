@@ -29,7 +29,7 @@ function editDistance(first: string, second: string, limit = Number.POSITIVE_INF
   if (aLength === 0) return bLength;
 
   // Only cells within `band` of the diagonal can hold an answer inside the limit; the rest count as too far.
-  const band = limit < bLength ? limit : bLength;
+  const band = Math.min(limit, bLength);
   const tooFar = band + 1;
   if (row.length <= aLength) row = new Uint32Array(aLength * 2);
   for (let column = 0; column <= aLength; column++) row[column] = column;
@@ -37,7 +37,7 @@ function editDistance(first: string, second: string, limit = Number.POSITIVE_INF
   for (let line = 1; line <= bLength; line++) {
     const code = b.charCodeAt(start + line - 1);
     const from = line > band ? line - band : 1;
-    const to = line + band < aLength ? line + band : aLength;
+    const to = Math.min(line + band, aLength);
     let diagonal = row[from - 1];
     let left = from === 1 ? line : tooFar;
     row[from - 1] = left;

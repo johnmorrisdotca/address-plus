@@ -148,7 +148,7 @@ function readStreetLine(input: StreetLineInput): StreetLine {
 
   // 2.7. A rural route after the street: "1234 River Rd RR 2".
   const trailingRuralRoute = remaining.match(TRAILING_RURAL_ROUTE);
-  if (trailingRuralRoute && trailingRuralRoute[1].trim() && !ruralRouteNumber) {
+  if (trailingRuralRoute?.[1].trim() && !ruralRouteNumber) {
     ruralRouteNumber = trailingRuralRoute[2];
     remaining = trailingRuralRoute[1].trim();
   }
@@ -161,10 +161,10 @@ function readStreetLine(input: StreetLineInput): StreetLine {
   const secUnitMatch = remaining.match(SECONDARY_UNIT_PATTERN);
   // A unit read before the number gives way to one after the street, and is kept in secondary.
   const unitBeforeNumber = result.secUnitNum && `${result.secUnitType} ${result.secUnitNum}`;
-  if (unitBeforeNumber && ((secUnitMatch && secUnitMatch[1].trim()) || secondaryUnitPart)) {
+  if (unitBeforeNumber && (secUnitMatch?.[1].trim() || secondaryUnitPart)) {
     secondaryInfo = [secondaryInfo, unitBeforeNumber].filter(Boolean).join(", ");
   }
-  if (secUnitMatch && secUnitMatch[1].trim()) {
+  if (secUnitMatch?.[1].trim()) {
     remaining = secUnitMatch[1];
     applyUnit(result, secUnitMatch[2], true);
   } else if (secondaryUnitPart) {
@@ -248,7 +248,7 @@ function readStreetLine(input: StreetLineInput): StreetLine {
         const normalizedDirectional =
           DIRECTIONAL_MAP[dirRaw] ||
           DIRECTIONAL_MAP[dirRaw.replace(BASIC_VALIDATION_PATTERNS.TRAILING_DOT, "")] ||
-          DIRECTIONAL_MAP[dirRaw + "."];
+          DIRECTIONAL_MAP[`${dirRaw}.`];
         result.suffix = normalizedDirectional || suffixMatch[2].toUpperCase();
       }
     }
@@ -277,7 +277,7 @@ function readStreetLine(input: StreetLineInput): StreetLine {
         .replace(BASIC_VALIDATION_PATTERNS.TRAILING_DOT, ""); // Remove trailing dot
       const normalizedDirectional =
         DIRECTIONAL_MAP[dirRaw] ||
-        DIRECTIONAL_MAP[dirRaw + "."] ||
+        DIRECTIONAL_MAP[`${dirRaw}.`] ||
         DIRECTIONAL_MAP[streetTypeWithDirectionalMatch[3].toLowerCase()];
       result.suffix = normalizedDirectional || streetTypeWithDirectionalMatch[3].toUpperCase();
     } else if (streetTypeNumberMatch) {

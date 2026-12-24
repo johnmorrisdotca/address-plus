@@ -5,9 +5,9 @@
 // something both parsers used to get wrong in the same way, and that must not fail the build. Run with
 // CORPUS_PARITY_RECORD=1 to write the current figures after an improvement.
 
-import { readFileSync, writeFileSync } from "fs";
-import { createRequire } from "module";
-import { join } from "path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 

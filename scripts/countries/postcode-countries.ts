@@ -107,19 +107,19 @@ const writePostcodes = (
   const packed = packPostcodes(postcodes);
   const exported = [`${prefix}_POSTCODES_PACKED`];
   let body =
-    tsdoc(
+    `${tsdoc(
       `Every postcode listed for ${label} (${postcodes.length} of them), packed as the first's number and the step to each next in base 36 (a step of 36 or more is a tilde and three digits). Read with the country's lookups, never by hand.`,
       `${prefix}_POSTCODES_PACKED.length`,
       String(packed.length),
-    ) + `const ${prefix}_POSTCODES_PACKED = ${JSON.stringify(packed)};\n\n`;
+    )}const ${prefix}_POSTCODES_PACKED = ${JSON.stringify(packed)};\n\n`;
   if (runs) {
     exported.unshift(`${prefix}_POSTCODE_REGION_RUNS`);
     body +=
-      tsdoc(
+      `${tsdoc(
         `Where each region's postcodes begin: the step from the last run's first postcode in base 36 in lower case, then the region's code in capitals. ${runs.runs} runs in all. ${runs.note}`,
         `${prefix}_POSTCODE_REGION_RUNS.length`,
         String(runs.text.length),
-      ) + `const ${prefix}_POSTCODE_REGION_RUNS = ${JSON.stringify(runs.text)};\n\n`;
+      )}const ${prefix}_POSTCODE_REGION_RUNS = ${JSON.stringify(runs.text)};\n\n`;
   }
   writeFileSync(
     join(dir, "postcodes.data.ts"),

@@ -93,7 +93,7 @@ const downloadCbs = async (path: string): Promise<void> => {
     for (const feature of page.features) found.push(String(feature.properties.postcode));
     if (page.features.length < 1000) break;
   }
-  writeFileSync(path, found.join("\n") + "\n");
+  writeFileSync(path, `${found.join("\n")}\n`);
 };
 const fetchInputs = async (): Promise<Inputs> => {
   const dir = mkdtempSync(join(tmpdir(), "address-plus-countries-"));
@@ -207,7 +207,7 @@ export const tsdoc = (summary: string, example: string, answer: string): string 
     " *",
     " * @example",
     " * ```ts",
-    ...tableExampleLines(example).map((line) => ` *${line ? " " + line : ""}`),
+    ...tableExampleLines(example).map((line) => ` *${line ? ` ${line}` : ""}`),
     ` * // → ${answer}`,
     " * ```",
     " */",

@@ -53,7 +53,7 @@ export function refreshTableExamples(files: readonly string[]): void {
         " * ```ts\n" +
         tableExampleLines(lines.join("\n"))
           .concat([answer])
-          .map((line) => ` *${line ? " " + line : ""}`)
+          .map((line) => ` *${line ? ` ${line}` : ""}`)
           .join("\n") +
         "\n * ```"
       );

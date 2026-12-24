@@ -66,7 +66,7 @@ const WRITTEN_NUMBERS_FR =
  * // → true
  * ```
  */
-const WRITTEN_NUMBERS = WRITTEN_NUMBERS_EN + "|" + WRITTEN_NUMBERS_FR;
+const WRITTEN_NUMBERS = `${WRITTEN_NUMBERS_EN}|${WRITTEN_NUMBERS_FR}`;
 
 /**
  * A unit at the end of a street line: group 1 is the street before it, group 2 the unit.

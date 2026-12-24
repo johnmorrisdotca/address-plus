@@ -24,7 +24,7 @@ const SITE_LINE = new RegExp(
 // A rural route written after a street, at the end of the street line: "1234 River Rd RR 2".
 const TRAILING_RURAL_ROUTE = new RegExp(String.raw`^(.*?)[,\s]+${RURAL_ROUTE}${ROUTE_NUMBER}\s*$`, "iu");
 // A comma part that is only a rural route: "RR 2".
-const RURAL_ROUTE_PART = new RegExp(String.raw`^${RURAL_ROUTE}${ROUTE_NUMBER}$`, "iu");
+const RURAL_ROUTE_PART = new RegExp(`^${RURAL_ROUTE}${ROUTE_NUMBER}$`, "iu");
 
 // Something must follow the route for it to be an address: a city, a state, a ZIP.
 function finish(result: ParsedAddress, rest: string, options: ParseOptions): ParsedAddress | null {

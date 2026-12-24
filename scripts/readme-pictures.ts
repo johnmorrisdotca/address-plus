@@ -52,6 +52,7 @@ await takePictures({
       const formatted = [];
       for (const example of ["Japan", "US with a unit", "Canada", "France", "Germany", "UK"]) {
         await page.locator('[data-testid="format-examples"] button', { hasText: new RegExp(`^${example}$`) }).click();
+        // biome-ignore lint/performance/useDomNodeTextContent: the answer is wanted line by line, as it is shown
         formatted.push(await page.locator('[data-testid="format-answer"] .lines').first().innerText());
       }
       await page.evaluate((addresses) => {

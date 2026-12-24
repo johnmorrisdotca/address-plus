@@ -79,7 +79,7 @@ function readCommaLocality(start: Locality, context: LocalityContext): Locality 
             // cityPart remains empty
           } else {
             const standaloneUnitMatch = remainingText.match(rx.cityBeforeUnitType);
-            if (standaloneUnitMatch && standaloneUnitMatch[1].trim()) {
+            if (standaloneUnitMatch?.[1].trim()) {
               // Found a secondary unit, extract city from the part before it
               cityPart = standaloneUnitMatch[1].trim();
               // Note: The secondary unit will be processed later in parseStandardAddress

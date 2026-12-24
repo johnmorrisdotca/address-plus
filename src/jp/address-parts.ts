@@ -1,7 +1,7 @@
 // The parts a Japanese address is made of once its municipality is known: the postal code, the block as chome, ban and go, the
 // town, the building, floor and room, and the assembly of them into the fields of a parsed address.
 
-import { municipalitiesAtStart, prefectureShortRomaji } from "../constants/jp";
+import { type municipalitiesAtStart, prefectureShortRomaji } from "../constants/jp";
 import type { JapaneseMunicipality, JapanesePrefecture } from "../types/japan";
 import type { ParsedAddress } from "../types/parsed-address";
 import {

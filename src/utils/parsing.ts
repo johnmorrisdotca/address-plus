@@ -12,7 +12,7 @@ import {
 } from "../constants";
 import { CANADIAN_POSTAL_CODE_PATTERN, ZIP_CODE_PATTERN } from "../patterns/location-patterns";
 import { wholeWord, WORD_END, WORD_START } from "../patterns/word-boundary";
-import { ParsedAddress } from "../types";
+import type { ParsedAddress } from "../types";
 
 import { capitalizeStreetName, capitalizeWords } from "./capitalization";
 
@@ -20,7 +20,7 @@ import { capitalizeStreetName, capitalizeWords } from "./capitalization";
 const ZIP_MATCH_PATTERN = /\b(\d{5})(?:[-\s]?(\d{4}))?\b/;
 const POSTAL_MATCH_PATTERN = /\b([A-Za-z]\d[A-Za-z])\s?(\d[A-Za-z]\d)\b/;
 const UNIT_NUMBER_PATTERN = /\b(apt|apartment|unit|ste|suite|#)\s*(\d+\w*)\b/i;
-const FRACTIONAL_NUMBER_PATTERN = new RegExp("^\\s*(\\d+(?:\\s*[-\\/]\\s*\\d+\\/\\d+|\\s+\\d+\\/\\d+)?)\\b");
+const FRACTIONAL_NUMBER_PATTERN = /^\s*(\d+(?:\s*[-/]\s*\d+\/\d+|\s+\d+\/\d+)?)\b/;
 
 /**
  * Lower-cases a string, turns its periods, commas and semicolons into spaces, folds runs of spaces to one and trims

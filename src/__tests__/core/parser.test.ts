@@ -9,8 +9,8 @@
 //
 // All tests use JSON data files for maintainability and consistency.
 
-import { readFileSync } from "fs";
-import { join } from "path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { describe, expect, test } from "vitest";
 

@@ -31,19 +31,22 @@ class FakeElement {
 const fakeNode = () => ({
   value: "",
   textContent: "",
-  append() {},
-  addEventListener() {},
-  setAttribute() {},
-  setCustomValidity() {},
+  append: vi.fn(),
+  addEventListener: vi.fn(),
+  setAttribute: vi.fn(),
+  setCustomValidity: vi.fn(),
   checkValidity: () => true,
 });
 
 const reportError = vi.fn();
 vi.stubGlobal("HTMLElement", FakeElement);
-vi.stubGlobal("MutationObserver", class {
-  observe() {}
-  disconnect() {}
-});
+vi.stubGlobal(
+  "MutationObserver",
+  class {
+    observe = vi.fn();
+    disconnect = vi.fn();
+  },
+);
 vi.stubGlobal("reportError", reportError);
 const { AddressField } = await import("../../element");
 afterAll(() => vi.unstubAllGlobals());

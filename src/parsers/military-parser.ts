@@ -13,7 +13,7 @@ const MILITARY_LAST_LINE = /^(.*?)[,\s]+(apo|fpo|dpo)[,\s]+(aa|ae|ap)[,\s]+(\d{5
 // Parse a military address. Returns null for anything else.
 function parseMilitary(address: string, options: ParseOptions = {}): ParsedAddress | null {
   const match = address.trim().match(MILITARY_LAST_LINE);
-  if (!match || !match[1].trim()) return null;
+  if (!match?.[1].trim()) return null;
 
   const result: ParsedAddress = {
     city: match[2].toUpperCase(),

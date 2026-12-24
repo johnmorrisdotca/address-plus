@@ -3,8 +3,8 @@
 // by hand. A case that passes loses its flag; a case that fails gets one, with a note of what came out.
 // See docs/TEST_COVERAGE.md for the command that formats the written fixtures.
 
-import { writeFileSync } from "fs";
-import { join } from "path";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 

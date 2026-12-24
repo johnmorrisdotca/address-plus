@@ -218,9 +218,9 @@ export async function fetchCASubRegions(): Promise<SubRegion[]> {
         record[header] = values[index] || "";
       });
 
-      const name = record["Geographic name"] || record["GEO_NAME"] || record["Name"];
-      const provCode = record["Province/territory code"] || record["PR"];
-      const typeName = record["Census subdivision type"] || record["CSD_TYPE"];
+      const name = record["Geographic name"] || record.GEO_NAME || record.Name;
+      const provCode = record["Province/territory code"] || record.PR;
+      const typeName = record["Census subdivision type"] || record.CSD_TYPE;
 
       if (!name || !provCode) continue;
 

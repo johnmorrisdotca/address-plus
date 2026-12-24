@@ -103,6 +103,7 @@
   display: grid;
   gap: 2px;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: the two selectors style different elements. */
 .findings code {
   font-size: 0.8rem;
 }
@@ -161,6 +162,7 @@
   display: grid;
   gap: 6px;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: the two selectors style different elements. */
 .uses code {
   font-family: var(--mono);
   font-size: 0.85rem;

@@ -118,23 +118,23 @@ const readGeolonia = (path: string): { prefectures: Prefecture[]; municipalities
   const prefectures = new Map<string, Prefecture>();
   const municipalities = new Map<string, Municipality>();
   for (const row of rows) {
-    const code = row["都道府県コード"];
+    const code = row.都道府県コード;
     if (!prefectures.has(code)) {
       prefectures.set(code, {
         code,
-        name: row["都道府県名"],
-        kana: row["都道府県名カナ"],
-        romaji: romajiOf(row["都道府県名ローマ字"]),
+        name: row.都道府県名,
+        kana: row.都道府県名カナ,
+        romaji: romajiOf(row.都道府県名ローマ字),
       });
     }
-    const municipality = row["市区町村コード"];
+    const municipality = row.市区町村コード;
     if (!municipalities.has(municipality)) {
       municipalities.set(municipality, {
         code: municipality,
         prefecture: code,
-        name: row["市区町村名"],
-        kana: row["市区町村名カナ"],
-        romaji: romajiOf(row["市区町村名ローマ字"]),
+        name: row.市区町村名,
+        kana: row.市区町村名カナ,
+        romaji: romajiOf(row.市区町村名ローマ字),
       });
     }
   }
@@ -207,7 +207,7 @@ const tsdoc = (summary: string, example: string, answer: string): string => {
     " *",
     " * @example",
     " * ```ts",
-    ...tableExampleLines(example).map((line) => ` *${line ? " " + line : ""}`),
+    ...tableExampleLines(example).map((line) => ` *${line ? ` ${line}` : ""}`),
     ` * // → ${answer}`,
     " * ```",
     " */",

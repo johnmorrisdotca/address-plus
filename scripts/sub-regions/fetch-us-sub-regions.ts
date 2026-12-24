@@ -229,7 +229,6 @@ export async function fetchUSSubRegions(): Promise<SubRegion[]> {
         `    Error fetching data for ${stateCode}:`,
         error instanceof Error ? error.message : String(error),
       );
-      continue; // Continue with next state
     }
   }
 
@@ -285,7 +284,6 @@ export async function fetchUSCountySubdivisions(): Promise<SubRegion[]> {
         `Error fetching county subdivisions for ${stateCode}:`,
         error instanceof Error ? error.message : String(error),
       );
-      continue;
     }
   }
 

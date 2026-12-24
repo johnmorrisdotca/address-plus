@@ -80,7 +80,7 @@ const COMMON_PARSER_PATTERNS = {
     new RegExp(`^(.+?)\\s+(${stateAbbrevPattern.slice(1, -1)})\\s*$`, "i"),
 
   // Postal code at end with international pattern
-  POSTAL_AT_END: (postalPattern: string) => new RegExp(postalPattern + "$", "i"),
+  POSTAL_AT_END: (postalPattern: string) => new RegExp(`${postalPattern}$`, "i"),
 } as const;
 
 export { COMMON_PARSER_PATTERNS, INTERSECTION_PATTERNS, PO_BOX_PATTERNS };

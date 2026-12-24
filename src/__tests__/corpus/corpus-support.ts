@@ -2,8 +2,8 @@
 // parse-address parity report and the scripts that mark todo cases all judge a case the same way,
 // so the rule lives here once.
 
-import { readdirSync, readFileSync } from "fs";
-import { join } from "path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 

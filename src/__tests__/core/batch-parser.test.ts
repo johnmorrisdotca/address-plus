@@ -6,8 +6,8 @@
 // - Performance characteristics and error handling
 // - Edge cases and invalid input handling
 
-import { readFileSync } from "fs";
-import { join } from "path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { describe, expect, test } from "vitest";
 
