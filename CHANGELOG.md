@@ -4,6 +4,8 @@ All notable changes to this project are written here, in the style of [Keep a Ch
 
 ## Unreleased
 
+## 1.13.0 - 2026-12-24
+
 ### Fixed
 
 - A misspelt US state or Canadian province (`Ilinois`, `Texs`, `Ontaro`) is now read as the state. It no longer takes the city's place or comes out as written. It is read so only when the postal code belongs to that region or, with no postal code, when it follows a city in a part of its own. / 米国やカナダの州の名前に打ち間違いがあっても（`Ilinois`、`Texs`、`Ontaro`）、州として読み取るようになりました。市の名前として扱われたり、書かれたつづりのまま出力されたりすることはなくなりました。そう読むのは、郵便番号がその州のものであるとき、または郵便番号がない場合は、市の後ろに区切って単独で書かれているときだけです。
