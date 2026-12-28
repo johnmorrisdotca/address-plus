@@ -216,6 +216,11 @@ test("a Japanese example parses in Japanese, and the choice of language is kept"
 
 test("a hostile paste is shown as text and never as markup", async ({ page }) => {
   const errors = await open(page);
+  // Package cards and the shared footer already contain images and bold labels.
+  const markup = () => page.locator("main img, main script, main b, main i").evaluateAll(
+    (nodes) => nodes.map((node) => node.outerHTML),
+  );
+  const before = await markup();
   await type(
     page,
     "parse-input",
@@ -223,7 +228,8 @@ test("a hostile paste is shown as text and never as markup", async ({ page }) =>
   );
   await type(page, "clean-input", "<b>350 FIFTH AVENUE</b>, NEW YORK, NY 10118");
   await type(page, "compare-first", "<i>123 Main St</i>, Anytown, NY 12345");
-  expect(await page.locator("main img, main script, main b, main i").count()).toBe(0);
+  expect(await markup()).toEqual(before);
+  await expect(page.locator(".jobs").locator("img, script, b, i")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -246,6 +252,8 @@ test("the API index keeps function anchors and leads to checked examples in both
   await expect(page.locator("main .docs-output")).toContainText("number");
   await page.locator("header .lang-opener").click();
   await page.locator('header .lang a[data-lang="ja"]').click();
+  if (!(await page.locator("header nav > a").filter({ hasText: "デモ" }).isVisible()))
+    await page.locator("header kazoku-menu.fam-menu button.opener").click();
   await expect(page.getByRole("link", { name: "デモ", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "デモ", exact: true }).click();
   await expect(page.locator('[data-testid="parse-panel"]')).toBeVisible();

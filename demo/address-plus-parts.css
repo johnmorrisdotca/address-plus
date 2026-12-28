@@ -1,4 +1,4 @@
-/* The parts table as a card a part on a phone, and the header link. */
+/* The parts table as a card a part on a phone. */
 .parts tbody th code {
   text-transform: none;
   letter-spacing: 0;
@@ -35,10 +35,4 @@
     font-family: var(--font);
     margin-right: 6px;
   }
-}
-
-header nav a[data-say="pageDocs"] {
-  inline-size: 8rem;
-  justify-content: center;
-  flex: none;
 }

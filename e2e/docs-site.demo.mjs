@@ -1,6 +1,6 @@
-// docs-site.demo.mjs: the documentation site (scripts/docs-site.mjs) in a real browser, the same file in every package of the
-// family, held to one hash by each package's test/docs-site.test.ts. `pnpm test:demo` builds the demo and the docs, then runs it with the
-// demo's own tests. It serves site/ to the page without a port, and reads which pages there are from the files.
+// docs-site.demo.mjs: browser tests of the documentation site. Every package has the same file, and each package's
+// test/docs-site.test.ts checks its hash. `pnpm test:demo` builds the demo and the docs, then runs this file with the demo's own
+// tests. It serves site/ to the browser without a port, and finds the pages by reading the folder.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import process from "node:process";
@@ -15,25 +15,25 @@ const id = pkg.name.replace(/^@[^/]+\//, "");
 const origin = `http://${id}.test`;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".txt": "text/plain", ".md": "text/markdown" };
 
-/** Every page of the docs, as an address under the site: docs/index.html, docs/ja/api/…. */
+/** Every page of the docs, as a path within the site: docs/index.html, docs/ja/api/…. */
 const pages = (folder = join(site, "docs")) => (existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
   const path = join(folder, entry.name);
   if (entry.isDirectory()) return entry.name === "pagefind" ? [] : pages(path);
   return entry.name.endsWith(".html") ? [relative(site, path).split("\\").join("/")] : [];
 }) : []);
 
-/** Which pages a browser opens. A big package has thousands of generated pages (hata: 5,654), too many to open one by one:
- *  every page that is written by hand or sits at the top (guides, home, search, changelog, entry points), the ten largest
- *  pages, and a sample of the rest drawn with a seed (DOCS_SITE_SEED, default: the package's name), so a run is repeatable and
- *  another seed looks at other pages. DOCS_SITE_ALL=1 opens every page. The rest are read from the files in `structure`. */
-/** The header's Menu holds the language links: open it when the page has one. The Menu's opener is drawn when the element upgrades, which can be after the page has loaded, so a page that has the Menu waits for the opener; a page without one, or whose kazoku-ui parts are not built and show the links in place, goes on after the wait. */
+/** The pages that a browser opens. A large package has thousands of generated pages (hata: 5,654), too many to open one by one.
+ *  The browser opens every page written by hand or at the top level (guides, home, search, changelog, entry points), the ten
+ *  largest pages, and a sample of the others, chosen with a seed (DOCS_SITE_SEED, default: the package's name), so that a run
+ *  is repeatable. DOCS_SITE_ALL=1 opens every page. `structure` reads the files of all pages. */
+/** Opens the header's Menu, which has the language links, if the page has one. The Menu's button is drawn when the element upgrades, which can be after the page has loaded, so this waits for the button. If the kazoku-ui parts are not built, there is no button and the links are in the page; the test then continues after the wait. */
 const openMenu = async (page) => {
   const opener = page.locator("header kazoku-menu.fam-menu button.opener");
   if ((await page.locator("header kazoku-menu.fam-menu").count()) > 0) await opener.waitFor({ state: "attached", timeout: 10_000 }).catch(() => undefined);
   if ((await opener.count()) > 0 && (await opener.getAttribute("aria-expanded")) !== "true") await opener.click();
 };
 
-/** The language links: behind the header's globe button from kazoku-ui 1.10, in the Menu (or in the header itself) before that. */
+/** The language links: in the list of the header's globe button since kazoku-ui 1.10; in the Menu or in the header before that. */
 const openLanguages = async (page) => {
   const opener = page.locator("header .lang-opener");
   if ((await opener.count()) > 0) await opener.click();
@@ -61,7 +61,7 @@ const inBrowser = (all) => {
   return [...top, ...biggest, ...drawn];
 };
 
-/** What a page must be, read from its file, for every page: one h1, one main, headings in order, a skip link first, its language, and each local image there. */
+/** Checks the file of a page: one h1, one main, headings in order, a skip link first, the language, and no missing local image. */
 const structure = (path) => {
   const html = readFileSync(join(site, path), "utf8");
   const problems = [];
@@ -84,6 +84,8 @@ async function serve(page) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  // The footer's pictures are on the web, and a run opens hundreds of pages: the host refuses that many requests at once.
+  await page.route("https://johnmorrisdotca.github.io/kazoku-ui/cards/**", (route) => route.fulfill({ body: '<svg xmlns="http://www.w3.org/2000/svg" />', contentType: "image/svg+xml" }));
   await page.route(`${origin}/**`, (route) => {
     const { pathname } = new URL(route.request().url());
     const file = join(site, decodeURIComponent(pathname.endsWith("/") ? `${pathname}index.html` : pathname));
@@ -159,6 +161,28 @@ test.describe("the documentation site", () => {
     await openLanguages(page);
     await page.locator('header .lang a[data-lang="en"]').click();
     await expect(page).toHaveURL(`${origin}/${path}`);
+  });
+
+  test("the language list opens under its button, inside the window, and Escape closes it", async ({ page }) => {
+    await serve(page);
+    await page.goto(`${origin}/docs/index.html`);
+    const opener = page.locator("header .lang-opener");
+    test.skip((await opener.count()) === 0, "the header has no language button");
+    const list = page.locator("#docs-lang");
+    const first = await opener.evaluate((button) => {
+      button.click();
+      return document.getElementById("docs-lang").getBoundingClientRect().left;
+    });
+    await expect(list).toBeVisible();
+    await page.waitForTimeout(100);
+    const [from, to] = [await opener.boundingBox(), await list.boundingBox()];
+    expect(Math.round(to.y - from.y - from.height)).toBe(6);
+    expect(Math.abs(first - to.x), "the list is in its place from the first frame").toBeLessThanOrEqual(1);
+    expect(to.x).toBeGreaterThanOrEqual(7.5);
+    // The right edges line up, unless the list would leave the window on the left.
+    if (to.x > 8.5) expect(Math.abs(to.x + to.width - from.x - from.width)).toBeLessThanOrEqual(1);
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
   });
 
   test("every link inside the docs leads to a page that is there", async ({ page }, testInfo) => {

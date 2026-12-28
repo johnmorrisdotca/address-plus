@@ -1,21 +1,14 @@
 // The API reference, made from the source: every export of every entry point in package.json, with its
 // signature and its comment, read with the TypeScript compiler the package is built with, and for every
 // function one example, run against the built package so the answer printed beside it is the real one.
-// `apiOf()` is the data; `apiPage()` is the page the demo site serves as api.html; `apiMarkdown()` is the
-// same reference as docs/api.md. A dev-only tool: the package itself does not depend on it.
+// The docs build supplies the API page. This script also writes the reference for docs/api.md.
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import ts from "typescript";
 
-import {
-  FAMILY_SCRIPT,
-  familyFooter,
-  familyHead,
-  familyHeader,
-  familyUnreviewed,
-} from "@johnmorrisdotca/kazoku-ui/family-template";
+import { familyHeader } from "@johnmorrisdotca/kazoku-ui/family-template";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
@@ -26,7 +19,6 @@ const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
 
 type EntryTarget = Exclude<(typeof pkg.exports)[string], string>;
 type Api = ReturnType<typeof apiOf>;
-type ApiExport = Api[number]["exports"][number];
 type RunExample = { code: string; result: string };
 type RunExamples = Record<string, RunExample | undefined>;
 
@@ -252,60 +244,6 @@ export async function runExamples(api: Api, extra: Record<string, string> = {}) 
   return out;
 }
 
-const escapeHtml = (text: unknown) =>
-  String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-/** A comment as HTML: one paragraph, with `code` in backticks. Nothing else is read as markup. */
-const prose = (doc: string) => `<p>${escapeHtml(doc.replace(/\n/g, " ")).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`;
-const anchor = (entry: string, name: string) => `${entry === "." ? "main" : entry.slice(2)}-${name}`;
-const exampleHtml = (example: RunExample | undefined) =>
-  example === undefined
-    ? ""
-    : `<pre class="api-example"><code>${escapeHtml(example.code)}\n// ${escapeHtml(example.result)}</code></pre>`;
-
-/** The parameters and what is returned, as a short list under the comment. */
-const tagsHtml = (one: ApiExport) => {
-  const rows = [
-    ...one.params.map((param) => `<li><code>${escapeHtml(param.name)}</code> ${proseInline(param.text)}</li>`),
-    ...(one.returns ? [`<li><b>Returns</b> ${proseInline(one.returns)}</li>`] : []),
-  ];
-  return rows.length === 0 ? "" : `<ul class="api-tags">${rows.join("")}</ul>`;
-};
-const proseInline = (text: string) => escapeHtml(text.replace(/\n/g, " ")).replace(/`([^`]+)`/g, "<code>$1</code>");
-
-/** The reference as one page's body, between the family's header and footer. */
-export function apiBody(api: Api, examples: RunExamples) {
-  const total = api.reduce((sum, entry) => sum + entry.exports.length, 0);
-  const contents = api
-    .map(
-      (entry) =>
-        `<li><a href="#${anchor(entry.entry, "")}"><code>${escapeHtml(entry.name)}</code></a> <span class="fam-muted">${entry.exports.length}</span></li>`,
-    )
-    .join("\n");
-  const sections = api
-    .map(
-      (entry) => `<section class="api-entry" id="${anchor(entry.entry, "")}">
-        <h2><code>${escapeHtml(entry.name)}</code></h2>
-        <p class="api-names">${entry.exports.map((one) => `<a href="#${anchor(entry.entry, one.name)}">${escapeHtml(one.name)}</a>`).join(" ")}</p>
-        ${entry.exports
-          .map(
-            (one) => `<article id="${anchor(entry.entry, one.name)}" data-kind="${one.kind}">
-          <h3><span class="fam-badge">${one.kind}</span> ${escapeHtml(one.name)}</h3>
-          <pre>${escapeHtml(one.signature)}</pre>
-          ${one.doc === "" ? "" : prose(one.doc)}
-          ${tagsHtml(one)}
-          ${exampleHtml(examples[one.name])}
-        </article>`,
-          )
-          .join("\n")}
-      </section>`,
-    )
-    .join("\n");
-  return {
-    total,
-    html: `<section class="api-contents"><p class="fam-fine">${pkg.name} ${pkg.version} · ${api.length} entry points · ${total} exports</p><ul>${contents}</ul></section>\n${sections}`,
-  };
-}
-
 /** The same reference as Markdown, for docs/api.md: every entry point, every export, and each function's example. */
 export function apiMarkdown(api: Api, examples: RunExamples) {
   const fence = "```";
@@ -329,76 +267,7 @@ export function apiMarkdown(api: Api, examples: RunExamples) {
   return `${parts.join("\n").trimEnd()}\n`;
 }
 
-/** The reference page's own words, in both languages, under the names the family's header and footer ask for. */
-export const API_WORDS = {
-  en: {
-    pitch:
-      "Every export of every entry point, with its signature, what it does, each parameter and what it returns, and one example with the answer it gives. Made from the source when the site is built, so it cannot fall behind the code.",
-    name: "",
-    nameLink: "README",
-    foot: "Made from the package's own source; every example was run against the built package.",
-    pageBack: "Demo",
-  },
-  ja: {
-    pitch:
-      "すべてのエントリーポイントのすべてのエクスポートを、シグネチャ、概要、各引数、戻り値とともに一覧にしています。どのエクスポートにも例を一つ付け、その結果も載せています。サイトのビルド時にソースから生成するため、コードとずれることはありません。",
-    name: "",
-    nameLink: "README",
-    foot: "このパッケージ自体のソースから生成しています。例はすべて、ビルドしたパッケージで実際に実行した結果です。",
-    pageBack: "デモ",
-  },
-};
-
-/** The stylesheet of the reference, written beside the family's own as api.css. It uses the family's variables. */
-// Keep the original banner so the generated stylesheet stays byte-identical.
-export const API_CSS = `/* The API reference page: made by scripts/api.mjs. */
-.api-contents ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 0 12px; font-size: .9rem; }
-.api-contents li a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
-.api-contents p { margin: 0 0 4px; }
-.api-entry { margin-top: 28px; min-width: 0; }
-.api-entry h2 { font-size: 1.15rem; margin: 0 0 6px; overflow-wrap: anywhere; }
-.api-names { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0 0 12px; font-size: .85rem; }
-.api-names a { font-family: var(--mono); display: inline-flex; align-items: center; min-height: 32px; }
-.api-entry article { border-top: 1px solid var(--rule); padding: 12px 0; display: grid; gap: 8px; min-width: 0; }
-.api-entry article > * { min-width: 0; max-width: 100%; }
-.api-entry h3 { margin: 0; font-size: 1rem; font-family: var(--mono); overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.api-entry h3 .fam-badge { font-family: var(--font); font-weight: 600; }
-.api-entry p { margin: 0; line-height: 1.5; max-width: 72ch; overflow-wrap: anywhere; }
-.api-entry p.api-names { max-width: none; }
-.api-entry pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.api-tags { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: .92rem; max-width: 72ch; }
-.api-tags li { overflow-wrap: anywhere; }
-.api-entry pre.api-example { background: color-mix(in srgb, var(--surface) 60%, var(--page)); }
-`;
-
 /** The header's line on the name links to the README's "The name"; address-plus has none, so it links to the README. */
 type HeaderOptions = { id: string; links: { href: string; say: string }[] };
 export const header = (options: HeaderOptions) =>
   (familyHeader as (options: HeaderOptions) => string)(options).replace("#the-name", "#readme");
-
-/** The whole page, api.html: the family's header and footer around the reference. */
-export function apiPage({ api, examples }: { api: Api; examples: RunExamples }) {
-  const { id, name } = MEMBER;
-  const body = apiBody(api, examples);
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    ${familyHead({ id, title: `${name} API reference: every export, with its signature and an example`, description: `The API reference of ${pkg.name}, the US, Canadian and Japanese address parser: every export of every entry point, with its signature, its comment and a worked example, made from the source.`, ogTitle: undefined, ogDescription: undefined })}
-    <link rel="icon" href="${ICON}" />
-    <link rel="stylesheet" href="family.css" />
-    <link rel="stylesheet" href="api.css" />
-  </head>
-  <body>
-    <main>
-      ${header({ id, links: [{ href: "./", say: "pageBack" }] })}
-      ${body.html}
-      ${familyUnreviewed({ id })}
-      ${familyFooter({ id })}
-    </main>
-    <script>${FAMILY_SCRIPT}</script>
-    <script type="module" src="kazoku-parts.js"></script>
-    <script>familyLanguage({ id: ${JSON.stringify(id)}, words: ${JSON.stringify(API_WORDS)} });</script>
-  </body>
-</html>
-`;
-}

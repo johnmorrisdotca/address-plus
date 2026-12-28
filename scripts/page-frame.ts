@@ -5,6 +5,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 
+import { familyFooter } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { pageCreditsHtml, pageHeaderHtml } from "@johnmorrisdotca/kazoku-ui/page-frame";
 import { build } from "esbuild";
 
@@ -72,7 +73,9 @@ export const FRAME_CREDITS = {
 export const framed = (html: string, file: keyof typeof FRAME_TEXTS) =>
   html
     .replace("<!--frame:header-->", pageHeaderHtml(FRAME_TEXTS[file], { meta: true }))
-    .replace("<!--frame:credits-->", pageCreditsHtml(FRAME_CREDITS, { href: NOTICE }));
+    .replace("<!--frame:credits-->", familyFooter({
+      id: "address-plus", credits: FRAME_CREDITS.en, creditsJa: FRAME_CREDITS.ja, creditsHref: NOTICE,
+    }));
 
 /** The built embed page's small credit line, in its corner, and the page-frame part it loads, bundled beside the site. */
 export async function frameEmbed(file: string) {

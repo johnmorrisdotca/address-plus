@@ -133,6 +133,7 @@ test("Japan part by part: each part beside its reading, romaji and code, written
   page,
 }, testInfo) => {
   const errors = await open(page);
+  await page.locator("#tab-works").click();
   const answer = page.locator(at("japan-answer"));
   await expect(answer).toContainText("寺町通御池上る");
   await expect(answer).toContainText("上本能寺前町");
@@ -163,6 +164,7 @@ test("the corpus loads only when asked, runs here, and every case it gets wrong 
   const errors = await open(page);
   const list = page.locator(`${at("corpus-list")} > li`);
   await expect(list).toHaveCount(0);
+  await page.locator("#tab-works").click();
   await tap(page, at("corpus-load"), testInfo);
   for (const country of ["us", "canada", "japan"]) {
     await expect(page.locator(at(`corpus-bar-${country}`))).toContainText(/\d+ of \d+ pass/);
@@ -253,6 +255,7 @@ test("the new tools speak Japanese with the page", async ({ page }, testInfo) =>
   await expect(page.locator(at("japan-panel"))).toContainText("日本の住所を部分ごとに");
   await expect(page.locator(at("japan-answer"))).toContainText("配達先：京都府");
   await expect(page.locator(at("parse-copy-code"))).toHaveText("コードをコピー");
+  await page.locator("#tab-works").click();
   await tap(page, at("corpus-load"), testInfo);
   await expect(page.locator(at("corpus-summary"))).toContainText("件が合格");
   expect(errors).toEqual([]);

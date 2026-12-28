@@ -1,8 +1,4 @@
 /* Address Plus's own look, after family.css: a panel for each job, its answer as a field table, the call that made it, and the JSON. */
-:root {
-  --intro-room: 14rem;
-  --intro-room-wide: 7rem;
-}
 .jobs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));

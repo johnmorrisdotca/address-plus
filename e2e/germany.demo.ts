@@ -71,6 +71,7 @@ test("the list reads Germany, and the corpus panel runs the German corpus, none 
   await tap(page, at("bulk-sample"), testInfo);
   await expect(page.locator(at("bulk-table"))).toContainText("c/o Weber, Hinterhaus, Kastanienallee 4B, 10435 Berlin");
   await expect(page.locator(at("bulk-table"))).toContainText("Am Markt 5, 01067 Dresden");
+  await page.locator("#tab-works").click();
   await tap(page, at("corpus-load"), testInfo);
   await expect(page.locator(at("corpus-bar-de"))).toContainText("151 of 151 pass");
   await tap(page, choice(page, "corpus-country", "Germany"), testInfo);

@@ -80,6 +80,7 @@ test("the list reads the four, and the corpus panel runs their corpora, none of 
   page,
 }, testInfo) => {
   const errors = await open(page);
+  await page.locator("#tab-works").click();
   await tap(page, at("corpus-load"), testInfo);
   await expect(page.locator(at("corpus-bar-nl"))).toContainText("22 of 22 pass");
   await expect(page.locator(at("corpus-bar-es"))).toContainText("28 of 28 pass");
@@ -142,6 +143,7 @@ test("India, South Korea and Brazil: parse, validate, format, compare, postal an
   await expect(answer(page, "postal")).toContainText("Brazilian CEP");
   await expect(answer(page, "postal")).toContainText("SP · São Paulo");
 
+  await page.locator("#tab-works").click();
   await tap(page, at("corpus-load"), testInfo);
   await expect(page.locator(at("corpus-bar-in"))).toContainText("22 of 22 pass");
   await expect(page.locator(at("corpus-bar-kr"))).toContainText("25 of 25 pass");

@@ -11,11 +11,11 @@ import {
   FAMILY_EMBED_BUILDER_WORDS,
   FAMILY_SCRIPT,
   familyEmbedBuilder,
-  familyFooter,
   familyHead,
   familyUnreviewed,
+  withFamilyTabs,
 } from "@johnmorrisdotca/kazoku-ui/family-template";
-import { API_CSS, apiOf, apiPage, header, ICON, MEMBER, runExamples } from "./api.ts";
+import { apiOf, header, ICON, MEMBER, runExamples } from "./api.ts";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
 import { BUILDER_DESCRIPTION, FRAME_TEXTS, framed, frameEmbed, INDEX_DESCRIPTION } from "./page-frame.ts";
 import { siteCorpus } from "./site-corpus.ts";
@@ -347,16 +347,16 @@ function page(uses: string[]) {
     corpus: corpusSection,
     unreviewed: familyUnreviewed({ id }),
     uses: uses.map((line) => `<li><code>${escapeHtml(line)}</code></li>`).join("\n          "),
-    footer: familyFooter({ id }),
     script: `<script>${FAMILY_SCRIPT}</script>\n    <script type="module" src="kazoku-parts.js"></script>`,
   };
-  return framed(
+  const html = framed(
     readFileSync("demo/index.html", "utf8").replace(
       /<!-- ?family:([A-Za-z]+) ?-->/g,
-      (_match, key: string) => parts[key],
+      (_match, key: string) => parts[key] ?? _match,
     ),
     "index.html",
   );
+  return withFamilyTabs(html, { id, docs: "docs/index.html", api: "api.html" });
 }
 
 const api = apiOf();
@@ -427,9 +427,6 @@ await esbuild({
 // The family's card, dark card and icon, at <site>/thumbnail.png, thumbnail-dark.png and icon.png.
 publishThumbnails(".", "site");
 writeFileSync("site/corpus.json", JSON.stringify(siteCorpus()));
-// The API reference, made from the source: every export of every entry point, each function with an example.
-writeFileSync("site/api.css", API_CSS);
-writeFileSync("site/api.html", apiPage({ api, examples }));
 console.log("site/ is ready: serve it, or let the Pages workflow publish it.");
 
 const packageInfo = JSON.parse(readFileSync("package.json", "utf8"));
@@ -455,7 +452,6 @@ const builderParts: Record<string, string> = {
     ],
   }),
   unreviewed: familyUnreviewed({ id }),
-  footer: familyFooter({ id }),
   script: `<script>${FAMILY_SCRIPT}</script>\n    <script type="module" src="kazoku-parts.js"></script>`,
 };
 writeFileSync(
