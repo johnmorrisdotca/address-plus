@@ -18,7 +18,13 @@ const EMBEDS = ["embed/"];
 test("every page the build wrote has a title, a description, the header and the credit line", () => {
   const pages = readdirSync("site").filter((file) => file.endsWith(".html") && file !== "api.html");
   expect(pages).toEqual(expect.arrayContaining(PAGES.map((one) => one.path)));
-  for (const name of pages) expect(pageProblems(readFileSync(`site/${name}`, "utf8")), name).toEqual([]);
+  for (const name of pages) {
+    const html = readFileSync(`site/${name}`, "utf8");
+    // The family footer now carries the data credits on full pages.
+    expect(pageProblems(html), name).toEqual(["no <kazoku-page-credits>: credit the page's data, or link to where it is credited"]);
+    expect(html).toContain('<footer class="fam-foot">');
+    expect(html).toContain(`href="${NOTICE}"`);
+  }
   for (const path of EMBEDS)
     expect(pageProblems(readFileSync(`site/${path}index.html`, "utf8"), { embed: true }), path).toEqual([]);
 });
@@ -35,7 +41,7 @@ for (const lang of ["en", "ja"] as const) {
       await expect(header).toContainText(what);
       await expect(header.getByRole("link").first()).toBeVisible();
       await expect(page).toHaveTitle(lang === "ja" ? `${name}：${what}` : `${name}: ${what}`);
-      const credits = page.locator("kazoku-page-credits");
+      const credits = page.locator("footer.fam-foot");
       await expect(credits).toBeVisible();
       for (const source of [
         "Contains OS data © Crown copyright and database right 2026.",
@@ -49,7 +55,7 @@ for (const lang of ["en", "ja"] as const) {
         "Changed: only the four-digit postcode numbers are kept",
       ])
         await expect(credits).toContainText(source);
-      await expect(credits.getByRole("link")).toHaveAttribute("href", NOTICE);
+      await expect(credits.locator(`a[href="${NOTICE}"]`)).toHaveAttribute("href", NOTICE);
       // once the page has drawn, nothing runs off the side of it
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))

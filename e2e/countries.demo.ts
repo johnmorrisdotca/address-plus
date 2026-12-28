@@ -89,6 +89,7 @@ test("the corpus panel runs the Australian and British corpora, and their only w
   page,
 }, testInfo) => {
   const errors = await open(page);
+  await page.locator("#tab-works").click();
   await tap(page, at("corpus-load"), testInfo);
   await expect(page.locator(at("corpus-bar-au"))).toContainText("266 of 266 pass");
   await expect(page.locator(at("corpus-bar-gb"))).toContainText(/\d+ of 190 pass/);
